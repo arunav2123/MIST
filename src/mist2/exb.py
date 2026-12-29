@@ -387,7 +387,7 @@ def face_errors(eq: EquilibriumData, res: Resolution, field) -> np.ndarray:
     tokamak, of W7-X and of NCSX in vacuum and at zero pressure and on the SPEC file G3V08L3Fi (1.5e-14 on W7-X,
     8.6e-12 on G3V08L3Fi, 2.7e-11 on NCSX at grid 48 and 7e-13 from grid 64), 9e-16 for the analytic field of the
     cylinder. The NCSX files at finite pressure are the exception, on one face, the outer one of the axis region:
-    1.7e-8 to 2.7e-4 over the pressures of examples/ncsx_finite_beta (3.6e-6 at full pressure), in the highest
+    1.7e-8 to 2.7e-4 over the pressures of the NCSX scan in tests/data (3.6e-6 at full pressure), in the highest
     stored harmonics and at every grid, and below 8e-11 on all their other faces. Before the projection the
     difference is the Fourier truncation of the stored face field, up to 3e-2.
     """

@@ -1,6 +1,6 @@
 {
  "w7x_fixed": {
-  "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+  "equilibrium": "tests/data/w7x_vacuum_opt.h5",
   "boundary": "fixed",
   "window": {
    "n0": 2,
@@ -828,7 +828,7 @@
   ]
  },
  "ncsx": {
-  "equilibrium": "examples/ncsx_finite_beta/runs/p1.00/ncsx_p1.00_refined.h5",
+  "equilibrium": "tests/data/ncsx_p1.00_refined.h5",
   "boundary": "fixed",
   "window": {
    "n0": -1,

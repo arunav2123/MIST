@@ -6,10 +6,11 @@
 are run in the windows and with the walls of the existing studies:
 
   g3v08       tests/data/G3V08L3Fi_compare.h5 (fixed boundary) in the default window of ``mist.Resolution``;
-  tokamak,    the free-boundary equilibria of examples/free_boundary in the windows and with the conducting walls of
-  w7x_vacuum  stability_freeb.py (radial coordinate of the vacuum region), and with the plasma boundary held fixed;
-  ncsx        every equilibrium of the pressure scan of examples/ncsx_finite_beta/analyze.py (the refined ones), in
-              its centred and in its field-aligned window.
+  tokamak,    the free-boundary equilibria tests/data/tokamak_opt.h5 and w7x_vacuum_opt.h5 in the windows of ``FREE``
+  w7x_vacuum  with each conducting wall of ``WALLS`` (radial coordinate of the vacuum region), and with the plasma
+              boundary held fixed;
+  ncsx        every equilibrium of the NCSX pressure scan, tests/data/ncsx_p*_refined.h5, in a window centred on
+              m = 0 and in a field-aligned one (``NCSX``).
 
 Four radial settings (``SETTINGS``): MIST at its default (14 steps, conducting core of radius 1e-2 at the axis) and
 converged (112 steps, core 1e-4); mist2 at its default (two elements of order 6 in every region, a Zernike element
@@ -22,8 +23,8 @@ Where ``mist2.Resolution.rule`` asks for more elements than the default (windows
 the field-aligned window of NCSX), that setting is a fifth one, ``RULE``.
 
 Thin resistive wall (tokamak, w7x_vacuum): the rates gamma mu0 sigma d of ``resistive_wall`` of both codes with the
-wall at ``RESISTIVE_WALL`` of the vacuum region and the conductor on the computational boundary, as in
-stability_freeb.py, and their largest relative difference from converged MIST.
+wall at ``RESISTIVE_WALL`` of the vacuum region and the conductor on the computational boundary, and their
+largest relative difference from converged MIST.
 
 Prints two tables and whether the four settings count the same number of negative eigenvalues in every case, and
 writes compare.json. Equilibria that are not present are skipped; cases named on the command line replace their
@@ -42,9 +43,7 @@ import mist2
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT))
-from examples.free_boundary import stability_freeb as freeb  # noqa: E402
-from examples.ncsx_finite_beta import analyze as ncsx  # noqa: E402
+DATA = ROOT / "tests" / "data"
 
 SETTINGS = {  # label: (package, radial keywords of its Resolution)
     "mist": (mx, dict(steps=14, cut=1e-2)),
@@ -54,11 +53,16 @@ SETTINGS = {  # label: (package, radial keywords of its Resolution)
 }
 REFERENCE = "mist_converged"
 RULE = "mist2_rule"  # mist2.Resolution(window).rule(eq), where it is not the default
-RESISTIVE_WALL, OUTER = freeb.RESISTIVE_WALL, 1.0
+RESISTIVE_WALL, OUTER = 0.5, 1.0
+WALLS = (1.0, 0.75, 0.5, 0.25, 0.1)
+FREE = {  # windows of the free-boundary cases: (n0, m_range, j_range)
+    "w7x_vacuum": [(1, (-6, 6), (-2, 2)), (2, (-6, 6), (-2, 2))],
+    "tokamak": [(1, (-10, 10), (0, 0)), (2, (-10, 10), (0, 0)), (3, (-10, 10), (0, 0))],
+}
 REPEAT = 5
 G3V08 = dict(n0=-1, m_range=(3, 9), j_range=(-3, 3), grid=48)  # mist.Resolution(): m0 = 6, band = 3
-NCSX = {name: dict(n0=r.n0, m_range=r.m_range, j_range=r.j_range, grid=r.grid)
-        for name, r in (("centred", ncsx.BASE), ("aligned", ncsx.ALIGNED))}
+NCSX = {"centred": dict(n0=-1, m_range=(-8, 8), j_range=(-2, 2), grid=48),
+        "aligned": dict(n0=-1, m_range=(14, 30), j_range=(3, 8), grid=48)}
 
 
 def load(path):
@@ -76,22 +80,22 @@ def g3v08():
 
 
 def free_boundary(case):
-    """The windows of stability_freeb.py with each of its conducting walls and with the plasma boundary fixed."""
-    path = freeb.find(case) or freeb.HERE / case / f"{case}_opt.h5"
+    """The windows of ``FREE`` with each conducting wall of ``WALLS`` and with the plasma boundary fixed."""
+    path = DATA / f"{case}_opt.h5"
     eq = load(path)
     out = []
-    for n0, mr, jr in freeb.CASES[case] if eq is not None else []:
+    for n0, mr, jr in FREE[case] if eq is not None else []:
         window = dict(n0=n0, m_range=mr, j_range=jr, grid=64)
         out += [dict(label=f"{case} n0={n0} wall {wall:.2f}", path=path, eq=eq, window=window, wall=wall)
-                for wall in freeb.WALLS]
+                for wall in WALLS]
         out.append(dict(label=f"{case} n0={n0} fixed", path=path, eq=eq.fixed_boundary(), window=window, wall=None))
     return out
 
 
 def pressure_scan():
     out = []
-    for p, d in ncsx.runs().items():
-        path = d / f"ncsx_{d.name}_refined.h5"
+    for path in sorted(DATA.glob("ncsx_p*_refined.h5")):
+        p = float(path.name.split("_")[1][1:])
         eq = load(path)
         if eq is not None:
             out += [dict(label=f"ncsx p={p:.2f} {name}", path=path, eq=eq, window=window, wall=None)

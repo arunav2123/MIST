@@ -3,8 +3,8 @@
     python examples/mist2/mode_fields.py
 
 The eigenvector is the normal displacement of the interfaces; inside the regions and in the vacuum the mode is the
-perturbed field b with which every region answers the motion of its faces. For the lowest mode of the tokamak of
-examples/free_boundary (first window of stability_freeb.py, conducting wall on the computational boundary), computed
+perturbed field b with which every region answers the motion of its faces. For the lowest mode of the free-boundary
+tokamak tests/data/tokamak_opt.h5 (``WINDOW``, conducting wall on the computational boundary), computed
 by mist2 at its default, the harmonics of the normal flux P = J b^r are evaluated
 
   by ``mist2.mode_fields`` from the spectral-element solution, at any radius (lines);
@@ -18,7 +18,6 @@ the two codes on the nodes of MIST, on the same scale, for MIST at its default a
 solve different problems: MIST has P = 0 on its conducting core, the Zernike element of mist2 is regular, and the
 difference there is that of the two closures, not an error of either.
 """
-import sys
 from pathlib import Path
 
 import matplotlib
@@ -33,10 +32,10 @@ import mist2
 from mist.fields import mode_fields as mist_fields
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1]))
-from examples.free_boundary import stability_freeb as freeb  # noqa: E402
+DATA = HERE.parents[1] / "tests" / "data"
 
 CASE = "tokamak"
+WINDOW = dict(n0=1, m_range=(-10, 10), j_range=(0, 0), grid=64)
 MIST = {"14 steps, core $10^{-2}$": dict(steps=14, cut=1e-2), "112 steps, core $10^{-4}$": dict(steps=112, cut=1e-4)}
 HARMONICS = 5
 AWAY = 0.1  # MIST closes the axis region with a conducting core: the fields are compared at r >= AWAY there
@@ -50,13 +49,12 @@ plt.rcParams.update({"font.family": "serif", "font.serif": ["STIXGeneral", "Deja
 
 
 def main():
-    path = freeb.find(CASE)
-    if path is None:
-        print(f"{CASE}: no equilibrium in examples/free_boundary/{CASE}, skipped")
+    path = DATA / f"{CASE}_opt.h5"
+    if not path.exists():
+        print(f"{CASE}: {path} is not present, skipped")
         return
     eq = mx.load_equilibrium(str(path))
-    n0, mr, jr = freeb.CASES[CASE][0]
-    window = dict(n0=n0, m_range=mr, j_range=jr, grid=64)
+    window, n0, mr = WINDOW, WINDOW["n0"], WINDOW["m_range"]
     res = mist2.Resolution(**window)
     op = mist2.assemble(eq, res)
     values, vectors = mist2.generalized_eigh(op.H, op.M)

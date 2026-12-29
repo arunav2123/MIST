@@ -82,23 +82,8 @@ mist mrxbalo    in_mrxbalo.EXT                          # growth rates -> mrxbal
 nine lines: equilibrium, field-line length, mode numbers, starting angles and interfaces; see
 [examples/mrxbalo](examples/mrxbalo).
 
-### Python API
 
-```python
-import mist as mx
-from mist import pressure, sensitivity
-
-eq  = mx.load_equilibrium("EQ.h5")                       # SPEC or SPECTRE HDF5
-res = mx.Resolution(n0=-1, steps=10, grid=48, m_range=(-8, 8), j_range=(-2, 2))
-res.check(eq)                                            # sector, aliasing and boundary guards
-op  = mx.assemble(eq, res)                               # H, M, H_bend, H_curv
-sp  = mx.spectrum(op.H, op.M)                            # eigenvalues and eigenvectors
-
-pressure.force_balance(eq)                               # [[p + B^2/2]] on every interface
-lam, grad = sensitivity.value_and_grad(eq, res)          # d lambda_min / d (shapes, field, mu)
-```
-
-### MIST 2.0: spectral elements (`mist2`)
+### Python API - MIST 2.0: spectral elements (`mist2`)
 
 `mist2` is installed with MIST and assembles the same Hessian with the region problem solved by Galerkin
 spectral elements in radius instead of collocation: a few elements of high order per region, an element
@@ -117,8 +102,8 @@ sp   = mist2.spectrum(op.H, op.M)                        # eigenvalues and eigen
 conv = mist2.convergence(eq, res, k=4)                   # change at the next finer radial setting
 ```
 
-In the 45 cases of [examples/mist2](examples/mist2) (the SPEC benchmark and the windows and walls of the
-free-boundary and NCSX examples below) both codes find the same number of unstable modes, and `mist2` at its default takes 0.81 to 1.20 times the time
+In the 45 cases of [examples/mist2](examples/mist2) (the SPEC benchmark, the free-boundary tokamak and W7-X-like field with several walls,
+and the NCSX pressure scan) both codes find the same number of unstable modes, and `mist2` at its default takes 0.81 to 1.20 times the time
 of MIST's default. In windows with |m| ≤ 10 its `H` is one to four orders of magnitude closer to MIST at
 112 radial steps than MIST's default is; windows with larger |m| need more elements (`res.rule(eq)`), and
 `mist2.convergence` tests the setting. Derivatives (`mist2.sensitivity`), mode fields
@@ -173,17 +158,17 @@ of the [user guide][guide].
 ### Speed
 
 One stability calculation takes milliseconds once compiled: on an A100, 3–9 ms to assemble the Hessian
-and about 4 ms for its eigenvalues on the free-boundary examples (130–168 unknowns); on 16 CPU threads
+and about 4 ms for its eigenvalues on the free-boundary tokamak and W7-X-like field (130–168 unknowns); on 16 CPU threads
 23–122 ms and 4–8 ms. The toroidal mode number and the wall position are runtime inputs and do not
 recompile. Compiled programs are kept in `~/.cache/mist/jax` between runs (`MIST_CACHE=0` switches this
 off, `mist cache --clear` empties it). Timings and the batched-scan pattern are in the user guide
-(Performance) and [examples/batched_scan](examples/batched_scan).
+(Performance).
 
 Windows with tens of thousands of unknowns use the block form of the Hessian (`mist.blocks`,
 `mist spectrum --blocks`): the assembly is shared among MPI ranks, one per GPU or per group of CPU cores,
 and the number of unstable modes and the lowest modes come from a block factorization. 24,805 unknowns
 take 197 s on one A100 and 54 s on eight, 42,665 take 186 s on eight; the dense route stops near 5,000. A wrapper that gives
-every MPI rank its own GPU is in [examples/distributed](examples/distributed).
+every MPI rank its own GPU is [examples/mist2/rank_gpu.sh](examples/mist2/rank_gpu.sh).
 
 ### Notebook
 
@@ -204,23 +189,19 @@ pytest -q tests -m "not slow and not spectre"
 
 | folder | content |
 | --- | --- |
-| [examples/ncsx_finite_beta](examples/ncsx_finite_beta) | NCSX pressure scan with SPECTRE: spectrum in a window of 1794 harmonics, interface ballooning equation and dλ/dp |
-| [examples/ncsx_vacuum](examples/ncsx_vacuum) | vacuum NCSX field (`Lconstraint` 3 and 2) as a null test of the operators |
-| [examples/free_boundary](examples/free_boundary) | free-boundary SPECTRE equilibria with the vacuum region and a conducting wall |
-| [examples/batched_scan](examples/batched_scan) | a scan over mode number and wall position as one batched GPU call |
-| [examples/distributed](examples/distributed) | block assembly of a large window over MPI ranks (GPUs or CPU cores), with timings |
-| [examples/mist2](examples/mist2) | MIST 2.0 against MIST: eigenvalues, `H` and time in the windows of the other examples, convergence against time, mode fields, a large window over MPI ranks; input files for `mist2 run` (tokamak, W7-X, NCSX) |
+| [examples/mist2](examples/mist2) | MIST 2.0 against MIST: eigenvalues, `H` and time on the equilibria of `tests/data`, convergence against time, mode fields, a large window over MPI ranks; input files for `mist2 run` (tokamak, W7-X, NCSX) |
 | [examples/mrxbalo](examples/mrxbalo) | MRxBalo input and growth-rate files |
 | [examples/notebook](examples/notebook) | stability notebook and reports for four equilibria |
 
 ## Data from other codes
 
-The equilibria and reference results in `examples/` and `tests/data/` were computed with other codes; none of
-their source is part of this repository.
+The equilibria in `tests/data/` were computed with other codes; none of their source is part of this
+repository.
 
 - [SPEC][spec] (Hudson et al., Phys. Plasmas 19, 112502, 2012): `tests/data/G3V08L3Fi_compare.h5` is the output
   of its test case G3V08L3Fi.
-- [SPECTRE][spectre]: the `*.toml` inputs and `*.h5` outputs of the NCSX and free-boundary examples.
+- [SPECTRE][spectre]: the other files of `tests/data/`: the free-boundary tokamak and W7-X-like vacuum field,
+  the vacuum NCSX field and the NCSX pressure scan.
 
 ## Citing
 

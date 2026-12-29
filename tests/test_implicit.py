@@ -4,7 +4,7 @@ import pytest
 
 from tests.conftest import ROOT
 
-RUN = ROOT / "examples" / "ncsx_finite_beta" / "runs" / "p1.00"
+RUN = ROOT / "tests" / "data"
 pytestmark = [pytest.mark.slow, pytest.mark.spectre]
 
 
@@ -12,7 +12,7 @@ pytestmark = [pytest.mark.slow, pytest.mark.spectre]
 def family(tmp_path_factory):
     pytest.importorskip("spectre")
     if not (RUN / "ncsx_p1.00_opt.toml").exists():
-        pytest.skip("NCSX p=1.00 SPECTRE run not present (examples/ncsx_finite_beta)")
+        pytest.skip("NCSX p=1.00 SPECTRE run not present (tests/data)")
     from mist import implicit
 
     return implicit.Family(RUN / "ncsx_p1.00_opt.toml", workdir=tmp_path_factory.mktemp("spectre"))

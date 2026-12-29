@@ -105,7 +105,7 @@
   },
   {
    "case": "tokamak n0=1 wall 1.00",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "boundary": "free",
    "wall": 1.0,
    "window": {
@@ -176,7 +176,7 @@
   },
   {
    "case": "tokamak n0=1 wall 0.75",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "boundary": "free",
    "wall": 0.75,
    "window": {
@@ -247,7 +247,7 @@
   },
   {
    "case": "tokamak n0=1 wall 0.50",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "boundary": "free",
    "wall": 0.5,
    "window": {
@@ -318,7 +318,7 @@
   },
   {
    "case": "tokamak n0=1 wall 0.25",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "boundary": "free",
    "wall": 0.25,
    "window": {
@@ -389,7 +389,7 @@
   },
   {
    "case": "tokamak n0=1 wall 0.10",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "boundary": "free",
    "wall": 0.1,
    "window": {
@@ -460,7 +460,7 @@
   },
   {
    "case": "tokamak n0=1 fixed",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -531,7 +531,7 @@
   },
   {
    "case": "tokamak n0=2 wall 1.00",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "boundary": "free",
    "wall": 1.0,
    "window": {
@@ -602,7 +602,7 @@
   },
   {
    "case": "tokamak n0=2 wall 0.75",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "boundary": "free",
    "wall": 0.75,
    "window": {
@@ -673,7 +673,7 @@
   },
   {
    "case": "tokamak n0=2 wall 0.50",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "boundary": "free",
    "wall": 0.5,
    "window": {
@@ -744,7 +744,7 @@
   },
   {
    "case": "tokamak n0=2 wall 0.25",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "boundary": "free",
    "wall": 0.25,
    "window": {
@@ -815,7 +815,7 @@
   },
   {
    "case": "tokamak n0=2 wall 0.10",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "boundary": "free",
    "wall": 0.1,
    "window": {
@@ -886,7 +886,7 @@
   },
   {
    "case": "tokamak n0=2 fixed",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -957,7 +957,7 @@
   },
   {
    "case": "tokamak n0=3 wall 1.00",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "boundary": "free",
    "wall": 1.0,
    "window": {
@@ -1028,7 +1028,7 @@
   },
   {
    "case": "tokamak n0=3 wall 0.75",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "boundary": "free",
    "wall": 0.75,
    "window": {
@@ -1099,7 +1099,7 @@
   },
   {
    "case": "tokamak n0=3 wall 0.50",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "boundary": "free",
    "wall": 0.5,
    "window": {
@@ -1170,7 +1170,7 @@
   },
   {
    "case": "tokamak n0=3 wall 0.25",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "boundary": "free",
    "wall": 0.25,
    "window": {
@@ -1241,7 +1241,7 @@
   },
   {
    "case": "tokamak n0=3 wall 0.10",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "boundary": "free",
    "wall": 0.1,
    "window": {
@@ -1312,7 +1312,7 @@
   },
   {
    "case": "tokamak n0=3 fixed",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -1383,7 +1383,7 @@
   },
   {
    "case": "w7x_vacuum n0=1 wall 1.00",
-   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "equilibrium": "tests/data/w7x_vacuum_opt.h5",
    "boundary": "free",
    "wall": 1.0,
    "window": {
@@ -1454,7 +1454,7 @@
   },
   {
    "case": "w7x_vacuum n0=1 wall 0.75",
-   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "equilibrium": "tests/data/w7x_vacuum_opt.h5",
    "boundary": "free",
    "wall": 0.75,
    "window": {
@@ -1525,7 +1525,7 @@
   },
   {
    "case": "w7x_vacuum n0=1 wall 0.50",
-   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "equilibrium": "tests/data/w7x_vacuum_opt.h5",
    "boundary": "free",
    "wall": 0.5,
    "window": {
@@ -1596,7 +1596,7 @@
   },
   {
    "case": "w7x_vacuum n0=1 wall 0.25",
-   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "equilibrium": "tests/data/w7x_vacuum_opt.h5",
    "boundary": "free",
    "wall": 0.25,
    "window": {
@@ -1667,7 +1667,7 @@
   },
   {
    "case": "w7x_vacuum n0=1 wall 0.10",
-   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "equilibrium": "tests/data/w7x_vacuum_opt.h5",
    "boundary": "free",
    "wall": 0.1,
    "window": {
@@ -1738,7 +1738,7 @@
   },
   {
    "case": "w7x_vacuum n0=1 fixed",
-   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "equilibrium": "tests/data/w7x_vacuum_opt.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -1809,7 +1809,7 @@
   },
   {
    "case": "w7x_vacuum n0=2 wall 1.00",
-   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "equilibrium": "tests/data/w7x_vacuum_opt.h5",
    "boundary": "free",
    "wall": 1.0,
    "window": {
@@ -1880,7 +1880,7 @@
   },
   {
    "case": "w7x_vacuum n0=2 wall 0.75",
-   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "equilibrium": "tests/data/w7x_vacuum_opt.h5",
    "boundary": "free",
    "wall": 0.75,
    "window": {
@@ -1951,7 +1951,7 @@
   },
   {
    "case": "w7x_vacuum n0=2 wall 0.50",
-   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "equilibrium": "tests/data/w7x_vacuum_opt.h5",
    "boundary": "free",
    "wall": 0.5,
    "window": {
@@ -2022,7 +2022,7 @@
   },
   {
    "case": "w7x_vacuum n0=2 wall 0.25",
-   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "equilibrium": "tests/data/w7x_vacuum_opt.h5",
    "boundary": "free",
    "wall": 0.25,
    "window": {
@@ -2093,7 +2093,7 @@
   },
   {
    "case": "w7x_vacuum n0=2 wall 0.10",
-   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "equilibrium": "tests/data/w7x_vacuum_opt.h5",
    "boundary": "free",
    "wall": 0.1,
    "window": {
@@ -2164,7 +2164,7 @@
   },
   {
    "case": "w7x_vacuum n0=2 fixed",
-   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "equilibrium": "tests/data/w7x_vacuum_opt.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -2235,7 +2235,7 @@
   },
   {
    "case": "ncsx p=0.00 centred",
-   "equilibrium": "examples/ncsx_finite_beta/runs/p0.00/ncsx_p0.00_refined.h5",
+   "equilibrium": "tests/data/ncsx_p0.00_refined.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -2306,7 +2306,7 @@
   },
   {
    "case": "ncsx p=0.00 aligned",
-   "equilibrium": "examples/ncsx_finite_beta/runs/p0.00/ncsx_p0.00_refined.h5",
+   "equilibrium": "tests/data/ncsx_p0.00_refined.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -2389,7 +2389,7 @@
   },
   {
    "case": "ncsx p=0.30 centred",
-   "equilibrium": "examples/ncsx_finite_beta/runs/p0.30/ncsx_p0.30_refined.h5",
+   "equilibrium": "tests/data/ncsx_p0.30_refined.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -2460,7 +2460,7 @@
   },
   {
    "case": "ncsx p=0.30 aligned",
-   "equilibrium": "examples/ncsx_finite_beta/runs/p0.30/ncsx_p0.30_refined.h5",
+   "equilibrium": "tests/data/ncsx_p0.30_refined.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -2543,7 +2543,7 @@
   },
   {
    "case": "ncsx p=0.50 centred",
-   "equilibrium": "examples/ncsx_finite_beta/runs/p0.50/ncsx_p0.50_refined.h5",
+   "equilibrium": "tests/data/ncsx_p0.50_refined.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -2614,7 +2614,7 @@
   },
   {
    "case": "ncsx p=0.50 aligned",
-   "equilibrium": "examples/ncsx_finite_beta/runs/p0.50/ncsx_p0.50_refined.h5",
+   "equilibrium": "tests/data/ncsx_p0.50_refined.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -2697,7 +2697,7 @@
   },
   {
    "case": "ncsx p=0.70 centred",
-   "equilibrium": "examples/ncsx_finite_beta/runs/p0.70/ncsx_p0.70_refined.h5",
+   "equilibrium": "tests/data/ncsx_p0.70_refined.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -2768,7 +2768,7 @@
   },
   {
    "case": "ncsx p=0.70 aligned",
-   "equilibrium": "examples/ncsx_finite_beta/runs/p0.70/ncsx_p0.70_refined.h5",
+   "equilibrium": "tests/data/ncsx_p0.70_refined.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -2851,7 +2851,7 @@
   },
   {
    "case": "ncsx p=0.90 centred",
-   "equilibrium": "examples/ncsx_finite_beta/runs/p0.90/ncsx_p0.90_refined.h5",
+   "equilibrium": "tests/data/ncsx_p0.90_refined.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -2922,7 +2922,7 @@
   },
   {
    "case": "ncsx p=0.90 aligned",
-   "equilibrium": "examples/ncsx_finite_beta/runs/p0.90/ncsx_p0.90_refined.h5",
+   "equilibrium": "tests/data/ncsx_p0.90_refined.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -3005,7 +3005,7 @@
   },
   {
    "case": "ncsx p=1.00 centred",
-   "equilibrium": "examples/ncsx_finite_beta/runs/p1.00/ncsx_p1.00_refined.h5",
+   "equilibrium": "tests/data/ncsx_p1.00_refined.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -3076,7 +3076,7 @@
   },
   {
    "case": "ncsx p=1.00 aligned",
-   "equilibrium": "examples/ncsx_finite_beta/runs/p1.00/ncsx_p1.00_refined.h5",
+   "equilibrium": "tests/data/ncsx_p1.00_refined.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -3159,7 +3159,7 @@
   },
   {
    "case": "ncsx p=1.10 centred",
-   "equilibrium": "examples/ncsx_finite_beta/runs/p1.10/ncsx_p1.10_refined.h5",
+   "equilibrium": "tests/data/ncsx_p1.10_refined.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -3230,7 +3230,7 @@
   },
   {
    "case": "ncsx p=1.10 aligned",
-   "equilibrium": "examples/ncsx_finite_beta/runs/p1.10/ncsx_p1.10_refined.h5",
+   "equilibrium": "tests/data/ncsx_p1.10_refined.h5",
    "boundary": "fixed",
    "wall": null,
    "window": {
@@ -3315,7 +3315,7 @@
  "resistive_wall": [
   {
    "case": "tokamak n0=1",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "window": {
     "n0": 1,
     "m_range": [
@@ -3397,7 +3397,7 @@
   },
   {
    "case": "tokamak n0=2",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "window": {
     "n0": 2,
     "m_range": [
@@ -3479,7 +3479,7 @@
   },
   {
    "case": "tokamak n0=3",
-   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "equilibrium": "tests/data/tokamak_opt.h5",
    "window": {
     "n0": 3,
     "m_range": [
@@ -3561,7 +3561,7 @@
   },
   {
    "case": "w7x_vacuum n0=1",
-   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "equilibrium": "tests/data/w7x_vacuum_opt.h5",
    "window": {
     "n0": 1,
     "m_range": [
@@ -3643,7 +3643,7 @@
   },
   {
    "case": "w7x_vacuum n0=2",
-   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "equilibrium": "tests/data/w7x_vacuum_opt.h5",
    "window": {
     "n0": 2,
     "m_range": [

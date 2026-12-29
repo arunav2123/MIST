@@ -38,4 +38,4 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["slow: assembles full operators (tens of seconds)", "mpi: starts mpirun with three ranks", "spectre: needs SPECTRE and the NCSX runs (examples/ncsx_finite_beta)"]
+markers = ["slow: assembles full operators (tens of seconds)", "mpi: starts mpirun with three ranks", "spectre: needs SPECTRE (the NCSX run is in tests/data)"]
