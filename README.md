@@ -5,31 +5,35 @@ of multi-region relaxed MHD (MRxMHD) that [SPEC][spec] and [SPECTRE][spectre] pr
 and [JAX][jax]: it runs on CPUs and GPUs, and its eigenvalues are differentiable with respect to the equilibrium.
 
 An equilibrium is stable if the second variation of its energy is positive for every normal displacement η of
-its interfaces $S_j$,
+its interfaces $`S_j`$,
 
-$$\delta^2F[\eta]=\frac12\sum_j\int_{S_j}\eta\,\mathcal H\eta\,\mathrm dS>0,\qquad
-\mathcal H\eta=[\![\mathbf B\cdot\mathbf b]\!]+D\,\eta,\qquad D=[\![\mathbf n\cdot(\mathbf B\cdot\nabla)\mathbf B]\!],$$
+```math
+\delta^2F[\eta]=\frac12\sum_j\int_{S_j}\eta\,\mathcal H\eta\,\mathrm dS>0,\qquad
+\mathcal H\eta=[\![\mathbf B\cdot\mathbf b]\!]+D\,\eta,\qquad D=[\![\mathbf n\cdot(\mathbf B\cdot\nabla)\mathbf B]\!],
+```
 
 where the perturbed field **b** of every region solves
 
-$$\nabla\times\mathbf b=\mu_i\mathbf b\ \text{ in } V_i,\qquad \mathbf b\cdot\mathbf n=\nabla_s\cdot(\eta\,\mathbf B)\ \text{ on } S_j .$$
+```math
+\nabla\times\mathbf b=\mu_i\mathbf b\ \text{ in } V_i,\qquad \mathbf b\cdot\mathbf n=\nabla_s\cdot(\eta\,\mathbf B)\ \text{ on } S_j .
+```
 
 MIST solves this in two ways:
 
 | | formulation | equation | result |
 | --- | --- | --- | --- |
-| 1 | global spectrum by spectral-Galerkin elements | $H\eta=\lambda M\eta$ | eigenvalues and modes in a window of Fourier harmonics; unstable if λ < 0 |
-| 2 | interface ballooning equation along a field line, $\eta=A(\zeta)e^{im\Theta}$ | $-(\mathcal PA')'-i(\mathcal CA'+\tfrac12\mathcal C'A)+\mathcal QA=\lambda_mJ_\Theta A$ | $\lambda_m$ at large poloidal mode number m; growth rates with MRxBalo |
+| 1 | global spectrum by spectral-Galerkin elements | $`H\eta=\lambda M\eta`$ | eigenvalues and modes in a window of Fourier harmonics; unstable if λ < 0 |
+| 2 | interface ballooning equation along a field line, $`\eta=A(\zeta)e^{im\Theta}`$ | $`-(\mathcal PA')'-i(\mathcal CA'+\tfrac12\mathcal C'A)+\mathcal QA=\lambda_mJ_\Theta A`$ | $`\lambda_m`$ at large poloidal mode number m; growth rates with MRxBalo |
 
 The interfaces are ideal and the field inside a region is free to reconnect, so the spectrum holds the ideal
 modes of the interfaces and the tearing modes that are resonant inside a region.
 
 | feature | |
 | --- | --- |
-| mode families | $n=n_0+j\,N_\mathrm{fp}$ with $n_0\not\equiv0$; the family $n\equiv0$ (mod $N_\mathrm{fp}$) as sines and as cosines, at conserved fluxes, helicity and $pV^{\gamma}$ |
-| boundary | fixed boundary; free boundary with the vacuum region and an ideal wall; thin resistive wall, rates $\gamma\mu_0\sigma d$ |
-| inertia | area, incompressible flow or E×B drift; $\gamma\tau_A=\sqrt{-\lambda}\,\tau_A$ |
-| derivatives | $\mathrm d\lambda=\eta^{\mathsf T}(\mathrm dH-\lambda\,\mathrm dM)\,\eta$ by automatic differentiation |
+| mode families | $`n=n_0+j\,N_\mathrm{fp}`$ with $`n_0\not\equiv0`$; the family $`n\equiv0`$ (mod $`N_\mathrm{fp}`$) as sines and as cosines, at conserved fluxes, helicity and $`pV^{\gamma}`$ |
+| boundary | fixed boundary; free boundary with the vacuum region and an ideal wall; thin resistive wall, rates $`\gamma\mu_0\sigma d`$ |
+| inertia | area, incompressible flow or E×B drift; $`\gamma\tau_A=\sqrt{-\lambda}\,\tau_A`$ |
+| derivatives | $`\mathrm d\lambda=\eta^{\mathsf T}(\mathrm dH-\lambda\,\mathrm dM)\,\eta`$ by automatic differentiation |
 | large windows | block-tridiagonal Hessian shared among MPI ranks, one GPU per rank |
 
 The equations, the numerical method, every option and the verification are in the [user guide][guide].
