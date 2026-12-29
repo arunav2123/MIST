@@ -3,9 +3,8 @@
     python examples/mist2/convergence.py [w7x_fixed ncsx]
     python examples/mist2/convergence.py --plot        (the figure from convergence.json; no GPU)
 
-Two cases (``CASES``): the W7-X vacuum field of examples/free_boundary with the plasma boundary held fixed, sector
-n0 = 2, and the NCSX equilibrium at full pressure of examples/ncsx_finite_beta in the centred window of its
-analysis. In each, lambda_min of H on M is computed with
+Two cases (``CASES``): the W7-X-like vacuum field with the plasma boundary held fixed, sector n0 = 2, and the NCSX
+equilibrium at full pressure in a window centred on m = 0 (both in tests/data). In each, lambda_min of H on M is computed with
 
   MIST   ``STEPS`` radial steps per region x conducting core of radius ``CUTS`` at the axis (collocation of fourth
          order in 1 / steps; the core leaves an error that falls with its radius);
@@ -34,9 +33,9 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 CASES = {
-    "w7x_fixed": dict(path="examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5", fixed=True,
+    "w7x_fixed": dict(path="tests/data/w7x_vacuum_opt.h5", fixed=True,
                       window=dict(n0=2, m_range=(-6, 6), j_range=(-2, 2), grid=64)),
-    "ncsx": dict(path="examples/ncsx_finite_beta/runs/p1.00/ncsx_p1.00_refined.h5", fixed=False,
+    "ncsx": dict(path="tests/data/ncsx_p1.00_refined.h5", fixed=False,
                  window=dict(n0=-1, m_range=(-8, 8), j_range=(-2, 2), grid=48)),
 }
 STEPS = (14, 28, 56, 112, 224, 448)

@@ -1,6 +1,6 @@
 #!/bin/bash
 # One GPU per MPI rank: rank k of a node takes the k-th GPU that the job has on that node (round robin
-# if there are more ranks than GPUs). Use as  mpirun -np P examples/distributed/rank_gpu.sh python ...
+# if there are more ranks than GPUs). Use as  mpirun -np P examples/mist2/rank_gpu.sh python ...
 # The choice has to be made before JAX starts, which is why it is a wrapper and not Python code.
 IFS=, read -ra gpus <<< "${CUDA_VISIBLE_DEVICES:-}"
 if [ "${#gpus[@]}" -gt 0 ]; then

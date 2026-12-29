@@ -62,13 +62,13 @@ REGIONS = ((0.8, 1.0, 0.0), (-0.6, 1.0, 0.2), (0.0, 0.95, 0.5))  # (mu, c1, c2) 
 # Equilibria of the repository and their harmonic windows: 21 to 35 harmonics, n != 0 in every sector.
 CASES = {
     "g3v08": dict(path="tests/data/G3V08L3Fi_compare.h5", n0=-1, m_range=(4, 8), j_range=(-2, 2), grid=48),
-    "tokamak": dict(path="examples/free_boundary/tokamak/tokamak_opt.h5", n0=1, m_range=(-10, 10), j_range=(0, 0),
+    "tokamak": dict(path="tests/data/tokamak_opt.h5", n0=1, m_range=(-10, 10), j_range=(0, 0),
                     grid=64),
-    "w7x_vacuum": dict(path="examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5", n0=1, m_range=(-3, 3),
+    "w7x_vacuum": dict(path="tests/data/w7x_vacuum_opt.h5", n0=1, m_range=(-3, 3),
                        j_range=(-2, 2), grid=64),
-    "ncsx_vac": dict(path="examples/ncsx_vacuum/L2/ncsx_vac_refined.h5", n0=-1, m_range=(-5, 5), j_range=(-1, 1),
+    "ncsx_vac": dict(path="tests/data/ncsx_vac_refined.h5", n0=-1, m_range=(-5, 5), j_range=(-1, 1),
                      grid=48),
-    "ncsx_p1.00": dict(path="examples/ncsx_finite_beta/runs/p1.00/ncsx_p1.00_refined.h5", n0=-1, m_range=(-5, 5),
+    "ncsx_p1.00": dict(path="tests/data/ncsx_p1.00_refined.h5", n0=-1, m_range=(-5, 5),
                        j_range=(-1, 1), grid=48),
     "cylinder": dict(mirror=False, n0=50, m_range=(-3, 4), j_range=(-1, 1), grid=32),  # Jacobian < 0
     "cylinder_mirror": dict(mirror=True, n0=50, m_range=(-3, 4), j_range=(-1, 1), grid=32),

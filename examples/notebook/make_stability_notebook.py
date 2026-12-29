@@ -62,7 +62,7 @@ Only `EQ` has to be changed for a new equilibrium. The other values are sensible
 Section 7 says which ones to raise if a result is flagged."""))
 
 cells.append(code(r"""# --- equilibrium -------------------------------------------------------------------------------
-EQ = (START / os.environ.get("MIST_EQ", str(ROOT / "examples/ncsx_finite_beta/runs/p1.00/ncsx_p1.00_refined.h5"))).resolve()
+EQ = (START / os.environ.get("MIST_EQ", str(ROOT / "tests/data/ncsx_p1.00_refined.h5"))).resolve()
 EQ_REL = os.path.relpath(EQ)   # as the result files name it: relative to the folder they are written to
 INTERFACES = None            # 1-based interface numbers to analyse, or None for all
 

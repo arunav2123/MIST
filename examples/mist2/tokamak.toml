@@ -1,4 +1,4 @@
-# Free-boundary tokamak of examples/free_boundary: the n = 1 spectrum with the wall at 0.7 of the vacuum region and
+# Free-boundary tokamak (tests/data): the n = 1 spectrum with the wall at 0.7 of the vacuum region and
 # the rates with a resistive wall there.
 #
 #     mist2 run examples/mist2/tokamak.toml
@@ -6,7 +6,7 @@
 # writes tokamak_spectrum.npz and tokamak_rwm.npz beside this file. `mist2 template` lists every key.
 
 [equilibrium]
-file = "../free_boundary/tokamak/tokamak_opt.h5"
+file = "../../tests/data/tokamak_opt.h5"
 
 [run]
 tasks = ["spectrum", "rwm"]

@@ -1,10 +1,9 @@
 """A stability calculation with tens of thousands of unknowns by mist2: block assembly shared among MPI ranks.
 
-    mpirun -np 4 examples/distributed/rank_gpu.sh python examples/mist2/large_window.py M J
+    mpirun -np 4 examples/mist2/rank_gpu.sh python examples/mist2/large_window.py M J
 
-The calculation of examples/distributed/large_window.py with the spectral elements of mist2 in place of the
-collocation of MIST: harmonics m in [-M, M] and n = n0 + Nfp j, j in [-J, J], on every interface of the equilibrium
-(default: the vacuum NCSX field of examples/ncsx_vacuum, five interfaces). The Hessian stays in blocks
+A large window with the spectral elements of mist2: harmonics m in [-M, M] and n = n0 + Nfp j, j in [-J, J], on every interface of the equilibrium
+(default: the vacuum NCSX field tests/data/ncsx_vac_refined.h5, five interfaces). The Hessian stays in blocks
 (``mist2.blocks``): every rank condenses its share of the elements, rank 0 merges them and closes the regions,
 counts the unstable modes from the inertia of the block factorisation and computes the lowest modes by shift-invert
 iteration.
@@ -42,7 +41,7 @@ ROOT = HERE.parent.parent
 
 p = argparse.ArgumentParser()
 p.add_argument("M", type=int), p.add_argument("J", type=int)
-p.add_argument("--eq", default=str(ROOT / "examples/ncsx_vacuum/L2/ncsx_vac_refined.h5"))
+p.add_argument("--eq", default=str(ROOT / "tests/data/ncsx_vac_refined.h5"))
 p.add_argument("--n0", type=int, default=-1), p.add_argument("--modes", type=int, default=6)
 p.add_argument("--elements", type=int), p.add_argument("--order", type=int, default=6)
 p.add_argument("--axis-order", type=int), p.add_argument("--warm", action="store_true")

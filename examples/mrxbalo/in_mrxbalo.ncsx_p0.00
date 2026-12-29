@@ -1,4 +1,4 @@
-'../ncsx_finite_beta/runs/p0.00/ncsx_p0.00_refined.h5'   ! equilibrium file
+'../../tests/data/ncsx_p0.00_refined.h5'   ! equilibrium file
 10 1 32                    ! k_w (helical wells), kth (1: most unstable), then m
 T F                        ! l_geom_input, l_tokamak_input
 2                          ! number of starting toroidal angles

@@ -1,5 +1,5 @@
 {
- "equilibrium": "../../../ncsx_vacuum/L2/ncsx_vac_refined.h5",
+ "equilibrium": "../../../../tests/data/ncsx_vac_refined.h5",
  "mist": "0.7.0",
  "nfp": 3,
  "regions": 6,

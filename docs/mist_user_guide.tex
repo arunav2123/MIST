@@ -155,9 +155,9 @@ Section~\ref{sec:slurm}.
 python -m pytest -q -m "not slow"
 \end{lstlisting}
 The tests compare against analytic results and finite differences, on the exact cylinder and on the SPEC
-benchmark \code{tests/data/G3V08L3Fi\_compare.h5}. The tests of the free-boundary cases and of
-\code{mist.implicit} need the equilibria of the examples and SPECTRE, and are skipped, not failed, where
-these are missing. Drop \code{-m "not slow"} to also run the tests that assemble larger operators. The files \code{tests/test\_mist2\_*.py} test
+benchmark \code{tests/data/G3V08L3Fi\_compare.h5}. The other equilibria of the tests
+are in \code{tests/data}. The tests of \code{mist.implicit} also need SPECTRE and are skipped, not failed, where
+it is missing. Drop \code{-m "not slow"} to also run the tests that assemble larger operators. The files \code{tests/test\_mist2\_*.py} test
 \code{mist2} (Section~\ref{sec:mist2}) against MIST with 112 radial steps, the exact cylinder and finite
 differences.
 
@@ -316,8 +316,7 @@ net currents & the toroidal plasma current and the poloidal coil current linked 
         field solve replaces the converged normal field on the computational boundary by a first estimate
         before the file is written, and the vacuum field in the file is then out of force balance at the
         plasma boundary (seen here: $4\times10^{-2}$ relative instead of $4\times10^{-5}$). Run with
-        \code{lautoinitbn = 0} and \code{mfreeits = 0}, as \code{examples/free\_boundary/run\_freeb.py}
-        does, and check the last entry of \code{mist pressure}.
+        \code{lautoinitbn = 0} and \code{mfreeits = 0}, and check the last entry of \code{mist pressure}.
   \item Derivatives through the equilibrium (\code{mist.implicit}) are not available for free boundary.
 \end{itemize}
 
@@ -407,8 +406,8 @@ What this means for a stability calculation:
         $\mu$, pressures) satisfies $\nabla\times\B=\mu\B$ and $\jump{p+B^2/2}=0$ whatever was
         prescribed to find it, and it is an \code{Lconstraint = 2} equilibrium for its own helicities
         and fluxes. MIST reads the state only. Running SPECTRE with \code{Lconstraint = 2} from that
-        state (helicities and poloidal fluxes copied from the output) returns the same state; the example
-        \code{examples/ncsx\_vacuum} does this.
+        state (helicities and poloidal fluxes copied from the output) returns the same state; this was
+        checked on the vacuum NCSX field.
   \item \textbf{The second variation does depend on what is held fixed}, but only for perturbations that
         change $\mu$, a flux or a helicity at first order. Each of these changes is a number that depends
         linearly on the displacement $\eta$ and is unchanged when the perturbation is shifted by one field
@@ -419,9 +418,8 @@ What this means for a stability calculation:
         \code{mist2.assemble\_cosine} includes them. Displacements of sine parity change no volume, flux, helicity or
         $\mu$ in a stellarator-symmetric equilibrium: \code{mist2.assemble\_sine} computes these. SPECTRE's energy Hessian (\code{spectre.stability.calc\_hessian}) on an \code{Lconstraint = 2} run
         covers exactly the perturbations with the field periodicity of the equilibrium.
-        \code{examples/ncsx\_vacuum/stability\_vacuum.py} computes it and attempts to reduce it to the normal
-        displacement, but that reduction is \textbf{not validated}: on the vacuum field, where every
-        eigenvalue must be positive, it returns some negative ones.
+        A reduction of that Hessian to the normal displacement was attempted on the vacuum NCSX field and is
+        \textbf{not validated}: there, where every eigenvalue must be positive, it returns some negative ones.
 \end{itemize}
 
 \subsection{What \texorpdfstring{$\lambda$}{lambda} is}\label{sec:lambda}
@@ -758,7 +756,7 @@ assembly among the MPI ranks of the run, and replaces the full spectrum by the n
 and the lowest \code{--modes} (default 6) eigenpairs; \code{--progress} prints one line per radial piece.
 \begin{lstlisting}[style=sh]
 mist spectrum EQ.h5 OUT.npz --blocks --m-range -60 60 --j-range -20 20 --grid 244      # one process
-mpirun -np 4 examples/distributed/rank_gpu.sh \
+mpirun -np 4 examples/mist2/rank_gpu.sh \
        mist spectrum EQ.h5 OUT.npz --blocks --m-range -60 60 --j-range -20 20 --grid 244  # four GPUs
 \end{lstlisting}
 \code{OUT.npz} then contains \code{mn}, \code{ritz} (the lowest eigenvalues), \code{vectors},
@@ -830,7 +828,7 @@ of every requested interface and reports one growth rate each. It reads a nine-l
 \code{mrxbalo\_grate.EXT} (\code{mist.mrxbalo.read\_grate} reads it back). The optional second argument
 \code{F} suppresses the screen table.
 \begin{lstlisting}[style=sh]
-'../ncsx_finite_beta/runs/p1.00/ncsx_p1.00_refined.h5'   ! equilibrium file
+'../../tests/data/ncsx_p1.00_refined.h5'   ! equilibrium file
 10 1 32            ! k_w (helical wells), kth (1: most unstable), then m (one or more)
 T F                ! l_geom_input, l_tokamak_input   (only T F is implemented)
 2                  ! number of starting toroidal angles
@@ -954,7 +952,7 @@ symmetry). \code{mist packets} and \code{mist scan} read this file.
 \end{itemize}
 \begin{lstlisting}[style=sh]
 mist2 spectrum EQ.h5 spec.npz --n0 -1 --m-range -8 8 --j-range -2 2 --convergence 4
-mpirun -np 4 examples/distributed/rank_gpu.sh mist2 spectrum EQ.h5 OUT.npz --blocks \
+mpirun -np 4 examples/mist2/rank_gpu.sh mist2 spectrum EQ.h5 OUT.npz --blocks \
        --m-range -60 60 --j-range -20 20 --grid 244 --elements 6
 \end{lstlisting}
 
@@ -1126,7 +1124,7 @@ Section~\ref{sec:resopts}.
 
 \subsubsection{\texttt{mx.assemble(eq, res, n0=None, wall=None) -> Operator}}
 \code{n0} and \code{wall} replace \code{res.n0} and \code{res.wall} if given. They may be JAX arrays, so
-\code{assemble} can be mapped over them with \code{jax.vmap} (\code{examples/batched\_scan}) or
+\code{assemble} can be mapped over them with \code{jax.vmap} or
 differentiated with respect to the wall position; \code{Resolution.check} is then the caller's to run.
 \begin{center}
 \begin{tabularx}{\linewidth}{@{}l L@{}}
@@ -1191,9 +1189,8 @@ field & content \\
 \end{center}
 With \code{wall\_flux} (one column of \code{ResistiveWall.flux}, with the matching column of \code{eta})
 the surface $s = $ \code{res.wall} is the resistive wall carrying that flux and the vacuum region comes
-back as two entries, inside and behind the wall. \code{examples/free\_boundary/plot\_mode\_structure.py}
-draws the radial structure, the perturbed normal field over the cross-section and a Poincar\'e plot of
-$\B + \epsilon\bvec$ from these.
+back as two entries, inside and behind the wall. The radial structure, the perturbed normal field over the
+cross-section and a Poincar\'e plot of $\B + \epsilon\bvec$ follow from these.
 
 \subsubsection{Large windows: block form and MPI (\texttt{mist.blocks})}\label{sec:blocks}
 A region couples only the two interfaces that bound it. With $N$ interfaces and $L$ harmonics, $H$ is
@@ -1254,10 +1251,10 @@ function & result \\
         eigenvalues are the dominant ones. A factorization costs $NL^3$ instead of $(NL)^3$ and each
         iteration is one block triangular solve, so this part runs on one device.
   \item \textbf{Ranks and devices.} A rank is a GPU or a group of CPU cores. On GPUs start one rank per
-        GPU through \code{examples/distributed/rank\_gpu.sh}, which gives every rank its own device
+        GPU through \code{examples/mist2/rank\_gpu.sh}, which gives every rank its own device
         before JAX starts; on CPUs bind every rank to its cores and set \code{JAX\_PLATFORMS=cpu}:
 \begin{lstlisting}[style=sh]
-mpirun -np 4 examples/distributed/rank_gpu.sh python script.py                  # 4 GPUs
+mpirun -np 4 examples/mist2/rank_gpu.sh python script.py                  # 4 GPUs
 JAX_PLATFORMS=cpu mpirun -np 4 --map-by slot:PE=16 --bind-to core python script.py   # 4 x 16 cores
 \end{lstlisting}
         The responses pass through host memory, so MPI does not have to be CUDA-aware. A batch script
@@ -1587,7 +1584,7 @@ numbers of it and do not recompile. A \code{mist.Resolution} is refused with a \
 
 \paragraph{Measured accuracy.} $\|H - H_c\|/\|H_c\|$ in the Frobenius norm, with $H_c$ the Hermitian part
 of MIST at 112 radial steps and \code{cut} $10^{-4}$, in seven reference equilibria with $|m|\le10$ (G3V08,
-the tokamak and the W7-X-like vacuum field of \code{examples/free\_boundary}, NCSX in vacuum and at full
+the tokamak and the W7-X-like vacuum field with a free boundary, NCSX in vacuum and at full
 pressure, a cylinder and its mirror image):
 \begin{center}
 \small
@@ -1806,10 +1803,10 @@ $H$; three ranks give the same blocks as one) and, like the block route of MIST,
 \subsection{Validation}\label{sec:mist2-valid}
 \paragraph{Against MIST.} \code{examples/mist2/compare.py} runs both codes in the windows and with the
 walls of the existing studies: G3V08 in the default window; the free-boundary tokamak ($n_0 = 1, 2, 3$) and
-the W7-X-like vacuum field ($n_0 = 1, 2$) of \code{examples/free\_boundary}, each with the conducting wall
+the W7-X-like vacuum field ($n_0 = 1, 2$), each with the conducting wall
 at 1, 0.75, 0.5, 0.25 and 0.1 of the vacuum region and with the plasma boundary fixed; and the seven
-equilibria of the NCSX pressure scan in the two small windows \code{BASE} ($m\in[-8,8]$, centred) and
-\code{ALIGNED} ($m\in[14,30]$, field-aligned) of \code{analyze.py}. Both are too narrow for a stability
+equilibria of the NCSX pressure scan in two small windows, $m\in[-8,8]$ (centred) and
+$m\in[14,30]$ (field-aligned). Both are too narrow for a stability
 result of NCSX (Section~\ref{sec:finite-beta}); they are used here because the finite-difference operator can
 be run in them at 112 steps. That makes 45 cases. The settings are MIST at its default (14 steps, \code{cut}
 $10^{-2}$), MIST at 112 steps and \code{cut} $10^{-4}$, which is the reference, \code{mist2} at its default,
@@ -1983,10 +1980,10 @@ print(conv.change)                   # change to res.finer(): the radial error o
 The mode diagnostics of Section~\ref{sec:diag} work on this operator: \code{mx.interface\_weights(v, op.M,
 eq.interfaces)} and \code{pressure.energy\_split(op, v)}.
 
-\paragraph{Free boundary, wall, fields and derivatives.} The tokamak of \code{examples/free\_boundary} with
+\paragraph{Free boundary, wall, fields and derivatives.} The free-boundary tokamak with
 the wall at half the vacuum region, first conducting and then resistive:
 \begin{lstlisting}[style=py]
-eq = mist2.load_equilibrium("examples/free_boundary/tokamak/tokamak_opt.h5")
+eq = mist2.load_equilibrium("tests/data/tokamak_opt.h5")
 res = mist2.Resolution(n0=1, m_range=(-10, 10), j_range=(0, 0), grid=64, wall=0.5)
 op = mist2.assemble(eq, res)                # conducting wall at s = 0.5
 rw = mist2.resistive_wall(eq, res)          # thin wall at s = 0.5, conductor at s = 1
@@ -2278,7 +2275,7 @@ Section~\ref{sec:cli-mist2}.
 EQ=tests/data/G3V08L3Fi_compare.h5
 mist2 spectrum $EQ out/spec2.npz --convergence 4    # the window of 'mist spectrum'
 mist2 grad     $EQ out/grad2.npz
-mist2 rwm examples/free_boundary/tokamak/tokamak_opt.h5 --wall 0.5 \
+mist2 rwm tests/data/tokamak_opt.h5 --wall 0.5 \
           --n0 1 --m-range -10 10 --j-range 0 0 --grid 64
 mist packets $EQ out/spec2.npz out/packets.npz      # mist reads the file of mist2
 \end{lstlisting}
@@ -2299,10 +2296,10 @@ if op is not None:
     sp = blocks.lowest(red, k=6)               # values, vectors, residual, shift
 \end{lstlisting}
 \begin{lstlisting}[style=sh]
-mpirun -np 4 examples/distributed/rank_gpu.sh python script.py            # 4 GPUs
-mpirun -np 4 examples/distributed/rank_gpu.sh mist2 spectrum EQ.h5 OUT.npz --blocks \
+mpirun -np 4 examples/mist2/rank_gpu.sh python script.py            # 4 GPUs
+mpirun -np 4 examples/mist2/rank_gpu.sh mist2 spectrum EQ.h5 OUT.npz --blocks \
        --m-range -60 60 --j-range -20 20 --grid 244 --elements 6
-mpirun -np 4 examples/distributed/rank_gpu.sh python \
+mpirun -np 4 examples/mist2/rank_gpu.sh python \
        examples/mist2/large_window.py 60 20 --finer --mist 14
 \end{lstlisting}
 Ranks and devices are those of Section~\ref{sec:blocks}; every rank
@@ -2413,8 +2410,7 @@ grows.
         the ballooning equation is the right tool, and the two should be compared over the same range
         of $m$.
   \item Look at where the mode sits in the window: if a large fraction of its amplitude is in the
-        harmonics at the border of the window (the entry \code{border} written by
-        \code{examples/ncsx\_finite\_beta/analyze.py}), the window is cutting the mode off.
+        harmonics at the border of the window, the window is cutting the mode off.
   \item Include the field-aligned harmonics ($m\iota + n\approx 0$) for \textbf{both signs of $m$}.
   \item Check \code{steps}, \code{grid} and \code{cut} separately. In the window $m\in[14,30]$ of NCSX,
         $\lambda$ was unchanged to six digits for grid $48\to80$, steps $10\to16$ and cut
@@ -2501,12 +2497,12 @@ message & cause and fix \\
         code is not cached, so a first call stays near one second. JAX executes what it finds in a cache
         directory: MIST creates it private (mode 700) and refuses one that other users can write to.
   \item \textbf{Scans.} One calculation leaves a GPU almost idle. Map \code{assemble} over $n_0$, wall
-        positions or stacked equilibria with \code{jax.vmap} to evaluate a scan as one batch; a worked
-        script with timings is in \code{examples/batched\_scan}. On a CPU batching gains little.
+        positions or stacked equilibria with \code{jax.vmap} to evaluate a scan as one batch. On a CPU
+        batching gains little.
   \item On a shared GPU set \code{XLA\_PYTHON\_CLIENT\_PREALLOCATE=false} so JAX does not reserve most of
         the GPU memory at start-up.
 \end{itemize}
-Measured on the free-boundary examples (\code{examples/free\_boundary/benchmark.py}; one NVIDIA A100, and
+Measured on the free-boundary tokamak and W7-X-like field (one NVIDIA A100, and
 16 threads of an AMD EPYC 7513; repeat calls, best of three):
 \begin{center}
 \begin{tabularx}{\linewidth}{@{}L r r r r r r@{}}
@@ -2524,7 +2520,7 @@ The first-call column is the assembly; the eigen-solver adds about 0.9\,s cold a
 
 \paragraph{Large windows.} The dense route needs 8.4\,GiB for 2665 unknowns and runs out of memory on an
 80\,GB A100 at 5185. The block route (Section~\ref{sec:blocks}) on the vacuum NCSX field (five
-interfaces, 14 radial steps, \code{examples/distributed/large\_window.py}), with the assembly shared
+interfaces, 14 radial steps), with the assembly shared
 among MPI ranks of one A100 each:
 \begin{center}
 \begin{tabularx}{\linewidth}{@{}r r L r r r r@{}}
@@ -2618,24 +2614,16 @@ field-aligned window the three elements of \code{Resolution.rule} take 20.5--22.
 \section{Workflows}\label{sec:workflows}
 
 \subsection{A finite-\texorpdfstring{$\beta$}{beta} study}\label{sec:finite-beta}
-The complete worked example is \code{examples/ncsx\_finite\_beta/}: NCSX with $N_\mathrm{fp} = 3$, six
-regions, fixed boundary, and a stepped pressure profile scaled by pscale. The steps are the same for any
-equilibrium.
+The worked example is NCSX with $N_\mathrm{fp} = 3$, six regions, fixed boundary, and a stepped pressure
+profile scaled by pscale; its equilibria at seven values of pscale are \code{tests/data/ncsx\_p*\_refined.h5}.
+The steps are the same for any equilibrium.
 
 \textbf{1. Compute equilibria with SPECTRE} at the pressures of interest, each started from a converged
-neighbour:
-\begin{lstlisting}[style=sh]
-export SPECTRE_DRIVER=/path/to/spectre/scripts/run/calc_spectre_eq.py
-python examples/ncsx_finite_beta/run_spectre.py 1.00
-python examples/ncsx_finite_beta/run_spectre.py 0.90 1.10 --init runs/p1.00/ncsx_p1.00_opt.toml
-\end{lstlisting}
-Each run writes \code{examples/ncsx\_finite\_beta/runs/p<pscale>/ncsx\_p<pscale>\_opt.h5}. SPECTRE only
-writes this file when its minimization ends; \code{finalize.sh <pscale>} stops a run at its last iterate
-and writes it.
+neighbour. SPECTRE only writes its output when its minimization ends.
 
 \textbf{2. Check force balance} of each result with \code{mist pressure}.
 
-\textbf{3. Run the stability analysis.} \code{analyze.py} computes, for every \code{runs/p*/..\_opt.h5}:
+\textbf{3. Run the stability analysis.} For every equilibrium the study computes:
 \begin{itemize}
   \item force balance and local $\beta$;
   \item the spectrum of the family $n_0 = -1$ with \code{mist2} in the window $-12\le m\le56$,
@@ -2649,17 +2637,16 @@ and writes it.
         along the tangent of the equilibrium, and the difference of the neighbours where runs at pscale
         $\pm0.1$ exist.
 \end{itemize}
-It writes \code{results.json} and the figure \code{ncsx\_beta.pdf}; \code{--fast} skips the larger
-window. The lowest eigenvalue falls from $-1.68\times10^{-3}$ at zero pressure, where the harmonic $(3,2)$ leads
+The input file \code{examples/mist2/ncsx.toml} (Section~\ref{sec:cli-input}) holds the spectrum in the first
+window and the ballooning equation at pscale 1. The lowest eigenvalue falls from $-1.68\times10^{-3}$ at zero pressure, where the harmonic $(3,2)$ leads
 the mode, to $-7.72\times10^{-3}$ at pscale 1, where the mode sits on the outermost interface, has positive
 bending and negative curvature parts and is spread over the harmonics around $(31,17)$. The larger window
 changes it by at most $1.3\%$ from pscale 0.7 on, by $3.7\%$ at 0.5 and by $12.6\%$ at 0.3. The number of
 negative eigenvalues is 13 to 23 in the first window and 18 to 25 in the larger one: the lowest eigenvalue
 settles, the count does not. The lowest mode changes its leading harmonics along the scan, so the difference
 of the neighbours follows no single branch and is a rough check of the derivative only ($-1.2\times10^{-3}$
-against $-0.8\times10^{-3}$ at pscale 1). To adapt it to another equilibrium, copy the script and change the family \code{N0} and
-the windows \code{WIDE} and \code{WIDER} at the top (they must contain your field-aligned harmonics,
-Section~\ref{sec:fourier}), and the lists \code{MS}, \code{THETA0} and the spacing \code{STEP}.
+against $-0.8\times10^{-3}$ at pscale 1). To adapt it to another equilibrium, copy the input file and change the family \code{n0} and
+the window, which must contain your field-aligned harmonics (Section~\ref{sec:fourier}).
 
 \subsection{Running on a cluster}\label{sec:slurm}
 The repository holds no batch scripts, since queues, modules and accounts differ from site to site. SPECTRE has
@@ -2667,12 +2654,10 @@ no GPU path: compute the equilibria on CPU nodes with one MPI rank per region, a
 on a GPU node. A large window is shared among MPI ranks, one GPU or a group of cores per rank
 (Section~\ref{sec:blocks}):
 \begin{lstlisting}[style=sh]
-# one equilibrium on 6 ranks
-python examples/ncsx_finite_beta/run_spectre.py 0.50 --init runs/p0.70/ncsx_p0.70_opt.toml --mpi 6
 # stability on one GPU
-python examples/ncsx_finite_beta/analyze.py
+mist2 run examples/mist2/ncsx.toml
 # a large window on 8 GPUs, and on 8 x 16 cores
-mpirun -np 8 examples/distributed/rank_gpu.sh python -m mist.cli spectrum EQ.h5 out.npz --blocks \
+mpirun -np 8 examples/mist2/rank_gpu.sh python -m mist.cli spectrum EQ.h5 out.npz --blocks \
        --m-range -60 60 --j-range -20 20 --grid 244
 mpirun -np 8 --map-by slot:PE=16 --bind-to core python -m mist.cli spectrum EQ.h5 out.npz --blocks \
        --m-range -30 30 --j-range -8 8 --grid 124
@@ -2706,10 +2691,10 @@ With converged runs at pscale $p\pm h$ (same Fourier resolution and region count
 import mist as mx
 from mist import sensitivity, ballooning
 
-R = "examples/ncsx_finite_beta/runs/"
-eq    = mx.load_equilibrium(R + "p1.00/ncsx_p1.00_opt.h5")
-eq_hi = mx.load_equilibrium(R + "p1.10/ncsx_p1.10_opt.h5")
-eq_lo = mx.load_equilibrium(R + "p0.90/ncsx_p0.90_opt.h5")
+R = "tests/data/ncsx_p"
+eq    = mx.load_equilibrium(R + "1.00_refined.h5")
+eq_hi = mx.load_equilibrium(R + "1.10_refined.h5")
+eq_lo = mx.load_equilibrium(R + "0.90_refined.h5")
 tan = sensitivity.tangent_from_equilibria(eq_hi, eq_lo, 0.10)
 
 res = mx.Resolution(n0=-1, steps=10, grid=48, m_range=(14, 30), j_range=(3, 8))
@@ -2733,7 +2718,7 @@ import jax
 import mist as mx
 from mist import implicit
 
-family = implicit.Family("runs/p1.00/ncsx_p1.00_opt.toml")   # converged SPECTRE input
+family = implicit.Family("tests/data/ncsx_p1.00_opt.toml")   # converged SPECTRE input
 eq_of = implicit.equilibrium_fn(family)
 res = mx.Resolution(n0=-1, steps=10, grid=48, m_range=(14, 30), j_range=(3, 8))
 

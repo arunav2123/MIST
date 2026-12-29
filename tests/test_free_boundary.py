@@ -1,4 +1,4 @@
-"""Vacuum region and conducting wall on free-boundary SPECTRE equilibria (examples/free_boundary).
+"""Vacuum region and conducting wall on free-boundary SPECTRE equilibria (tests/data).
 
 The exact check of the vacuum block is the cylinder (tests/test_cylinder.py). Here the same operator runs
 on three-dimensional free-boundary output: the loader, the force balance at the plasma boundary, the
@@ -12,14 +12,14 @@ import pytest
 import mist as mx
 from mist import pressure
 
-RUNS = Path(__file__).resolve().parents[1] / "examples" / "free_boundary"
+DATA = Path(__file__).resolve().parent / "data"
 WALLS = (1.0, 0.5, 0.1)
 
 
 def _load(case):
-    path = RUNS / case / f"{case}_opt.h5"
+    path = DATA / f"{case}_opt.h5"
     if not path.exists():
-        pytest.skip(f"free-boundary run {case} not present (examples/free_boundary/run_freeb.py)")
+        pytest.skip(f"free-boundary equilibrium {path.name} not present in tests/data")
     return mx.load_equilibrium(str(path))
 
 
