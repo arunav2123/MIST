@@ -1077,7 +1077,9 @@ Section~\ref{sec:mist2-res} in the equilibrium, \code{element\_memory} is \code{
 two tasks of the ballooning equation do not use the window or the radial setting; their angles are in degrees in
 both. In Python, \code{mist2.inputfile.read(FILE)} returns the run, \code{mist2.inputfile.resolution(run, eq)} its
 \code{Resolution}, and \code{mist2.inputfile.run(FILE)} carries it out and returns the files written.
-\code{examples/mist2/tokamak.toml} is a run of the free-boundary tokamak.
+\code{examples/mist2} holds one input file per case: \code{tokamak.toml} (free-boundary tokamak: spectrum and
+resistive wall), \code{w7x.toml} (W7-X-like vacuum field: the same two tasks) and \code{ncsx.toml} (NCSX at pscale 1 in
+the window of 1794 harmonics by the block route, and the ballooning equation on every interface).
 
 % ======================================================================================
 \section{Python API}\label{sec:api}

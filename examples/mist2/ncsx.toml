@@ -1,0 +1,30 @@
+# NCSX at pscale 1 (volume-averaged beta 4.3 %) of examples/ncsx_finite_beta: the family n = -1 (mod 3) in the window
+# -12 <= m <= 56, -22 <= n <= 53 (1794 harmonics, 8970 unknowns) of analyze.py, and the interface ballooning equation on
+# every interface. The Hessian is kept in blocks, which gives the number of unstable modes and the lowest ones.
+#
+#     mist2 run examples/mist2/ncsx.toml
+#
+# writes ncsx_spectrum.npz and ncsx_ballooning.csv beside this file. A GPU with 16 GiB is enough.
+
+[equilibrium]
+file = "../ncsx_finite_beta/runs/p1.00/ncsx_p1.00_refined.h5"
+
+[run]
+tasks = ["spectrum", "ballooning"]
+
+[window]
+n0 = -1
+m_range = [-12, 56]
+j_range = [-7, 18]
+grid = 152
+
+[radial]
+elements = "rule"            # from the largest |m| and the widest region
+
+[spectrum]
+blocks = true
+modes = 6
+
+[ballooning]
+m = [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048]
+theta0 = [0.0, 90.0, 180.0, 270.0]

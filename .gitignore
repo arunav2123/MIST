@@ -23,6 +23,9 @@ examples/env.sh
 run*.log
 xs_fixb/
 hessian.npz
+examples/mist2/*.npz
+examples/mist2/*_ballooning.csv
+examples/mist2/mrxbalo_grate.*
 
 # local working files
 docs/technical_notes.md
