@@ -36,7 +36,8 @@ modes of the interfaces and the tearing modes that are resonant inside a region.
 | derivatives | $`\mathrm d\lambda=\eta^{\mathsf T}(\mathrm dH-\lambda\,\mathrm dM)\,\eta`$ by automatic differentiation |
 | large windows | block-tridiagonal Hessian shared among MPI ranks, one GPU per rank |
 
-The equations, the numerical method, every option and the verification are in the [user guide][guide].
+**Documentation: <https://arunav2123.github.io/MIST/>** (equations, numerical method, every key of the input
+file, outputs and verification). The same content as a PDF: [user guide][guide].
 
 ## Installation
 

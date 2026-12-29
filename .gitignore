@@ -35,3 +35,7 @@ audit/
 
 # figures are kept as PDF only
 examples/**/*.png
+
+# built documentation site
+docs/_build/
+_site/

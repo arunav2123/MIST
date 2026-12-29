@@ -1,0 +1,4 @@
+/* Equation numbers on the right, tables at full width. */
+div.math { overflow-x: auto; }
+table.docutils { width: 100%; }
+.sd-card-title { font-weight: 600; }
