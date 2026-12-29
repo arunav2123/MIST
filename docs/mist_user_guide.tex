@@ -1,0 +1,2759 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.15}
+
+\definecolor{codebg}{gray}{0.95}
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{codebg},frame=none,breaklines=true,
+  columns=fullflexible,keepspaces=true,showstringspaces=false,aboveskip=6pt,belowskip=6pt,
+  xleftmargin=4pt,xrightmargin=4pt,upquote=true}
+\lstdefinestyle{py}{language=Python,keywordstyle=\color{blue!60!black},commentstyle=\color{gray}}
+\lstdefinestyle{sh}{language=bash,commentstyle=\color{gray}}
+
+\newcommand{\codeus}{\textunderscore\allowbreak}
+\newcommand{\code}[1]{\texttt{\let\_\codeus\hyphenchar\font=-1 #1}}
+\emergencystretch=3em
+\sloppy
+\newcommand{\jump}[1]{[\![#1]\!]}
+\newcommand{\B}{\mathbf{B}}
+\newcommand{\bvec}{\mathbf{b}}
+\newcommand{\nhat}{\mathbf{n}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\figdir}{../examples/mist2/figures}
+
+\title{\textbf{MIST} user guide\\[2pt]\large MRxMHD Interface STability: linear MHD stability of stepped-pressure (MRxMHD) equilibria}
+\date{\code{mist} 0.7.0 and \code{mist2} 2.5.0 \quad--\quad \today}
+\author{Arunav Kumar\\[2pt] \normalsize MIT Plasma Science and Fusion Center\\ \normalsize\texttt{arunavk@mit.edu}}
+
+\begin{document}
+\maketitle
+\vspace{-2em}
+\tableofcontents
+
+% ======================================================================================
+\section{Overview}
+
+\code{mist} computes the linear MHD stability of a stepped-pressure (multi-region
+relaxed MHD, MRxMHD) equilibrium produced by SPEC or SPECTRE. It builds the Hessian of the second
+variation of the MRxMHD energy with respect to the normal displacement of the interfaces (no spectral
+condensation enters). The interfaces are ideal, while the field inside each relaxed volume is free to
+reconnect, so the spectrum contains the global MHD modes of the equilibrium: ideal modes and tearing
+modes resonant inside the volumes. MRxBalo adds the short-wavelength ballooning limit. It reads the equilibrium's HDF5 output and
+returns stability eigenvalues, mode structures and diagnostics. Every step is written in JAX, so
+derivatives of the results with respect to the equilibrium come from automatic differentiation.
+
+This guide is for people who want to \emph{run} the code on their own equilibria. Section~\ref{sec:start}
+gets a first calculation going, Section~\ref{sec:concepts} explains what the numbers mean,
+Sections~\ref{sec:cli} and~\ref{sec:api} are the command-line and Python references,
+Section~\ref{sec:mist2} describes MIST 2.0 (the package \code{mist2}),
+Section~\ref{sec:diag} explains how to decide whether a result can be trusted, and
+Section~\ref{sec:workflows} covers pressure scans with SPECTRE, derivatives along equilibrium families and
+runs on a cluster.
+
+\paragraph{What the code can do.}
+\begin{itemize}
+  \item Assemble the global interface Hessian $H$ and area matrix $M$ for a fixed-boundary equilibrium in
+        one non-trivial Floquet sector, and solve $H v = \lambda M v$.
+  \item Split the energy of a mode into a stabilizing field-line-bending part and the
+        pressure/curvature drive.
+  \item Solve the interface ballooning equation along field lines, which captures short-wavelength
+        modes that no practical global Fourier window can resolve.
+  \item Evaluate the local short-wavelength symbol, field-aligned packets, launch-angle scans and
+        Hamilton rays.
+  \item Check force balance $\jump{p + B^2/2} = 0$ and report local $\beta$.
+  \item Differentiate any of the above with respect to the equilibrium data and, with SPECTRE, along a
+        family of equilibria (e.g.\ $d\lambda/d\,\mathrm{pscale}$).
+\end{itemize}
+
+\paragraph{What it cannot do (yet).}
+\begin{itemize}
+  \item Treat a free-boundary equilibrium \textbf{without a wall}. The vacuum region is included up to a
+        perfectly conducting wall on, or inside, the computational boundary of the equilibrium
+        (Section~\ref{sec:freeb}); the field outside it is not modelled. A thin resistive wall can be placed
+        inside the vacuum region (Section~\ref{sec:rwall}), always with that conducting wall behind it.
+  \item Treat the \textbf{$\nu = 0$ sector} (perturbations that keep the field-period symmetry) in \code{mist}: it
+        needs the volume, flux and helicity constraints (Section~\ref{sec:constraints}). \code{mist2} computes this
+        sector for stellarator-symmetric equilibria, with \code{assemble\_sine} and \code{assemble\_cosine}
+        (Section~\ref{sec:mist2-use}).
+  \item Give growth rates from first principles: $\lambda$ is a static energy curvature, not $\omega^2$
+        (Section~\ref{sec:lambda}). MRxBalo (Section~\ref{sec:cli-mrxbalo}) adds an assumed
+        inertia to turn the ballooning eigenvalue into a normalized growth rate.
+\end{itemize}
+
+\paragraph{MIST 2.0.}
+The repository installs a second package, \code{mist2}, beside \code{mist}. It computes the same global
+Hessian, with the perturbed field of every region found by Galerkin spectral elements instead of radial
+collocation (Section~\ref{sec:mist2}). It provides the calculations that solve the region problem: the
+global spectrum and its derivatives, the perturbed field of a mode, the resistive wall and the block route
+for large windows, with the commands \code{mist2 spectrum}, \code{mist2 rwm} and \code{mist2 grad}. It
+requires a stellarator-symmetric equilibrium. Force balance, the ballooning equation, MRxBalo, the symbol,
+packets, scans and rays do not depend on the radial solver and exist in \code{mist} only.
+
+% ======================================================================================
+\section{Getting started}\label{sec:start}
+
+\subsection{Requirements}
+\begin{itemize}
+  \item Python $\ge 3.10$; JAX $\ge 0.4.30$, NumPy, SciPy, h5py, Matplotlib (installed automatically).
+  \item An equilibrium in SPEC or SPECTRE HDF5 format, toroidal geometry (\code{Igeometry = 3}).
+  \item Optional: SPECTRE (\url{https://gitlab.com/spectre-eq/spectre}), to compute new finite-pressure
+        equilibria or derivatives along equilibrium families.
+\end{itemize}
+
+\code{mist} switches JAX to double precision when it is imported. Do not turn this off: the interface
+operator is badly conditioned in single precision. For the same reason, on a GPU use one with good FP64
+throughput (A100, H100), not an L40S or a consumer card.
+
+\subsection{Installation}
+From the repository root:
+\begin{lstlisting}[style=sh]
+python -m venv .venv
+.venv/bin/pip install -e ".[test]"
+\end{lstlisting}
+This installs the CPU build of JAX. For NVIDIA GPUs, the \code{gpu} extra installs the CUDA build (\code{jax[cuda12]}) into the same environment:
+\begin{lstlisting}[style=sh]
+.venv/bin/pip install -e ".[gpu]"
+\end{lstlisting}
+Large windows can share the assembly among MPI ranks (Section~\ref{sec:blocks}). That needs
+\code{mpi4py}, built against the MPI library of the machine (load its module first):
+\begin{lstlisting}[style=sh]
+.venv/bin/pip install -e ".[mpi]"
+\end{lstlisting}
+SPECTRE is only needed for Section~\ref{sec:workflows}. Its build (Fortran, MPI, HDF5) is described in
+the top-level \code{README.md} of the repository.
+
+\subsection{GPU and SPECTRE}
+Stability calculations are fastest on a GPU; without one JAX runs on the CPU cores (\code{JAX\_PLATFORMS=cpu}
+forces that). Check the device and keep JAX from reserving the whole memory of the card:
+\begin{lstlisting}[style=sh]
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+python -c "import jax; print(jax.devices())"     # should list a CUDA device
+\end{lstlisting}
+The example scripts that compute equilibria call SPECTRE through its driver, whose path they read from the
+environment:
+\begin{lstlisting}[style=sh]
+export SPECTRE_DRIVER=/path/to/spectre/scripts/run/calc_spectre_eq.py
+\end{lstlisting}
+Load the compiler, MPI and HDF5 that SPECTRE was built with before running them. A batch script is sketched in
+Section~\ref{sec:slurm}.
+
+\subsection{Checking the installation}
+\begin{lstlisting}[style=sh]
+python -m pytest -q -m "not slow"
+\end{lstlisting}
+The tests compare against analytic results and finite differences, on the exact cylinder and on the SPEC
+benchmark \code{tests/data/G3V08L3Fi\_compare.h5}. The tests of the free-boundary cases and of
+\code{mist.implicit} need the equilibria of the examples and SPECTRE, and are skipped, not failed, where
+these are missing. Drop \code{-m "not slow"} to also run the tests that assemble larger operators. The files \code{tests/test\_mist2\_*.py} test
+\code{mist2} (Section~\ref{sec:mist2}) against MIST with 112 radial steps, the exact cylinder and finite
+differences.
+
+\subsection{A first calculation}
+The benchmark \code{tests/data/G3V08L3Fi\_compare.h5} is a zero-pressure SPEC equilibrium with
+$N_\mathrm{fp} = 5$ and 8 regions (7 internal interfaces), fixed boundary.
+
+\paragraph{From the shell.}
+\begin{lstlisting}[style=sh]
+EQ=tests/data/G3V08L3Fi_compare.h5
+mkdir -p out
+mist pressure   $EQ                     # force balance and local beta per interface
+mist spectrum   $EQ out/spec.npz        # global spectrum, default window m = 3..9
+mist ballooning $EQ --theta0 0 3.1416   # short-wavelength scan on every interface
+\end{lstlisting}
+\code{spectrum} prints the lowest eigenvalue, the consistency checks \code{skew} and
+\code{raw\_mode\_residual}, and for the lowest mode the split into bending and curvature energy and the
+weight on each interface. All arrays are written to \code{out/spec.npz} (Section~\ref{sec:cli-spectrum}).
+
+\paragraph{From Python.}
+\begin{lstlisting}[style=py]
+import numpy as np
+import mist as mx
+from mist import pressure, ballooning
+
+eq = mx.load_equilibrium("tests/data/G3V08L3Fi_compare.h5")
+print(eq.nfp, eq.regions, eq.interfaces)            # 5 8 7
+
+res = mx.Resolution(n0=-1, m_range=(-6, 6), j_range=(-2, 2), steps=10, grid=48)
+res.check(eq)                                       # raises if the setup is invalid
+op = mx.assemble(eq, res)                           # first call compiles (seconds)
+sp = mx.spectrum(op.H, op.M)
+
+print("lowest eigenvalues:", np.asarray(sp.values[:5]))
+print("skew:", float(sp.skew))
+print("energy split:", pressure.energy_split(op, sp.vectors[:, 0]))
+print("weights:", np.asarray(mx.interface_weights(sp.vectors[:, 0], op.M, eq.interfaces)))
+
+lam, coeffs = ballooning.m_scan(eq, interface=3, ms=[4, 16, 64, 256])
+print("ballooning lambda(m) on interface 3:", lam)
+\end{lstlisting}
+\code{assemble} is compiled once per harmonics window, radial steps, grid and array shape; later calls
+(other equilibria of the same Fourier resolution, other $n_0$, other wall positions) are fast, and the
+compiled code is kept on disk for later runs (Section~\ref{sec:performance}). The same calculation with
+\code{mist2} is in Section~\ref{sec:mist2-use}.
+
+% ======================================================================================
+\section{Concepts and conventions}\label{sec:concepts}
+
+\subsection{The equilibrium}
+A stepped-pressure equilibrium is a set of nested regions. In each region the field is Beltrami,
+$\nabla\times\B = \mu\B$, and the pressure $p_i$ is constant. Neighbouring regions are separated by ideal
+interfaces across which the total pressure balances, $\jump{p + B^2/2} = 0$. Units are those of
+SPEC/SPECTRE with $\mu_0 = 1$, so force balance reads $\jump{p} = -\jump{B^2/2}$.
+
+\code{load\_equilibrium} reads the HDF5 file into an \code{EquilibriumData} object:
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+field & shape & meaning \\
+\midrule
+\code{rz} & (regions+1, mn, 4) & interface shapes \code{Rbc, Rbs, Zbc, Zbs}; index 0 is the magnetic axis, the last is the outer boundary \\
+\code{bc} & (regions, 2, mn, 4) & covariant field harmonics \code{Btemn, Btomn, Bzemn, Bzomn} on the inner (0) and outer (1) face of each region \\
+\code{mu} & (regions,) & Beltrami multipliers \\
+\code{pressure} & (regions,) & $p_i = \mathrm{pscale}\times\mathrm{pressure}_i$, already scaled \\
+\code{nfp, regions, m, n, free} & & field periods, region count, harmonic labels, free-boundary flag \\
+\code{meta} & dict & file path, pscale, $\gamma$, toroidal/poloidal flux, ForceErr, volumes, Lconstraint \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Regions and interfaces}\label{sec:numbering}
+\begin{itemize}
+  \item Regions are numbered $0,\dots,R-1$ from the axis outwards ($R$ = \code{eq.regions}).
+  \item Internal interfaces are numbered \textbf{from 1}: interface $j$ separates region $j-1$ (the
+        \textbf{minus}, inner side) from region $j$ (the \textbf{plus}, outer side);
+        \code{eq.interfaces} $= R-1$.
+  \item Every function that takes an \code{interface} argument uses this 1-based numbering; functions
+        that take a \code{region} use 0-based region numbers.
+  \item Jumps are $\jump{f} = f_+ - f_-$, outer minus inner.
+  \item The outer boundary is held fixed. In a \textbf{free-boundary} equilibrium (\code{eq.free}) the
+        last region is the vacuum region, the last interface is the plasma boundary, which moves, and the
+        fixed outer boundary is the computational boundary (Section~\ref{sec:freeb}).
+        \code{eq.plasma\_regions} counts the regions without the vacuum.
+\end{itemize}
+
+\subsection{Angles and Fourier conventions}\label{sec:fourier}
+$\theta$ is the poloidal angle ($\theta = 0$ on the outboard side for the usual SPEC set-ups) and $\zeta$
+the cylindrical toroidal angle; one field period spans $2\pi/N_\mathrm{fp}$ in $\zeta$.
+
+\begin{itemize}
+  \item \textbf{Equilibrium data} use the SPEC convention $\cos(m\theta - n\zeta)$,
+        $\sin(m\theta - n\zeta)$, with $n$ a multiple of $N_\mathrm{fp}$.
+  \item \textbf{Perturbations} use $\exp[i(m\theta + n\zeta)]$ with $n = n_0 + j N_\mathrm{fp}$. Note the
+        \emph{plus} sign: this is the convention of \code{Resolution}, of \code{Operator.mn}, and of
+        every wavevector $k = (k_\theta, k_\zeta) = (m, n)$ passed to the symbol or the rays.
+\end{itemize}
+With this convention a harmonic is aligned with the field ($\B\cdot k = 0$, the most dangerous direction)
+when $m\iota + n \approx 0$, where $\iota = B^\theta/B^\zeta$ is the local rotational transform. For NCSX
+($\iota \approx -0.44\dots-0.68$) the field-aligned harmonics have $n \approx 0.44$--$0.68\,m$: the window
+of the example, $-12\le m\le56$ with $-22\le n\le53$, holds them up to $m = 56$ for both signs of $m$.
+
+\subsection{Floquet sectors}
+A perturbation of a configuration with $N_\mathrm{fp}$ field periods couples only toroidal mode numbers
+that differ by multiples of $N_\mathrm{fp}$. The \emph{sector} $\nu = n_0 \bmod N_\mathrm{fp}$ labels one
+decoupled family.
+\begin{itemize}
+  \item Only $\nu \neq 0$ is implemented in \code{mist}. In those sectors no region changes volume, so the adiabatic
+        pressure change and the $\mu$, flux and helicity constraints drop out.
+        \code{Resolution.check} refuses $n_0 \bmod N_\mathrm{fp} = 0$.
+  \item For a stellarator-symmetric equilibrium, sectors $\nu$ and $N_\mathrm{fp}-\nu$ have the same
+        spectrum. With $N_\mathrm{fp} = 3$, $n_0 = -1$ ($\nu = 2$) and $n_0 = 1$ ($\nu = 1$) are
+        equivalent, so one calculation covers all of $\nu\neq 0$.
+  \item Period-preserving ($\nu = 0$) instabilities are not computed by \code{mist}; \code{mist2} computes them, one
+        parity at a time (Section~\ref{sec:mist2-use}, \emph{Sector $\nu=0$}).
+  \item \textbf{Axisymmetric equilibria} (no toroidal harmonics, e.g.\ a tokamak with
+        $N_\mathrm{fp} = 1$): toroidal mode numbers decouple, so any $n\neq0$ is a closed family even
+        though $n \bmod N_\mathrm{fp} = 0$. Use \code{j\_range=(0, 0)} and $n_0 \neq 0$; $n = 0$ is refused.
+\end{itemize}
+
+\subsection{Free boundary: vacuum region and wall}\label{sec:freeb}
+A free-boundary SPEC/SPECTRE equilibrium has $N_\mathrm{vol}$ plasma regions and a vacuum region between
+the plasma boundary and the \emph{computational boundary}. MIST loads the vacuum region as one more
+region, so the operator of Section~\ref{sec:hessian} gains one interface (the plasma boundary) and one
+set of blocks; nothing else changes. The conditions used are:
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth} L@{}}
+\toprule
+where & condition \\
+\midrule
+vacuum region & $\nabla\times\bvec = 0$: the equations of every region with $\mu = 0$; $p = 0$ \\
+plasma boundary & an ideal interface like the others: $\B\cdot\nhat = 0$ on both sides,
+  $\jump{p + B^2/2} = 0$ with $p = 0$ outside, and the perturbed normal field on each side set by the
+  displacement, $\bvec\cdot\nhat = \nabla_s\cdot(\eta\B)$ \\
+wall & perfectly conducting: $\bvec\cdot\nhat = 0$. The equilibrium field may cross the wall
+  (coils outside it); the perturbed normal flux may not \\
+net currents & the toroidal plasma current and the poloidal coil current linked by the vacuum region are
+  loop integrals of the $(0,0)$ harmonic of $\bvec$, which is absent for $\nu\neq0$: both are conserved \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{itemize}
+  \item \textbf{Wall position.} \code{Resolution(wall=w)}, $0 < w \le 1$, puts the wall on the coordinate
+        surface $s = w$ of the vacuum region: $w = 1$ is the computational boundary, smaller values the
+        surface that fraction of the way out from the plasma boundary (linear interpolation of $R$, $Z$ at
+        fixed angles, the coordinates of SPEC/SPECTRE). The equilibrium is not changed by the wall.
+  \item \textbf{The wall can only stabilize.} Every ordered eigenvalue rises as the wall moves in, and the
+        spectrum with the plasma boundary held fixed, \code{eq.fixed\_boundary()}, is an upper bound. The
+        approach to that bound is not uniform: a harmonic resonant at the plasma boundary feels no vacuum
+        stiffness however close the wall is.
+  \item \textbf{No-wall limit.} There is no model of the field outside the computational boundary, so the
+        widest wall is the computational boundary itself. For a no-wall estimate, compute the equilibrium
+        with the computational boundary far from the plasma and check that the result no longer changes.
+  \item \textbf{SPECTRE output.} With \code{lautoinitbn = 1} or \code{mfreeits} $\neq 0$, SPECTRE's final
+        field solve replaces the converged normal field on the computational boundary by a first estimate
+        before the file is written, and the vacuum field in the file is then out of force balance at the
+        plasma boundary (seen here: $4\times10^{-2}$ relative instead of $4\times10^{-5}$). Run with
+        \code{lautoinitbn = 0} and \code{mfreeits = 0}, as \code{examples/free\_boundary/run\_freeb.py}
+        does, and check the last entry of \code{mist pressure}.
+  \item Derivatives through the equilibrium (\code{mist.implicit}) are not available for free boundary.
+\end{itemize}
+
+\subsection{Resistive wall}\label{sec:rwall}
+A wall of finite conductivity lets the perturbed flux leak through on the wall time, so a mode that a
+perfectly conducting wall would stabilize grows slowly instead: the resistive wall mode. MIST treats a
+\emph{thin} wall of surface conductivity $\sigma d$ on the coordinate surface $s = w$ of the vacuum
+region, with vacuum behind it up to a perfectly conducting wall at $s = $ \code{outer} (default 1, the
+computational boundary).
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth} L@{}}
+\toprule
+where & condition \\
+\midrule
+resistive wall, $s = w$ & $\bvec\cdot\nhat$ continuous and free; the tangential field jumps by the wall
+  current, $\nhat\times\jump{\bvec} = \mathbf{K}$, with $\mathbf{K} = \sigma d\,\mathbf{E}_t$.
+  With Faraday's law, for a perturbation $\propto e^{\gamma t}$ ($\mu_0 = 1$):
+  $\gamma\,\bvec\cdot\nhat = -(\sigma d)^{-1}\,\Delta_s\kappa$, where $\kappa = \jump{\phi}$ is the jump of
+  the vacuum potential ($\bvec = \nabla\phi$) and $\Delta_s$ the surface Laplacian \\
+vacuum on both sides & $\nabla\times\bvec = 0$, as in the rest of the vacuum region \\
+outer wall, $s = $ \code{outer} & perfectly conducting, $\bvec\cdot\nhat = 0$ \\
+plasma & no inertia on the wall time: the interfaces are in force balance at every instant \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The normal flux through the wall, $P_w = J b^s$, is one more set of $L$ unknowns beside the interface
+displacements. The energy is the quadratic form of the Hermitian matrix
+\[
+  K = \begin{pmatrix} H & B \\ B^\dagger & H_{ww} \end{pmatrix}
+  \quad\text{on}\quad (\eta, P_w),
+\]
+where $H$ is the Hessian of Section~\ref{sec:hessian} with the wall perfectly conducting ($P_w = 0$), $B$
+couples the wall flux to the plasma boundary only, and $H_{ww} > 0$ is the vacuum energy of the flux through
+the wall. The wall row of $K$ is $-\operatorname{sign}(J)\,\kappa$, so with the plasma in balance,
+$H\eta + BP_w = 0$,
+\[
+  \gamma\,\mu_0\sigma d\;P_w = -\,L_s\,S\,P_w, \qquad S = H_{ww} - B^\dagger H^{-1} B,
+\]
+with $L_s$ the stiffness matrix of $-\Delta_s$ on the wall. $L_s$ is positive definite and $S$ Hermitian,
+so every rate is real.
+\begin{itemize}
+  \item \textbf{What is returned.} \code{rates} $= \gamma\,\mu_0\sigma d$ in inverse length units of the
+        equilibrium, largest first; the growth rate is \code{rates}$/(\mu_0\sigma d)$, or
+        $\gamma\tau_w = $ \code{rates}$\,\times r_w$ for a wall time $\tau_w = \mu_0\sigma d\,r_w$. With them:
+        the wall flux and interface displacement of each mode, and the spectra with the wall perfectly
+        conducting (\code{ideal\_wall}) and removed (\code{no\_wall}).
+  \item \textbf{When it applies.} The equilibrium must be stable with the wall perfectly conducting
+        (\code{valid}: lowest \code{ideal\_wall} eigenvalue positive). If it is not, the mode is ideal and
+        grows on the Alfv\'en time whatever the wall does; the rates are then not meaningful.
+  \item \textbf{How many grow.} The number of growing wall modes equals the number of negative
+        eigenvalues with the wall removed minus the number with it perfectly conducting (inertia of $K$):
+        the modes that the wall stabilizes. No negative eigenvalue without the wall: every wall mode decays.
+  \item \textbf{Consistency.} $P_w = 0$ gives exactly the conducting wall at $s = w$; eliminating $P_w$
+        from $K$ gives the conducting wall at \code{outer}. Both are tested, as is $K = K^\dagger$
+        (\code{skew}).
+  \item \textbf{Limits.} Thin wall, uniform $\sigma d$, no plasma rotation or dissipation. The wall must lie
+        inside the vacuum region ($w < $ \code{outer} $\le 1$) because the field outside the computational
+        boundary is not modelled: the outer conductor is always there. To approach an isolated wall, compute
+        the equilibrium with the computational boundary far outside it.
+\end{itemize}
+\begin{lstlisting}[style=py]
+from mist.wall import resistive_wall
+rw = resistive_wall(eq, mx.Resolution(n0=1, m_range=(-6, 6), j_range=(-2, 2), wall=0.5))
+rw.valid, rw.unstable, rw.rates[:4]      # ordering applies? growing modes, gamma mu0 sigma d
+\end{lstlisting}
+
+\subsection{Constraints: helicity and fluxes (\texttt{Lconstraint})}\label{sec:constraints}
+The MRxMHD energy principle varies the energy $W=\sum_i\int_{V_i}\bigl(B^2/2+p_i/(\gamma-1)\bigr)\,dV$ with
+the \emph{toroidal flux, poloidal flux and magnetic helicity of every region held fixed}; $\mu_i$ is the
+Lagrange multiplier of the helicity of region $i$, so it is a result, not an input. In SPEC and SPECTRE
+this set of constraints is \code{Lconstraint = 2}. The other settings prescribe different quantities:
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+\code{Lconstraint} & prescribed in every region & adjusted by the field solve \\
+\midrule
+0 & $\mu$, toroidal and poloidal flux & nothing \\
+1 & rotational transform on both sides of every interface, toroidal flux & $\mu$, poloidal flux \\
+2 & \textbf{helicity, toroidal and poloidal flux} (the energy principle) & $\mu$ \\
+3 & toroidal current in every region and on every interface, toroidal flux & $\mu$, poloidal flux \\
+\bottomrule
+\end{tabularx}
+\end{center}
+What this means for a stability calculation:
+\begin{itemize}
+  \item \textbf{The equilibrium does not remember the setting.} A converged state (interfaces, fields,
+        $\mu$, pressures) satisfies $\nabla\times\B=\mu\B$ and $\jump{p+B^2/2}=0$ whatever was
+        prescribed to find it, and it is an \code{Lconstraint = 2} equilibrium for its own helicities
+        and fluxes. MIST reads the state only. Running SPECTRE with \code{Lconstraint = 2} from that
+        state (helicities and poloidal fluxes copied from the output) returns the same state; the example
+        \code{examples/ncsx\_vacuum} does this.
+  \item \textbf{The second variation does depend on what is held fixed}, but only for perturbations that
+        change $\mu$, a flux or a helicity at first order. Each of these changes is a number that depends
+        linearly on the displacement $\eta$ and is unchanged when the perturbation is shifted by one field
+        period, so it vanishes for every $\eta$ with $\nu\neq0$. In the sectors MIST computes, the
+        response $\nabla\times\bvec=\mu\bvec$ at fixed $\mu$ is therefore exactly the second variation at
+        fixed helicity and fluxes, i.e.\ the \code{Lconstraint = 2} Hessian.
+  \item \textbf{In the $\nu=0$ sector} the constraints matter ($\delta\mu\neq0$) for displacements of cosine parity:
+        \code{mist2.assemble\_cosine} includes them. Displacements of sine parity change no volume, flux, helicity or
+        $\mu$ in a stellarator-symmetric equilibrium: \code{mist2.assemble\_sine} computes these. SPECTRE's energy Hessian (\code{spectre.stability.calc\_hessian}) on an \code{Lconstraint = 2} run
+        covers exactly the perturbations with the field periodicity of the equilibrium.
+        \code{examples/ncsx\_vacuum/stability\_vacuum.py} computes it and attempts to reduce it to the normal
+        displacement, but that reduction is \textbf{not validated}: on the vacuum field, where every
+        eigenvalue must be positive, it returns some negative ones.
+\end{itemize}
+
+\subsection{What \texorpdfstring{$\lambda$}{lambda} is}\label{sec:lambda}
+All methods solve, or approximate, the generalized eigenproblem
+\begin{equation}
+  H\eta = \lambda M \eta, \qquad
+  H\eta = \jump{\B\cdot\bvec} + \jump{\nhat\cdot(\B\cdot\nabla)\B}\,\eta ,
+\end{equation}
+where $\eta$ is the normal displacement of the interfaces, $\bvec$ the field perturbation it drives in
+each region, and $M$ the interface area (Gram) matrix.
+\begin{itemize}
+  \item $\lambda$ is the \textbf{second variation of the static energy per unit interface area}
+        ($\mu_0 = 1$ units). \textbf{$\lambda < 0$ means the energy can be lowered: the equilibrium is
+        unstable} to that displacement.
+  \item $\lambda$ is \textbf{not} $\omega^2$ and not a growth rate: with the area matrix, which is the one
+        used here, there is no kinetic-energy normalization or plasma inertia (\code{mist2} has two matrices
+        with inertia, \code{mass\_norm}, Section~\ref{sec:mist2-use}). Compare $\lambda$ between equilibria and resolutions, not with
+        growth rates from other codes.
+  \item $H = H_\mathrm{bend} + H_\mathrm{curv}$. $H_\mathrm{bend} = \jump{\B\cdot\bvec}$ is the whole
+        magnetic response: field-line bending and compression (stabilizing) plus the parallel-current
+        term of the Beltrami field, which can have either sign (Section~\ref{sec:balloon-derivation}).
+        $H_\mathrm{curv} = \jump{\nhat\cdot(\B\cdot\nabla)\B}$ is diagonal in space and carries the
+        pressure--curvature drive: a pressure jump forces a jump in $|\B|$ across the interface, and with
+        bad normal curvature this term becomes negative. Since $\nhat\cdot(\B\cdot\nabla)\B = B^2\kappa_n$,
+        $D = -2\jump{p}\kappa_n$ when $\B_+$ and $\B_-$ are parallel; a jump in field direction adds
+        $B^2\jump{\kappa_n}$, which need not be small.
+\end{itemize}
+\code{pressure.energy\_split} returns both parts for a given mode, which tells you whether an instability
+is pressure driven.
+
+\subsection{Structure of the Hessian}\label{sec:hessian}
+The global modes come from one matrix that couples all interfaces. With $N = R-1$ interfaces and $L$
+Fourier harmonics $(m,n)$ in the window, the unknown is
+\begin{equation}
+  \eta = (\eta_1,\eta_2,\dots,\eta_N), \qquad
+  \eta_j = \text{the $L$ harmonics of the normal displacement of interface $j$},
+\end{equation}
+so $H$ and $M$ are $NL\times NL$, made of $N\times N$ blocks of size $L\times L$. Row and column
+$(j-1)L + \ell$ belong to interface $j$ and harmonic $\ell$ of \code{op.mn}.
+
+\paragraph{One region gives four blocks.} Region $j$ lies between interfaces $j$ (its inner face) and
+$j+1$ (its outer face). The perturbed Beltrami field $\bvec$ in that region is solved once, with the
+displacement prescribed on both faces. Reading off $\B\cdot\bvec$ on each face gives
+\begin{equation}
+  \begin{pmatrix} (\B\cdot\bvec)_\mathrm{in} \\ (\B\cdot\bvec)_\mathrm{out} \end{pmatrix}
+  =
+  \begin{pmatrix} R^{(j)}_\mathrm{in,in} & R^{(j)}_\mathrm{in,out} \\[2pt]
+                  R^{(j)}_\mathrm{out,in} & R^{(j)}_\mathrm{out,out} \end{pmatrix}
+  \begin{pmatrix} \eta_j \\ \eta_{j+1} \end{pmatrix},
+\end{equation}
+four $L\times L$ blocks per region. All harmonics in the window are coupled inside a block by the
+three-dimensional geometry.
+
+\paragraph{Assembly.} The force on interface $j$ is the jump $\jump{\B\cdot\bvec}$, outer minus inner.
+The outer side is region $j$ seen at its inner face; the inner side is region $j-1$ seen at its outer
+face. Therefore
+\begin{align}
+  H_{j,j-1} &= -R^{(j-1)}_\mathrm{out,in}, \\
+  H_{j,j}   &= R^{(j)}_\mathrm{in,in} - R^{(j-1)}_\mathrm{out,out} + C_j, \\
+  H_{j,j+1} &= R^{(j)}_\mathrm{in,out},
+\end{align}
+where $C_j$ is the matrix of $\jump{\nhat\cdot(\B\cdot\nabla)\B}$ on interface $j$
+($H_\mathrm{curv}$, local to that interface). All other blocks vanish:
+\begin{equation}
+  H =
+  \begin{pmatrix}
+    H_{1,1} & H_{1,2} &         &           \\
+    H_{2,1} & H_{2,2} & H_{2,3} &           \\
+            & \ddots  & \ddots  & \ddots    \\
+            &         & H_{N,N-1} & H_{N,N}
+  \end{pmatrix},
+  \qquad
+  M = \operatorname{diag}(M_1,\dots,M_N),
+\end{equation}
+with $M_j$ the area matrix of interface $j$.
+\begin{itemize}
+  \item \textbf{Why only $j-1$, $j$, $j+1$.} The interfaces are ideal, so moving interface $j+2$ cannot
+        change the field in region $j-1$ or $j$ directly; it acts on interface $j$ only through interface
+        $j+1$. The matrix is block tridiagonal, but its eigenvectors involve all interfaces at once, which
+        is what makes the modes global.
+  \item \textbf{Ends.} The axis region is closed at a small conducting cutoff (\code{cut}) and the outer
+        boundary is fixed, so those two faces carry no unknown: $H_{1,1}$ and $H_{N,N}$ still contain the
+        response of the axis region and of the outermost region.
+  \item \textbf{No spectral condensation.} The unknown is the normal displacement, so displacements
+        that only reparametrize an interface never appear.
+  \item \textbf{Tearing.} The field response $\bvec$ is solved through the whole volume of every region,
+        including any resonant surface inside it, with nothing that forbids reconnection there. A
+        resonance inside a volume therefore enters through the blocks $R^{(j)}$; ideal modes are those
+        carried by the motion of the interfaces themselves.
+  \item \code{mx.assemble} returns \code{H}, \code{M}, \code{H\_bend} (the $R$ blocks) and
+        \code{H\_curv} (the $C_j$ blocks) in this layout.
+\end{itemize}
+
+\subsection{Which method answers which question}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L l l@{}}
+\toprule
+question & method & command / function \\
+\midrule
+Lowest modes at moderate wavelength, all interfaces coupled & global spectrum in a window & \code{spectrum}; \code{assemble}, \code{spectrum} \\
+Short-wavelength (ballooning-type) instability? Worst $m$? & ballooning equation & \code{ballooning}; \code{ballooning.m\_scan} \\
+Where is the drive, and above which $|k|$ is it stabilized? & local drive $D$, threshold $k_c$ & \code{symbol.interchange\_threshold} \\
+Local stiffness for a given wavevector & short-wavelength symbol & \code{symbol}; \code{symbol.principal\_symbol} \\
+Can a localized field-aligned trial lower the energy? & packets, launch-angle scan & \code{packets}, \code{scan} \\
+How do short-wavelength packets propagate? & Hamilton rays & \code{rays} \\
+How does $\lambda$ change with shape, field or pressure? & automatic differentiation & \code{grad}; \code{sensitivity}, \code{implicit} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Why the global spectrum alone is not enough at finite \texorpdfstring{$\beta$}{beta}}
+For a perturbation $\eta = A(\zeta)e^{im\alpha}$ ($\alpha$ the field-line label of the minus side,
+$m > 0$), the ballooning equation minimizes $\lambda = E[A]/N[A]$ with
+\begin{equation}\label{eq:balloon}
+\begin{aligned}
+  E[A] = \int d\zeta\, w\Big\{&
+      \frac{c_-\,|B_-^\zeta A' + s_- A|^2 + c_+\,|m g A - i(B_+^\zeta A' + s_+ A)|^2}{m|\nabla\alpha|}
+      + \Big(D + \frac{\mu_+\tau_+\,g}{|\nabla\alpha|}\Big)|A|^2 \\
+     &+ \frac{\mu_+\tau_+B_+^\zeta - \mu_-\tau_-B_-^\zeta}{m|\nabla\alpha|}\,\mathrm{Im}(A^*A')\Big\},
+  \qquad N[A] = \int d\zeta\, w|A|^2 .
+\end{aligned}
+\end{equation}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+symbol & meaning \\
+\midrule
+$w = da\,\partial\theta/\partial\alpha$ & area per unit label and unit $\zeta$ \\
+$g = \B_+\cdot\nabla\alpha$ & misalignment of the plus-side field with the minus-side lines \\
+$s_\pm = \nabla_s\cdot\B_\pm$ & surface divergence of each one-sided field (convergence of its flux tubes) \\
+$D = \jump{\nhat\cdot(\B\cdot\nabla)\B}$ & normal term: pressure--curvature drive \\
+$\mu_\pm$ & Beltrami multipliers of the regions on the two sides \\
+$\tau_\pm = \nhat\cdot(\hat k\times\B_\pm)$ & field component perpendicular to the wavevector, $\hat k = \nabla\alpha/|\nabla\alpha|$ \\
+$c_\pm$ & 1 for an isolated interface; $\coth(m|\nabla\alpha|\,d_\pm)$ if the neighbour at normal distance $d_\pm$ is held fixed \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The bending energy falls like $1/m$, the misalignment energy grows like $m$, and $D$ and the $\mu$ term
+are $O(1)$. When $D < 0$, $\lambda(m)$ can therefore be negative over a band of $m$ that extends to $m$
+in the hundreds or thousands, while a global Fourier window truncates $m$. The window operator is not a
+restriction of the full one (the field response is solved in the window's harmonics only), so its lowest
+eigenvalue is \emph{not} a rigorous upper bound and can move either way as the window grows; check
+convergence with the window size (Section~\ref{sec:diag}). At zero pressure $D$ is small but not zero,
+because the field direction can still jump across an interface.
+
+The ballooning equation is a WKB model, complete to the orders shown for a mode that is nearly aligned
+with both fields ($g\to0$). It neglects the motion of the neighbouring interfaces, and it fixes the
+wavenumber at $|k| = m|\nabla\alpha|$, i.e.\ it neglects the contribution of $A'$ to $|k|$. The second
+approximation requires the fields on the two sides of the interface to be nearly parallel. Its error grows
+with the angle between them and does not decrease as $m$ increases. For exact cylinders with $|\B|$ of order one and
+$m = 2$--$64$ the error of $\lambda$ is at most $0.003$ at an angle of $3^\circ$, $0.013$ at $7^\circ$ and
+$0.08$ at $18^\circ$ (the last is $4\%$ of $\lambda$ at $m = 64$). The local symbol of
+Section~\ref{sec:balloon-derivation}, minimized over the direction of $\mathbf{k}$, does not use this
+approximation. Use the ballooning equation at large $m$ and the global spectrum at small $m$; where
+the two overlap (typically $m\sim10$--$40$) they should agree for a mode that sits on one interface.
+
+\subsection{Where the terms of the ballooning equation come from}\label{sec:balloon-derivation}
+\paragraph{Normal field: the $s$ terms.}
+The displaced interface remains a flux surface of the field on each side. This fixes the normal
+component of the field perturbation there,
+\begin{equation}
+  \bvec\cdot\nhat = \nabla_s\cdot(\eta\,\B) = \B\cdot\nabla\eta + s\,\eta, \qquad
+  s = \nabla_s\cdot\B = \frac{1}{da}\,\partial_a\!\left(da\,B^a\right).
+\end{equation}
+$s$ does not vanish: $\B$ is divergence-free in three dimensions, so on the interface
+$s = -\partial_n(\B\cdot\nhat)$, the rate at which neighbouring flux surfaces converge along the field
+($s = \B\cdot\nabla\ln|\nabla\psi|$ for a local flux function $\psi$). The quantity that is bent is
+therefore $\eta|\nabla\psi|$, as in the ideal-MHD ballooning equation, not $\eta$ itself. With
+$\eta = Ae^{im\alpha}$ and $\B_-\cdot\nabla\alpha = 0$,
+\begin{equation}\label{eq:U}
+  \bvec\cdot\nhat = i\,U_\pm\,e^{im\alpha}, \qquad
+  U_- = -i\,(B_-^\zeta A' + s_- A), \qquad U_+ = m g A - i\,(B_+^\zeta A' + s_+ A).
+\end{equation}
+For a field-aligned mode $U$ is $O(1)$, not $O(m)$, so $s A$ is as large as $B^\zeta A'$ and has to be
+kept. $s = 0$ in a straight cylinder.
+
+\paragraph{Response of a Beltrami region: the $\mu$ terms.}
+Near the interface use the orthonormal frame $(\nhat, \hat k, \hat t)$ with $\hat t = \nhat\times\hat k$
+and $x$ the distance along $\nhat$ ($\nhat$ points from the minus to the plus side). A solution of
+$\nabla\times\bvec = \mu\bvec$, $\nabla\cdot\bvec = 0$ that varies as $e^{i\mathbf{k}\cdot\mathbf{x}}$
+along the interface obeys $\partial_x^2\bvec = (k^2-\mu^2)\bvec$, so it decays as $e^{\mp qx}$ on the
+plus/minus side, $q = \sqrt{k^2-\mu^2}$. Two components of the equations give the tangential field in
+terms of the normal one:
+\begin{align}
+  \nabla\cdot\bvec = 0: &\quad \mp q\,b_n + ik\,b_k = 0 &&\Rightarrow\quad b_k = \mp\, i\,\frac{q}{k}\,b_n ,\\
+  \nhat\cdot(\nabla\times\bvec) = \mu\,b_n: &\quad ik\,b_t = \mu\,b_n &&\Rightarrow\quad b_t = -\,i\,\frac{\mu}{k}\,b_n .
+\end{align}
+A potential field ($\mu = 0$) has $b_t = 0$. The current of the Beltrami field adds a component
+perpendicular to $\mathbf{k}$. With $b_n = iU$ from~\eqref{eq:U},
+\begin{equation}
+  (\B\cdot\bvec)_\pm = B_k b_k + B_t b_t
+     = \pm\frac{q}{k^2}\,(\B_\pm\cdot\mathbf{k})\,U_\pm + \frac{\mu_\pm\tau_\pm}{k}\,U_\pm ,
+  \qquad \tau = \B\cdot\hat t = \nhat\cdot(\hat k\times\B).
+\end{equation}
+Here $\B\cdot\mathbf{k}$ stands for $-i\,\B\cdot\nabla$ along the interface. It is the adjoint of the map
+$\eta\mapsto U$ of~\eqref{eq:U}, because
+$\int\eta^*\,\B\cdot\nabla\phi\,dS = -\int[\nabla_s\cdot(\eta\B)]^*\phi\,dS$, so
+$\int\eta^*(\B\cdot\mathbf{k})\,U\,dS = \int|U|^2\,dS$. The jump
+$\jump{\B\cdot\bvec} = (\B\cdot\bvec)_+ - (\B\cdot\bvec)_-$, taken with $\eta^*$ and with
+$q\to k = m|\nabla\alpha|$, then gives the one-sided stiffnesses
+\begin{equation}\label{eq:onesided}
+  \text{minus:}\quad \frac{|U_-|^2}{|k|} - \frac{\mu_-\tau_-}{|k|}\,\mathrm{Re}(A^*U_-), \qquad
+  \text{plus:}\quad \frac{|U_+|^2}{|k|} + \frac{\mu_+\tau_+}{|k|}\,\mathrm{Re}(A^*U_+),
+\end{equation}
+and $\mathrm{Re}(A^*U_-) = B_-^\zeta\,\mathrm{Im}(A^*A')$,
+$\mathrm{Re}(A^*U_+) = m g|A|^2 + B_+^\zeta\,\mathrm{Im}(A^*A')$, which are the $\mu$ terms
+of~\eqref{eq:balloon}. For a plane wave, \eqref{eq:onesided} is the local symbol
+\begin{equation}
+  \lambda(\mathbf{k}) = \frac{(\B_-\cdot\mathbf{k})^2 + (\B_+\cdot\mathbf{k})^2}{|k|}
+     + \mu_+\,(\B_+\cdot\hat t)(\B_+\cdot\hat k) - \mu_-\,(\B_-\cdot\hat t)(\B_-\cdot\hat k) + D
+\end{equation}
+(\code{symbol.principal\_symbol} and \code{symbol.beltrami\_term}).
+\begin{itemize}
+  \item The $\mu$ term is of degree zero in $|k|$, like $D$. It does not become small at large $m$
+        unless $\B\cdot\mathbf{k}$ does.
+  \item For a field-aligned mode $\tau = \pm|\B|$, so $\mu\tau = \pm j_\parallel$ with
+        $\mathbf{j} = \mu\B$: this is the parallel-current (kink) term, linear in $k_\parallel$, and it
+        is the surface form of the $-\mu\,\mathbf{a}\cdot\bvec$ term of the regional energy.
+  \item $\mu_+\tau_+ g/|\nabla\alpha| = \pm\tfrac12\mu_+B_+^2\sin2\delta$, where $\delta$ is the angle
+        between $\B_+$ and $\B_-$. The $O(1)$ part of the $\mu$ term is the Beltrami current times the
+        jump in field direction, and it vanishes where the two fields are parallel. As $m\to\infty$ the
+        mode localizes where $g = 0$, so the $m\to\infty$ limit of $\lambda$ does not depend on $\mu$.
+\end{itemize}
+
+\paragraph{Neighbouring interfaces: the factors $c_\pm$.}
+If the next interface (or the wall) at normal distance $d$ does not move, $b_n$ must vanish there:
+$b_n\propto\sinh q(d-x)$ instead of $e^{-qx}$. Then $b_k = \mp i\,(q/k)\coth(qd)\,b_n$ while $b_t$ is
+unchanged, so only the bending term is multiplied by $c = \coth(|k|d)$. $c\to1$ for $|k|d\gg1$.
+
+\paragraph{Differential form.}
+Varying $A^*$ in~\eqref{eq:balloon} gives
+\begin{equation}
+  -(PA')' - i\,\big(CA' + \tfrac12 C'A\big) + \big(Q - \tfrac12 S'\big)A = \lambda\,w\,A, \qquad A = 0 \text{ at both ends},
+\end{equation}
+\begin{align*}
+  P &= \frac{w\,(c_-B_-^{\zeta2} + c_+B_+^{\zeta2})}{m|\nabla\alpha|}, &
+  Q &= w\Big[\frac{c_+ m g^2}{|\nabla\alpha|} + D + \frac{\mu_+\tau_+ g}{|\nabla\alpha|}
+        + \frac{c_-s_-^2 + c_+s_+^2}{m|\nabla\alpha|}\Big], \\
+  C &= w\Big[\frac{2c_+ g B_+^\zeta}{|\nabla\alpha|} + \frac{\mu_+\tau_+B_+^\zeta - \mu_-\tau_-B_-^\zeta}{m|\nabla\alpha|}\Big], &
+  S &= \frac{2w\,(c_-B_-^\zeta s_- + c_+B_+^\zeta s_+)}{m|\nabla\alpha|}.
+\end{align*}
+
+% ======================================================================================
+\section{Command-line reference}\label{sec:cli}
+
+Installing the package provides the \code{mist} command; \code{mist <command> -h} lists the options
+of a command. Every command takes the equilibrium HDF5 file as its first argument, and interfaces are
+numbered from 1.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L l@{}}
+\toprule
+command & does & needs \\
+\midrule
+\code{pressure} & force balance and local $\beta$ & equilibrium \\
+\code{spectrum} & global interface Hessian and its spectrum & equilibrium \\
+\code{rwm} & growth rates with a thin resistive wall (free boundary) & equilibrium \\
+\code{grad} & gradient of one eigenvalue w.r.t.\ the equilibrium data & equilibrium \\
+\code{ballooning} & interface ballooning equation, scan in $m$ & equilibrium \\
+\code{symbol} & short-wavelength symbol on every interface & equilibrium \\
+\code{packets} & field-aligned packet Ritz values & equilibrium + \code{spectrum} output \\
+\code{scan} & launch-angle scan of packets on each interface & equilibrium + \code{spectrum} output \\
+\code{rays} & Hamilton rays of the symbol & equilibrium \\
+\code{cache} & show, or with \code{--clear} empty, the compilation cache (Section~\ref{sec:performance}) & \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The package also provides the \code{mist2} command, with \code{spectrum}, \code{rwm} and \code{grad} by
+spectral elements (Section~\ref{sec:cli-mist2}).
+
+\subsection{Resolution options}\label{sec:resopts}
+\code{spectrum} and \code{grad} share these options, which build a \code{Resolution}
+(Section~\ref{sec:resolution}):
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+option & default & meaning \\
+\midrule
+\code{--n0} & $-1$ & toroidal mode number fixing the sector $\nu = n_0 \bmod N_\mathrm{fp}$; must not be a multiple of $N_\mathrm{fp}$ \\
+\code{--m-range MMIN MMAX} & & poloidal window $m\in[\mathrm{MMIN},\mathrm{MMAX}]$ \\
+\code{--j-range JMIN JMAX} & & toroidal window $n = n_0 + jN_\mathrm{fp}$, $j\in[\mathrm{JMIN},\mathrm{JMAX}]$ \\
+\code{--m0}, \code{--band} & 6, 3 & if a range is not given: $m\in[m_0-\mathrm{band}, m_0+\mathrm{band}]$, $j\in[-\mathrm{band},\mathrm{band}]$ \\
+\code{--steps} & 14 & radial collocation intervals per region (the axis region uses $2\times$steps on a geometric grid) \\
+\code{--grid} & 48 & angular points per direction per field period \\
+\code{--cut} & 0.01 & conducting cutoff radius in the axis region \\
+\code{--wall} & 1 & free boundary only: conducting wall as radial coordinate of the vacuum region (Section~\ref{sec:freeb}) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The window has $L = (\#m)\times(\#j)$ harmonics and the matrices have size $(\text{interfaces}\cdot L)^2$.
+The command stops with an error if $n_0$ is a multiple of
+$N_\mathrm{fp}$ (unless the equilibrium is axisymmetric and $n\neq0$), or if \code{grid} is too small (it must exceed twice the $m$- and $j$-spans of the window
+and resolve the equilibrium harmonics).
+
+\subsection{\texttt{pressure}}
+\begin{lstlisting}[style=sh]
+mist pressure EQ.h5 [--grid 48] [--json out.json]
+\end{lstlisting}
+Prints pscale, $\gamma$, ForceErr, the region pressures, the local $\beta$ on both faces of each region,
+and per interface: $\jump{p}$, the area mean of $\jump{B^2/2}$, the RMS of $\jump{p + B^2/2}$ and that RMS
+relative to $\langle B^2/2\rangle$. In a well-converged equilibrium $\langle\jump{B^2/2}\rangle \approx
+-\jump{p}$ and the relative RMS is small ($10^{-5}$--$10^{-3}$). \code{--json} also writes the numbers to
+a file.
+
+\subsection{\texttt{spectrum}}\label{sec:cli-spectrum}
+\begin{lstlisting}[style=sh]
+mist spectrum EQ.h5 OUT.npz [resolution options]
+mist spectrum EQ.h5 spec.npz --n0 -1 --m-range -8 8 --j-range -2 2 --steps 10
+\end{lstlisting}
+Prints the interface count, matrix dimension, ForceErr, lowest eigenvalue, \code{skew},
+\code{raw\_mode\_residual}, and for the lowest mode the bending/curvature split and the weight on each
+interface. \code{OUT.npz} contains:
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+key & content \\
+\midrule
+\code{H}, \code{M} & Hessian and area matrix, complex, $(\text{interfaces}\cdot L)^2$ \\
+\code{H\_bend}, \code{H\_curv} & the two parts of $H$ \\
+\code{mn} & $(L, 2)$ harmonic labels $(m, n)$, convention $\exp[i(m\theta + n\zeta)]$ \\
+\code{ritz} & all eigenvalues, ascending \\
+\code{vectors} & $M$-orthonormal eigenvectors (columns); entry $jL + k$ is harmonic $k$ on interface $j+1$ \\
+\code{skew}, \code{raw\_residual} & consistency checks (Section~\ref{sec:skew}) \\
+\code{weights} & fraction of the lowest mode on each interface \\
+\code{pressure} & region pressures \\
+\bottomrule
+\end{tabularx}
+\end{center}
+This file is the input of \code{packets} and \code{scan}.
+
+\paragraph{Large windows: \texttt{--blocks}.} Beyond a few thousand unknowns the full matrices no longer
+fit on one device. \code{--blocks} keeps the Hessian in blocks (Section~\ref{sec:blocks}), shares the
+assembly among the MPI ranks of the run, and replaces the full spectrum by the number of unstable modes
+and the lowest \code{--modes} (default 6) eigenpairs; \code{--progress} prints one line per radial piece.
+\begin{lstlisting}[style=sh]
+mist spectrum EQ.h5 OUT.npz --blocks --m-range -60 60 --j-range -20 20 --grid 244      # one process
+mpirun -np 4 examples/distributed/rank_gpu.sh \
+       mist spectrum EQ.h5 OUT.npz --blocks --m-range -60 60 --j-range -20 20 --grid 244  # four GPUs
+\end{lstlisting}
+\code{OUT.npz} then contains \code{mn}, \code{ritz} (the lowest eigenvalues), \code{vectors},
+\code{residual}, \code{negative} (number of unstable modes), \code{skew}, \code{raw\_residual},
+\code{weights}, \code{pressure} and \code{fold}; it has no matrices, so it is not an input of
+\code{packets} or \code{scan}.
+
+\subsection{\texttt{rwm}: resistive wall}\label{sec:cli-rwm}
+\begin{lstlisting}[style=sh]
+mist rwm EQ.h5 --wall 0.5 [--outer 1.0] [--show 6] [--out rwm.npz] [resolution options]
+\end{lstlisting}
+Free-boundary equilibria only. Puts a thin resistive wall at \code{--wall} of the vacuum region and a
+perfectly conducting wall at \code{--outer} (Section~\ref{sec:rwall}). Prints the lowest eigenvalue with
+the wall perfectly conducting and with it removed, the number of growing wall modes, and the largest rates
+$\gamma\mu_0\sigma d$ with the dominant harmonic of each on the wall. A warning is printed if the
+equilibrium is unstable with the wall perfectly conducting, in which case the rates do not apply.
+\code{--out} stores \code{rates}, \code{flux}, \code{eta}, \code{ideal\_wall}, \code{no\_wall},
+\code{skew} and \code{mn}.
+
+\subsection{\texttt{grad}}
+\begin{lstlisting}[style=sh]
+mist grad EQ.h5 OUT.npz [resolution options] [--index 0]
+\end{lstlisting}
+Reverse-mode gradient of eigenvalue number \code{--index} (0 = lowest) with respect to every equilibrium
+input, treated as independent. \code{OUT.npz} holds \code{value}, \code{d\_rz}, \code{d\_bc},
+\code{d\_mu} (same shapes as \code{eq.rz}, \code{eq.bc}, \code{eq.mu}) and the equilibrium harmonic labels
+\code{m}, \code{n}. These are partial derivatives; a consistent change of the equilibrium moves
+\code{rz}, \code{bc} and \code{mu} together (Section~\ref{sec:family}). There is no derivative with
+respect to pressure: it enters only through the equilibrium.
+
+\subsection{\texttt{ballooning}}
+\begin{lstlisting}[style=sh]
+mist ballooning EQ.h5 [--interfaces 1 2 ...] [--m 2 4 8 ...] [--theta0 0 ...]
+                         [--zeta0 0] [--periods 20] [--points 48] [--out scan.csv]
+                         [--neighbours fixed|far] [--no-beltrami] [--no-divergence]
+mist ballooning EQ.h5 --theta0 0 1.5708 3.1416 4.7124 --m 2 8 32 128 512 2048 --out b.csv
+\end{lstlisting}
+For each interface and launch angle $\theta_0$ (at $\zeta = $ \code{--zeta0}), traces the minus-side
+field line over \code{--periods} field periods (\code{--points} per period) and solves the ballooning
+equation for each carrier $m$. Prints the minimum $\lambda$, the $m$ where it occurs, and the range of the
+drive $D$ along the line.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+option & default & meaning \\
+\midrule
+\code{--interfaces} & all & 1-based interface numbers \\
+\code{--m} & 2 4 8 \dots\ 1024 & carrier poloidal mode numbers \\
+\code{--theta0} & 0 & launch angles (radians) \\
+\code{--periods} & 20 & line length in field periods \\
+\code{--points} & 48 & points per field period \\
+\code{--neighbours} & \code{fixed} & \code{fixed}: neighbouring interfaces and wall held fixed; \code{far}: isolated interface \\
+\code{--no-beltrami} & off & drop the $\mu$ terms of Eq.~\eqref{eq:balloon} \\
+\code{--no-divergence} & off & drop the $s_\pm$ terms of Eq.~\eqref{eq:balloon} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\code{--out} writes a CSV with columns \code{interface, theta0, m<...>} (one $\lambda$ column per $m$).
+Check that the minimum does not move when \code{--periods} and \code{--points} are raised
+(Section~\ref{sec:diag-balloon}).
+
+\subsection{\texttt{mrxbalo}: growth rates per interface and field line}\label{sec:cli-mrxbalo}
+\begin{lstlisting}[style=sh]
+mist mrxbalo in_mrxbalo.EXT [T|F] [--outdir DIR]
+                               [--neighbours fixed|far] [--no-beltrami] [--no-divergence]
+\end{lstlisting}
+MRxBalo solves the interface ballooning equation on the field line through every requested starting point
+of every requested interface and reports one growth rate each. It reads a nine-line input file and writes
+\code{mrxbalo\_grate.EXT} (\code{mist.mrxbalo.read\_grate} reads it back). The optional second argument
+\code{F} suppresses the screen table.
+\begin{lstlisting}[style=sh]
+'../ncsx_finite_beta/runs/p1.00/ncsx_p1.00_refined.h5'   ! equilibrium file
+10 1 32            ! k_w (helical wells), kth (1: most unstable), then m (one or more)
+T F                ! l_geom_input, l_tokamak_input   (only T F is implemented)
+2                  ! number of starting toroidal angles
+0.0 60.0           ! zeta_0 (degrees)
+3                  ! number of starting poloidal angles
+0.0 90.0 180.0     ! theta_0 (degrees)
+5                  ! number of surfaces
+1 2 3 4 5          ! interfaces
+\end{lstlisting}
+Output file, for every $(\theta_0,\zeta_0)$: one header line $\zeta_0$, $\theta_0$, number of surfaces
+(Fortran format \code{1p,2e10.3,i5}), then one line per surface with the interface number, its normalized
+toroidal flux $s$ and the growth rate (\code{i4,1p,2e16.8}). Screen table:
+\begin{lstlisting}[style=sh,basicstyle=\ttfamily\tiny]
+   NS     FLUX-s      ZT_0        TH_0       GR. RATE    IT  POINTS       XMAX   OK?  SYMM     [[P]]       D_MIN         M      LAMBDA
+    1    1.67E-01  0.00E+00    0.00E+00    8.6370E-02    3    1973     2.15E+01  T    0   -7.55E-03   -3.37E-02        32   -1.47E-04
+\end{lstlisting}
+\begin{itemize}
+  \item \textbf{Field line.} Starting points are in degrees; the line is centred on the starting point and
+        covers $\zeta_0\pm x_\mathrm{max}$ with $x_\mathrm{max}=\pi(2k_w-1)/(2N_\mathrm{fp}|\iota|)$.
+        \code{SYMM} is 0 when the line starts on a symmetry point.
+  \item \textbf{Mode.} \code{kth} selects the mode (1 is the most unstable). The poloidal mode number $m$
+        follows \code{kth} on line 2 (default 32; with several values the most unstable is reported and
+        shown in column \code{M}). On a sharp interface the growth rate keeps its $m$ dependence
+        ($\gamma^2\propto m|D|$ once the normal drive $D<0$ wins), so $m$ has to be chosen.
+  \item \textbf{Convergence.} The eigenvalue is extrapolated to zero step (Richardson: the step is halved
+        until three successive grids agree to $10^{-3}$). \code{IT} is the number of grids, \code{POINTS}
+        the nodes of the finest one, \code{OK?} whether the extrapolation converged.
+  \item \textbf{Sign convention}: \code{GR. RATE} is $+\sqrt{-\omega^2\tau_A^2}$ if unstable and
+        $-\sqrt{\omega^2\tau_A^2}$ if stable. A positive number means unstable.
+  \item \textbf{Inertia is an assumption.} MRxMHD has no density. The growth rate uses incompressible
+        fluid of uniform density $\rho$ on both sides of the interface, kinetic energy
+        $\tfrac12\rho\,\omega^2\!\int\! d\zeta\,w\,(c_-+c_+)|A|^2/(m|\nabla\alpha|)$, and
+        $\tau_A=R_0\sqrt{\mu_0\rho}/B_0$ with $R_0=(R_\mathrm{max}+R_\mathrm{min})/2$ of the boundary and
+        $B_0$ the rms field strength on the innermost interface. With uniform fields this gives the
+        surface Alfv\'en wave, $\omega^2=[(\mathbf{k}\!\cdot\!\B_-)^2+(\mathbf{k}\!\cdot\!\B_+)^2]/2\rho$.
+        The sign of the growth rate is the sign of the energy and does not depend on this choice.
+  \item \textbf{Other columns.} \code{FLUX-s} is the normalized toroidal flux of the interface, \code{[[P]]}
+        the pressure jump, \code{D\_MIN} the most negative drive $D$ on the line, and \code{LAMBDA} the
+        lowest stiffness per unit area of Eq.~\eqref{eq:balloon} (the eigenvalue of the \code{ballooning}
+        command).
+\end{itemize}
+
+\subsection{\texttt{symbol}}
+\begin{lstlisting}[style=sh]
+mist symbol EQ.h5 OUT.npz [--m 6] [--n -1] [--grid 48]
+\end{lstlisting}
+Evaluates the leading short-wavelength stiffness $\big((\B_-\cdot k)^2 + (\B_+\cdot k)^2\big)/|k|$ for
+$k = (m, n)$ on a grid$\times$grid mesh of one field period of every interface. \code{OUT.npz} holds
+\code{tension}, \code{normal\_drive} ($D$) and \code{area} (area element), each of shape
+(interfaces, grid$^2$), plus \code{grid} and \code{k}. Points are $\theta$-major: reshape to
+(interfaces, grid, grid) for $(\theta,\zeta)$.
+
+\subsection{\texttt{packets}}
+\begin{lstlisting}[style=sh]
+mist packets EQ.h5 SPEC.npz OUT.npz [--carrier 6] [--center 0] [--side minus|plus]
+                                       [--periods 1] [--grid 64] [--pitch exact|grid]
+\end{lstlisting}
+Builds three field-aligned packets per interface (carrier $\exp(i\,\mathrm{carrier}\,\alpha)$, centred at
+field-line label \code{--center}, continued over an odd number \code{--periods} of field periods along
+the \code{--side} field lines), projects them on the window of \code{SPEC.npz}, and solves the
+Rayleigh--Ritz problem. Prints the lowest Ritz value, its residual in the full space, the captured
+fraction (how much of the packet the window represents) and whether the field-line maps stayed monotone.
+\code{OUT.npz} holds \code{values}, \code{modes}, \code{raw\_residual}, \code{captured},
+\code{sin\_angle\_rms}, \code{ordered}. Ritz values are upper bounds, not eigenvalues, unless the residual
+is small.
+
+\subsection{\texttt{scan}}
+\begin{lstlisting}[style=sh]
+mist scan EQ.h5 SPEC.npz OUT_DIR [--periods 5] [--nt 24] [--nz 16] [--grid 64]
+                                    [--carrier 6] [--side minus|plus] [--pitch exact|grid]
+\end{lstlisting}
+For each interface separately and each launch point on an $n_t\times n_z$ grid of $(\theta_c,\zeta_c)$,
+the lowest Ritz value of packets confined to that interface. Requires \code{--periods} odd, \code{--grid}
+even and divisible by \code{--nz}, and toroidal fluxes stored in the equilibrium file. Writes
+\code{OUT\_DIR/scan.npz} (arrays \code{stiffness}, \code{raw\_residual} of shape (interfaces, nt, nz),
+normalized flux, $s$, global weights) and \code{OUT\_DIR/minima.csv} (per interface: flux, $s$, minimum
+stiffness and its location, residual, weight of the global lowest mode).
+
+\subsection{\texttt{rays}}
+\begin{lstlisting}[style=sh]
+mist rays EQ.h5 OUT.csv [--interface 1] [--q0 0.2 0.1] [--k0 36 -8] [--t-end 4] [--nsteps 160]
+\end{lstlisting}
+Integrates Hamilton's equations of the principal symbol on one interface from position
+$q_0 = (\theta,\zeta)$ and wavevector $k_0 = (k_\theta, k_\zeta)$. The CSV has columns
+\code{ray\_parameter, theta, zeta, k\_theta, k\_zeta, principal\_stiffness}. The printed relative drift of
+the Hamiltonian should be at round-off level. The ray parameter is not physical time.
+
+\subsection{\texttt{mist2}: \texttt{spectrum}, \texttt{rwm} and \texttt{grad} by spectral elements}\label{sec:cli-mist2}
+\begin{lstlisting}[style=sh]
+mist2 spectrum EQ.h5 OUT.npz [resolution options] [--convergence K]
+                             [--blocks [--modes 6] [--progress]]
+mist2 rwm      EQ.h5 --wall 0.5 [--outer 1.0] [--show 6] [--out rwm.npz]
+                             [resolution options]
+mist2 grad     EQ.h5 OUT.npz [resolution options] [--index 0]
+\end{lstlisting}
+The \code{mist2} command (\code{python -m mist2} is the same) has the three commands of \code{mist} that
+solve the region problem, here with the spectral elements of Section~\ref{sec:mist2}. Arguments, printed
+lines and output files are those of the \code{mist} commands; \code{mist2 <command> -h} lists the options.
+The equilibrium must be stellarator symmetric. The resolution options are listed at the end of this
+subsection.
+
+\paragraph{\texttt{mist2 spectrum}.} Prints the lines of \code{mist spectrum}; \code{skew} is 0, because the
+$H$ of \code{mist2} is symmetric by construction, and a line is added if the coordinates of a region fold.
+\code{OUT.npz} holds the keys of Section~\ref{sec:cli-spectrum} with real \code{H}, \code{M},
+\code{H\_bend}, \code{H\_curv} and \code{vectors}, and in addition \code{fold} (per region, positive unless
+the coordinates fold) and \code{defect} (the part discarded as not stellarator symmetric, 0 for exact
+symmetry). \code{mist packets} and \code{mist scan} read this file.
+\begin{itemize}
+  \item \code{--convergence K} assembles also at the next finer radial setting (twice the annular
+        elements, axis order $+\,4$), prints the \code{K} lowest eigenvalues of both settings with their
+        relative change, and stores \code{ritz\_finer} and \code{ritz\_change}. The change is the estimate of
+        the radial error (Section~\ref{sec:mist2-res}).
+  \item \code{--blocks} keeps the Hessian in blocks (\code{mist2.blocks}, Section~\ref{sec:mist2-diff}),
+        shares the assembly among the MPI ranks of the run, and replaces the full spectrum by the number
+        of unstable modes and the lowest \code{--modes} eigenpairs; \code{--progress} prints one line per
+        call of the elements and rank. MPI is used only if the command was started by an MPI launcher
+        (\code{mpirun -np P mist2 spectrum ...}); otherwise it is one process. \code{OUT.npz} then contains
+        \code{mn}, \code{ritz}, \code{vectors}, \code{residual}, \code{negative}, \code{skew} (0),
+        \code{raw\_residual}, \code{weights}, \code{pressure}, \code{fold} and \code{defect}; it has no
+        matrices, so it is not an input of \code{packets} or \code{scan}.
+\end{itemize}
+\begin{lstlisting}[style=sh]
+mist2 spectrum EQ.h5 spec.npz --n0 -1 --m-range -8 8 --j-range -2 2 --convergence 4
+mpirun -np 4 examples/distributed/rank_gpu.sh mist2 spectrum EQ.h5 OUT.npz --blocks \
+       --m-range -60 60 --j-range -20 20 --grid 244 --elements 6
+\end{lstlisting}
+
+\paragraph{\texttt{mist2 rwm}.} As \code{mist rwm} (Section~\ref{sec:cli-rwm}): the same printed lines and the
+same file (\code{rates}, \code{flux}, \code{eta}, \code{ideal\_wall}, \code{no\_wall}, \code{skew},
+\code{mn}, and the positions \code{wall} and \code{outer}). It stops with an error if the coordinates fold
+in a region or in the vacuum behind the wall.
+
+\paragraph{\texttt{mist2 grad}.} As \code{mist grad}: \code{value}, \code{d\_rz}, \code{d\_bc}, \code{d\_mu},
+\code{m}, \code{n}. The operator keeps the stellarator-symmetric part of the equilibrium, so the derivatives
+with respect to the odd columns (\code{Rbs}, \code{Zbc}, \code{Btomn}, \code{Bzomn}) vanish to rounding. An
+\code{--index} outside the spectrum is refused.
+
+\paragraph{Resolution options.} The window, grid and wall options of Section~\ref{sec:resopts}
+(\code{--n0}, \code{--m-range}, \code{--j-range}, \code{--m0}, \code{--band}, \code{--grid}, \code{--wall})
+are unchanged. \code{--steps} and \code{--cut} do not exist; the radial options are those of
+\code{mist2.Resolution} (Section~\ref{sec:mist2-res}):
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+option & default & meaning \\
+\midrule
+\code{--order} & 6 & polynomial order of the elements of an annular region \\
+\code{--elements} & 2 & uniform elements per annular region \\
+\code{--quad} & the order & Gauss points per annular element \\
+\code{--axis} & \code{zernike} & axis region: \code{zernike}, an element regular at the coordinate axis; \code{cut}, a conducting core of radius \code{--axis-radius} \\
+\code{--axis-order} & follows the window & interior functions per harmonic of the axis element; default $\lceil M/2\rceil + 4$, from 8 to 16, with $M$ the largest $|m|$ of the window \\
+\code{--axis-quad} & axis order $+\,4+\lceil M/2\rceil$ & Gauss points of the axis element \\
+\code{--axis-radius} & 1 & radius of the axis element as radial coordinate of the axis region; below 1 it needs \code{--axis-elements} \\
+\code{--axis-elements} & 0 & annular elements between \code{--axis-radius} and 1 \\
+\code{--region-batch} & all & annular regions mapped at a time (less memory) \\
+\code{--mass-norm} & \code{area} & mass matrix: \code{area}, \code{kinetic} or \code{exb} (below) \\
+\code{--exb-pad} & 6 3 & with \code{--mass-norm exb}: harmonics of the gauge function beyond the window on each side, in $m$ and in $j$ \\
+\code{--density} & \code{uniform} & with \code{--mass-norm kinetic} or \code{exb}: density of the plasma regions, \code{uniform} or \code{pressure} ($p_v/p_0$) \\
+\code{--density-floor} & 0 & with \code{--density pressure}: smallest density of a region, relative to the axis region \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The rule for the number of elements (Section~\ref{sec:mist2-res}) is not applied by these options: give
+\code{--elements}, or use an input file with \code{elements = "rule"} (Section~\ref{sec:cli-input}).
+
+\code{--mass-norm} takes \code{area} (default), \code{kinetic} or \code{exb} (Section~\ref{sec:mist2-use}). With
+the last two \code{spectrum} and \code{rwm} print $\tau_A$ and, for the lowest eigenvalues, $\lambda$ and
+$\gamma\tau_A$, and their files gain \code{mass\_norm} and \code{tau\_A}. \code{--exb-pad DM DJ} is
+\code{Resolution.exb\_pad}; \code{--mass-norm exb} is refused with \code{--blocks} and by \code{grad}. With
+\code{exb} the two commands also print the difference of the field of the file from the stored face field
+and save it as \code{exb\_faces}. \code{--density pressure} is \code{Resolution.density} with the kinetic
+and the $E\times B$ matrix (Section~\ref{sec:mist2-use}): $\tau_A$ is then the Alfv\'en time at the density of
+the axis region, the files gain \code{density}, the profile $p_v/p_0$, and the file of \code{grad} gains
+\code{d\_pressure}.
+
+\subsection{\texttt{mist2 run}: input file}\label{sec:cli-input}
+\begin{lstlisting}[style=sh]
+mist2 template [FILE]    # write a commented input file with every key at its default (mist2.toml)
+mist2 run FILE           # carry out the tasks of the file
+\end{lstlisting}
+A run can be kept in one TOML file, as the input file of SPECTRE keeps an equilibrium calculation. The file names
+the equilibrium, the Fourier window, the radial setting and the tasks; the keys are the fields of
+\code{mist2.Resolution} and the options of the commands above. Only \code{[equilibrium] file} is required, every
+other key has the default that \code{mist2 template} shows, and a section or a key that does not exist is refused
+with a message that names it. Paths are relative to the input file.
+\begin{lstlisting}
+[equilibrium]
+file = "ncsx_p1.00_refined.h5"
+
+[run]
+tasks = ["spectrum", "ballooning"]
+output = "ncsx_p1.00"          # prefix of the files written
+
+[window]
+n0 = -1
+m_range = [-12, 56]
+j_range = [-7, 18]
+grid = 152
+
+[radial]
+elements = "rule"
+element_memory = 4.0
+
+[ballooning]
+interfaces = [5]
+m = [32, 64, 128]
+theta0 = [0.0, 90.0, 180.0, 270.0]   # degrees
+points_per_period = 768
+\end{lstlisting}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+section & content \\
+\midrule
+\code{[equilibrium]} & \code{file}: output of SPEC or SPECTRE \\
+\code{[run]} & \code{tasks}, carried out in the order given, and \code{output}, the prefix of the files (default: the name of the input file without its extension) \\
+\code{[window]} & \code{n0}, \code{m\_range}, \code{j\_range}, \code{m0}, \code{band}, \code{grid}; \code{parity} for the family $n=0$ (mod $N_\mathrm{fp}$): \code{sine}, \code{cosine} or \code{both} \\
+\code{[radial]} & \code{order}, \code{elements} (a number or \code{"rule"}), \code{quad}, \code{axis}, \code{axis\_order}, \code{axis\_quad}, \code{axis\_radius}, \code{axis\_elements}, \code{region\_batch}, \code{element\_memory} \\
+\code{[wall]} & \code{wall}, and \code{outer} for the task \code{rwm} \\
+\code{[mass]} & \code{mass\_norm}, \code{density} (\code{uniform}, \code{pressure} or one number per plasma region), \code{density\_floor}, \code{exb\_pad}; \code{gamma}, the adiabatic index of the cosines of the family $n=0$ (mod $N_\mathrm{fp}$) \\
+\code{[spectrum]} & \code{blocks}, \code{modes}, \code{convergence}, \code{progress} \\
+\code{[rwm]}, \code{[grad]} & \code{show}; \code{index} \\
+\code{[ballooning]} & \code{interfaces}, \code{m}, \code{theta0} and \code{zeta0} in degrees, \code{periods}, \code{points\_per\_period}, \code{beltrami}, \code{divergence}, \code{neighbours}; \code{k\_w} and \code{kth} for the task \code{mrxbalo} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+task & file & what it is \\
+\midrule
+\code{spectrum} & \code{<prefix>\_spectrum.npz} & \code{mist2 spectrum} with the keys as options \\
+ & \code{<prefix>\_spectrum\_sine.npz}, \code{\_cosine.npz} & with \code{n0 = 0}: the family $n=0$ (mod $N_\mathrm{fp}$) by \code{assemble\_sine} and \code{assemble\_cosine}, one file for each parity asked for, with \code{H}, \code{M}, \code{labels}, \code{ritz}, \code{vectors}, \code{parity} \\
+\code{rwm} & \code{<prefix>\_rwm.npz} & \code{mist2 rwm --out} \\
+\code{grad} & \code{<prefix>\_grad.npz} & \code{mist2 grad} \\
+\code{ballooning} & \code{<prefix>\_ballooning.csv} & \code{mist ballooning}: lowest eigenvalue of the interface ballooning equation for every interface, starting point and $m$ \\
+\code{mrxbalo} & \code{mrxbalo\_grate.<prefix>} & \code{mist mrxbalo} (Section~\ref{sec:cli-mrxbalo}) with the numbers of \code{[ballooning]} in place of its nine-line input file \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The input file reaches three settings that the options do not: \code{elements = "rule"} applies the rule of
+Section~\ref{sec:mist2-res} in the equilibrium, \code{element\_memory} is \code{Resolution.element\_memory}, and
+\code{n0 = 0} selects the family $n=0$ (mod $N_\mathrm{fp}$), for which \code{rwm} and \code{grad} are refused. The
+two tasks of the ballooning equation do not use the window or the radial setting; their angles are in degrees in
+both. In Python, \code{mist2.inputfile.read(FILE)} returns the run, \code{mist2.inputfile.resolution(run, eq)} its
+\code{Resolution}, and \code{mist2.inputfile.run(FILE)} carries it out and returns the files written.
+\code{examples/mist2/tokamak.toml} is a run of the free-boundary tokamak.
+
+% ======================================================================================
+\section{Python API}\label{sec:api}
+
+\begin{lstlisting}[style=py]
+import mist as mx   # load_equilibrium, Resolution, assemble, spectrum, ...
+from mist import pressure, ballooning, symbol, packets, rays, fieldline, geometry, sensitivity
+\end{lstlisting}
+Importing \code{mist} enables float64 in JAX. Inputs and outputs are JAX arrays; wrap them in
+\code{np.asarray} or \code{float} before printing or saving. Interfaces are numbered from 1, regions from
+0 (Section~\ref{sec:numbering}).
+
+\subsection{Loading an equilibrium}
+\paragraph{\code{mx.load\_equilibrium(path) -> EquilibriumData}.}
+Reads SPEC or SPECTRE HDF5 output (\code{Igeometry = 3} required); pressure is scaled by pscale on load.
+The result is a JAX pytree: \code{rz}, \code{bc}, \code{mu}, \code{pressure} are differentiable leaves,
+everything else is static. Useful members:
+\begin{itemize}
+  \item \code{eq.interfaces} $=$ regions $-1$;
+  \item \code{eq.meta}: dict with \code{path, pscale, gamma, tflux, pflux, force\_err, volume, lconstraint};
+  \item \code{eq.min\_grid()}: smallest angular grid that does not alias the equilibrium harmonics;
+  \item \code{eq.replace(rz=..., ...)}: copy with some fields replaced.
+\end{itemize}
+Equilibria loaded from different files share one pytree structure when they have the same Fourier
+resolution and region count, so they can be combined with \code{jax.tree\_util.tree\_map}.
+
+\paragraph{\code{mist.io.from\_arrays(rz, bc, mu, pressure, nfp, m, n, free=False, meta=None)}}
+builds \code{EquilibriumData} from arrays in the same layout, e.g.\ from a SPECTRE object in memory.
+
+\subsection{Global spectrum}
+\subsubsection{\texttt{Resolution}}\label{sec:resolution}
+\begin{lstlisting}[style=py]
+mx.Resolution(m0=6, n0=-1, band=3, steps=14, grid=48, cut=0.01, m_range=None, j_range=None, wall=1.0)
+\end{lstlisting}
+Frozen dataclass describing the Fourier window and the radial resolution; the fields are the options of
+Section~\ref{sec:resopts}.
+\begin{itemize}
+  \item \code{res.labels(nfp)}: the $(L, 2)$ array of $(m, n)$ in the window.
+  \item \code{res.check(eq)}: raises \code{ValueError} for sector $\nu = 0$, a bad cutoff or wall
+        position, or an aliasing grid. Call it before \code{assemble}, which does not check.
+\end{itemize}
+\code{assemble} is compiled per distinct harmonics window, \code{steps}, \code{grid} and \code{cut}.
+\code{n0} and \code{wall} are numbers of the compiled program and do not recompile.
+
+\subsubsection{\texttt{mx.assemble(eq, res, n0=None, wall=None) -> Operator}}
+\code{n0} and \code{wall} replace \code{res.n0} and \code{res.wall} if given. They may be JAX arrays, so
+\code{assemble} can be mapped over them with \code{jax.vmap} (\code{examples/batched\_scan}) or
+differentiated with respect to the wall position; \code{Resolution.check} is then the caller's to run.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+field & content \\
+\midrule
+\code{H} & full Hessian, complex, $(\text{interfaces}\cdot L)^2$, $= H_\mathrm{bend} + H_\mathrm{curv}$ \\
+\code{M} & area Gram matrix, Hermitian positive definite, block diagonal \\
+\code{H\_bend} & $\jump{\B\cdot\bvec}$ response \\
+\code{H\_curv} & $\jump{\nhat\cdot(\B\cdot\nabla)\B}$ term, block diagonal \\
+\code{mn} & $(L, 2)$ NumPy array of harmonic labels \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Row/column $jL + k$ is harmonic \code{mn[k]} on interface $j+1$.
+\code{mist.operator.fold\_check(eq, res)} returns, per region, the minimum of
+$\min(J)\max(J)$ of the coordinate Jacobian on the collocation nodes; it must be positive.
+
+\subsubsection{\texttt{mx.spectrum(H, M) -> Spectrum}}
+Solves $H_h v = \lambda M v$ for the Hermitian part $H_h = (H + H^\dagger)/2$. Returns \code{values}
+(ascending), \code{vectors} ($M$-orthonormal columns), \code{skew} and \code{raw\_residual}
+(Section~\ref{sec:skew}).
+
+\subsubsection{\texttt{mist.wall.resistive\_wall(eq, res, outer=1.0) -> ResistiveWall}}
+Thin resistive wall at $s = $ \code{res.wall} of the vacuum region, perfectly conducting wall at
+$s = $ \code{outer} (Section~\ref{sec:rwall}). NumPy arrays:
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+field & content \\
+\midrule
+\code{rates} & $(L,)$ $\gamma\mu_0\sigma d$ in inverse length, largest first \\
+\code{flux} & $(L, L)$, columns: wall normal flux $P_w$ of each mode in the harmonics \code{mn} \\
+\code{eta} & $(\text{interfaces}\cdot L, L)$, columns: interface displacements of each mode \\
+\code{ideal\_wall}, \code{no\_wall} & eigenvalues with the wall perfectly conducting, and removed \\
+\code{valid}, \code{unstable} & the wall-time ordering applies; number of growing modes \\
+\code{skew} & $\|K - K^\dagger\|/\|K\|$ of the extended matrix \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\code{mist.operator.wall\_blocks(eq, res, outer)} returns the blocks $B$, $B^\dagger$ (computed
+independently), $H_{ww}$ and $L_s$.
+
+\subsubsection{\texttt{mist.fields.mode\_fields(eq, res, eta, wall\_flux=None, outer=1.0) -> list}}
+The eigenvector of the Hessian holds only the normal displacement $\eta$ of the interfaces; there is no
+tangential displacement and nothing is displaced inside a region. Between the interfaces the mode is the
+perturbed field $\bvec$ of each region ($\nabla\times\bvec = \mu\bvec$; curl-free in the vacuum), fixed by
+the normal flux that the moving interfaces impose on its two faces. \code{mode\_fields} repeats the radial
+solve of \code{assemble} for one \code{eta} of length $\text{interfaces}\cdot L$ and returns one
+\code{RegionField} per region, axis region first:
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+field & content \\
+\midrule
+\code{region} & index of the region (0 = axis region; the last one is the vacuum region if there is one) \\
+\code{r} & $(K,)$ radial nodes in the coordinate of the region (0 inner face, 1 outer face) \\
+\code{P} & $(K, L)$ harmonics of the normal flux $J b^s$ in the labels \code{mn} of the operator \\
+\code{Jbt}, \code{Jbz} & $(K, L)$ harmonics of $J b^\theta$ and $J b^\zeta$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+With \code{wall\_flux} (one column of \code{ResistiveWall.flux}, with the matching column of \code{eta})
+the surface $s = $ \code{res.wall} is the resistive wall carrying that flux and the vacuum region comes
+back as two entries, inside and behind the wall. \code{examples/free\_boundary/plot\_mode\_structure.py}
+draws the radial structure, the perturbed normal field over the cross-section and a Poincar\'e plot of
+$\B + \epsilon\bvec$ from these.
+
+\subsubsection{Large windows: block form and MPI (\texttt{mist.blocks})}\label{sec:blocks}
+A region couples only the two interfaces that bound it. With $N$ interfaces and $L$ harmonics, $H$ is
+therefore block tridiagonal with $L\times L$ blocks, and $M$ and $H_\mathrm{curv}$ are block diagonal.
+\code{assemble} and \code{generalized\_eigh} do not use this: they evaluate all radial nodes of all
+regions at once and factorize $(NL)^2$ numbers, and run out of memory on an 80\,GB A100 near 5000
+unknowns. \code{mist.blocks} keeps the blocks and reaches tens of thousands of unknowns.
+\begin{lstlisting}[style=py]
+from mpi4py import MPI
+import mist as mx
+from mist import blocks
+
+eq = mx.load_equilibrium("EQ.h5")
+res = mx.Resolution(n0=-1, m_range=(-60, 60), j_range=(-20, 20), steps=14, grid=244)
+op = blocks.assemble(eq, res, comm=MPI.COMM_WORLD)   # the operator on rank 0, None on the others
+if op is not None:
+    red = blocks.reduce(op)                    # standard form, block by block
+    unstable = blocks.count_below(red, 0.0)    # number of negative eigenvalues
+    sp = blocks.lowest(red, k=6)               # values, vectors, residual, shift
+\end{lstlisting}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+function & result \\
+\midrule
+\code{assemble} &
+  \code{(eq, res, n0=None, wall=None, comm=None, batch=None, progress=False)} gives a
+  \code{BlockOperator}: \code{diag} $(N,L,L)$, \code{upper} and \code{lower} $(N-1,L,L)$ (the blocks
+  $[a,a+1]$ and $[a+1,a]$), \code{M}, \code{curv}, \code{mn}, and \code{fold} (per region, positive
+  if the coordinates do not fold). Equal to \code{mist.assemble} to rounding \\
+\code{reduce} & \code{(op)}: standard form $A y = \lambda y$ of the Hermitian part of $H$ on $M$ (Cholesky of every
+  block of $M$); pass it to the next two functions to do this once \\
+\code{count\_below} & \code{(op, shift=0.0)}: number of eigenvalues below \code{shift}; at 0 the number of
+  unstable modes \\
+\code{lowest} & \code{(op, k=6, tol=1e-10)} gives a \code{BlockSpectrum}: the $k$ lowest \code{values}, $M$-orthonormal
+  \code{vectors} $(NL, k)$, \code{residual} $\|Ay-\lambda y\|/\|Ay\|$ and the \code{shift} used \\
+\code{dense} & \code{(op)}: the full \code{Operator}, for small problems and comparisons \\
+\code{apply} & \code{(op, v, which="H")}: $Hv$, or $Mv$ (\code{"M"}), or $H_\mathrm{curv}v$ (\code{"curv"}) \\
+\code{skew\_ratio} & \code{(op)}: $\|H-H^\dagger\|/\|H\|$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{itemize}
+  \item \textbf{Assembly.} The radial response of a region is built segment by segment, so the memory is
+        a few matrices of size $2L$ whatever \code{steps} is, and the work is proportional to the number
+        of segments times $L^3$. With a communicator the segments of all regions are shared among the
+        ranks in contiguous, equal parts; every rank reduces its part to one $2L\times 2L$ response per
+        region and sends it to rank 0, which merges them and forms the blocks. Every rank must make the
+        same call; an error on one rank aborts the run. \code{batch} is the number of segments per
+        compiled call (default: what fits in about 4\,GiB).
+  \item \textbf{Count of unstable modes.} The block factorization of $A-\sigma$ has the Schur complements
+        of the diagonal blocks on its diagonal, and by Sylvester's law of inertia $A-\sigma$ has as many
+        negative eigenvalues as these together. The count is exact to rounding and needs no eigenvector;
+        it also tells whether \code{lowest} returned every unstable mode.
+  \item \textbf{Lowest modes.} A shift below the whole spectrum is found by trial factorizations (the
+        Cholesky factorization of $A-\sigma$ exists exactly when $\sigma<\lambda_{\min}$; $\sigma=0$ for a
+        stable equilibrium). ARPACK then iterates with $(A-\sigma)^{-1}$, for which the lowest
+        eigenvalues are the dominant ones. A factorization costs $NL^3$ instead of $(NL)^3$ and each
+        iteration is one block triangular solve, so this part runs on one device.
+  \item \textbf{Ranks and devices.} A rank is a GPU or a group of CPU cores. On GPUs start one rank per
+        GPU through \code{examples/distributed/rank\_gpu.sh}, which gives every rank its own device
+        before JAX starts; on CPUs bind every rank to its cores and set \code{JAX\_PLATFORMS=cpu}:
+\begin{lstlisting}[style=sh]
+mpirun -np 4 examples/distributed/rank_gpu.sh python script.py                  # 4 GPUs
+JAX_PLATFORMS=cpu mpirun -np 4 --map-by slot:PE=16 --bind-to core python script.py   # 4 x 16 cores
+\end{lstlisting}
+        The responses pass through host memory, so MPI does not have to be CUDA-aware. A batch script
+        is sketched in Section~\ref{sec:slurm}.
+  \item \textbf{Not covered.} The block route is not traced by JAX: it has no derivatives, and $n_0$ and
+        the wall position are plain numbers. The resistive wall (\code{resistive\_wall}) and
+        \code{mode\_fields} use the dense route.
+\end{itemize}
+
+\subsubsection{Lower-level helpers (\texttt{mist.eig})}
+\begin{itemize}
+  \item \code{generalized\_eigh(H, M) -> (values, vectors)}: differentiable; derivatives of simple
+        eigenvalues are exact.
+  \item \code{ritz(H, M, T) -> (values, modes, residuals)}: Rayleigh--Ritz on the span of the columns of
+        \code{T}.
+  \item \code{interface\_weights(v, M, interfaces)}: fraction of the $M$-norm of mode $v$ on each interface.
+  \item \code{skew\_ratio(H)}: $\|H - H^\dagger\|/\|H\|$.
+\end{itemize}
+
+\subsubsection{\texttt{pressure.energy\_split(op, v) -> dict}}
+Rayleigh quotients \code{total}, \code{bending}, \code{curvature} of $H$, $H_\mathrm{bend}$,
+$H_\mathrm{curv}$ for mode $v$, normalized by $v^\dagger M v$; \code{total = bending + curvature}.
+
+\subsection{Finite-pressure diagnostics (\texttt{mist.pressure})}
+\begin{itemize}
+  \item \code{force\_balance(eq, grid=48) -> ForceBalance} with per-interface arrays
+        \code{pressure\_jump}, \code{magnetic\_jump\_mean}, \code{residual\_rms}, \code{residual\_max},
+        \code{relative\_rms}.
+  \item \code{interface\_beta(eq, grid=48)}: (regions, 2) local $\beta = 2p/\langle B^2\rangle$ on the
+        inner and outer face (the inner face of region 0 is the axis: \code{nan}).
+\end{itemize}
+
+\subsection{Short wavelength}
+\subsubsection{Ballooning equation (\texttt{mist.ballooning})}
+\begin{lstlisting}[style=py]
+lam, coeffs = ballooning.m_scan(eq, interface, ms, theta0=0.0, zeta0=0.0,
+                                periods=30.0, points_per_period=64,
+                                beltrami=True, neighbours="fixed", divergence=True)
+r = ballooning.solve(eq, interface, m, theta0=0.0, zeta0=0.0, periods=30.0,
+                     points_per_period=64, coefficients=None, nvals=4,
+                     beltrami=True, neighbours="fixed", divergence=True)
+\end{lstlisting}
+\begin{itemize}
+  \item \code{solve(..., mass="inertia")} returns $\omega^2$ (for $\mu_0=\rho=1$) instead of the stiffness
+        per unit area; \code{ballooning.line\_bands} gives the tridiagonal operator and the lumped mass.
+  \item MRxBalo from Python (Section~\ref{sec:cli-mrxbalo}):
+        \code{mrxbalo.run("in\_mrxbalo.EXT", outdir=".")} writes \code{mrxbalo\_grate.EXT} and returns every row as
+        a dict; \code{mrxbalo.Runner(eq, k\_w=10).line(interface, m, theta0\_deg, zeta0\_deg)} gives one
+        \code{LineResult(grate, omega2, stiffness, m, iterations, points, xmax, ok, drive\_min)};
+        \code{mrxbalo.read\_input}, \code{mrxbalo.write\_input} and \code{mrxbalo.read\_grate} handle the files.
+  \item \code{m\_scan} traces the field line once and returns a NumPy array of the lowest $\lambda$ for
+        each $m$ in \code{ms}, plus the \code{LineCoefficients}.
+  \item \code{solve} returns \code{BallooningResult(values, envelope, coefficients)}: the \code{nvals}
+        lowest eigenvalues, the lowest envelope $A(\zeta)$ on the line nodes, and the coefficients. Pass
+        \code{coefficients=} from an earlier call to skip re-tracing. \code{solve} is differentiable and
+        can go inside \code{jax.grad} or \code{sensitivity.total\_derivative}.
+  \item \code{line\_coefficients(eq, interface, theta0, zeta0, periods, points\_per\_period)} returns the
+        coefficients along the line: \code{zeta}, \code{theta}, weight \code{w}, \code{grad\_alpha}
+        ($|\nabla\alpha|$), \code{misalign} ($\B_+\cdot\nabla\alpha$), \code{bz\_minus},
+        \code{bz\_plus}, \code{drive} ($D$), \code{tau\_minus}, \code{tau\_plus} ($\tau_\pm$),
+        \code{mu\_minus}, \code{mu\_plus}, \code{gap\_minus}, \code{gap\_plus} (normal distances $d_\pm$ to
+        the neighbouring interfaces; infinite toward the axis) and \code{div\_minus}, \code{div\_plus}
+        ($s_\pm$). Plot \code{drive} against \code{zeta} to see where the bad curvature is.
+  \item \code{beltrami}, \code{divergence} and \code{neighbours} switch the corresponding terms of
+        Eq.~\eqref{eq:balloon}. The defaults are the complete model. \code{beltrami=False,
+        divergence=False, neighbours="far"} reproduces version 0.2.0, which overestimates the instability
+        at moderate $m$ (for NCSX at full pressure, $-0.039$ instead of $-0.003$ on interface~4 for
+        $m = 10$--$38$).
+\end{itemize}
+The line is centred on $(\theta_0,\zeta_0)$ and runs \code{periods}/2 field periods each way. $\lambda$
+is normalized per unit area like the global $H$, so the two are comparable.
+
+\subsubsection{Local drive and threshold (\texttt{mist.symbol})}
+\begin{lstlisting}[style=py]
+th, ze = geometry.angle_grid(eq.nfp, 64)
+D, sigma, k_c, da = symbol.interchange_threshold(eq, interface, th, ze)
+\end{lstlisting}
+At each point: $D = \jump{\nhat\cdot(\B\cdot\nabla)\B}$; $\sigma$, the smallest tension per $|k|$ over
+directions ($\approx |B|^2\sin^2$ of the angle between $\B_-$ and $\B_+$); the threshold
+$k_c = -D/\sigma$ where $D<0$ (0 elsewhere); and the area element. Where $D<0$ the interface is locally
+unstable for $|k| < k_c$; $\min D$ is a lower bound on the short-wavelength limit of the lowest
+eigenvalue, reached only where $\B_-$ and $\B_+$ are parallel. Also in \code{symbol}:
+\begin{itemize}
+  \item \code{principal\_symbol(eq, interface, k, theta, zeta) -> (tension, normal\_drive, area)};
+  \item \code{beltrami\_term(eq, interface, k, theta, zeta)}: the degree-zero $\mu$ term
+        $\mu_+(\B_+\cdot\hat t)(\B_+\cdot\hat k) - \mu_-(\B_-\cdot\hat t)(\B_-\cdot\hat k)$ of the symbol;
+  \item \code{symbol\_on\_grid(eq, k, grid=48)}: the same on every interface over one field period;
+  \item \code{slab(k, B, thickness, drive)}: exact layered-slab matrix (constant field, $\mu = 0$) for checks;
+  \item \code{line(phi, P, Q, R)}: solver for $-(Pu')' - Qu = \lambda R u$.
+\end{itemize}
+
+\subsubsection{Packets and scans (\texttt{mist.packets})}
+Both need a stored operator (\code{H}, \code{M}, \code{mn}) from \code{assemble} or \code{mist spectrum}.
+\begin{itemize}
+  \item \code{packet\_spectrum(eq, H, M, mn, carrier=6, center=0.0, side="minus", periods=1, grid=64,
+        pitch="exact") -> PacketResult};
+  \item \code{interface\_scan(eq, H, M, mn, periods=5, nt=24, nz=16, grid=64, carrier=6, side="minus",
+        pitch="exact") -> dict};
+  \item \code{localized\_basis(...)}: the trial matrix itself, for your own Ritz problems.
+\end{itemize}
+
+\subsubsection{Rays and field lines}
+\begin{itemize}
+  \item \code{rays.hamiltonian(eq, interface)}: the function $\lambda_0(q, k)$ at one point.
+  \item \code{rays.trace(eq, interface, q0, k0, t\_end, nsteps) -> (t, q, k, lambda0)}: RK4 rays with
+        autodiff gradients.
+  \item \code{fieldline.pitch\_from\_face(eq, region, side)}: exact $B^\theta/B^\zeta$ on one face.
+  \item \code{fieldline.pitch\_from\_grid(B, grid, nfp)}: trigonometric interpolant of the same.
+  \item \code{fieldline.trace\_labels(pitch, grid, nfp, z\_origin, periods=1, substeps=4,
+        zeta\_shift=0.0) -> (alpha, ordered)}: field-line label on an extended grid; \code{ordered} is
+        \code{False} if the label became invalid.
+\end{itemize}
+
+\subsection{Geometry (\texttt{mist.geometry})}
+Mostly internal, but useful for your own diagnostics:
+\begin{itemize}
+  \item \code{angle\_grid(nfp, grid) -> (theta, zeta)}: flattened $\theta$-major grid on one field period;
+  \item \code{interface\_faces(eq, interface, theta, zeta) -> (minus, plus)}: \code{Face} data on both sides;
+  \item \code{face(eq, region, side, theta, zeta) -> Face}: one face of one region (side 0 inner, 1 outer).
+\end{itemize}
+\code{Face} fields: \code{inv} (inverse surface metric), \code{B} (contravariant $B^\theta, B^\zeta$),
+\code{cov} (covariant), \code{da} (area element), \code{J} (signed Jacobian), \code{grad}
+($\nhat\cdot(\B\cdot\nabla)\B$), \code{normal} (unit normal toward the outer region, cylindrical
+components), \code{B2} ($|B|^2$), and the property \code{metric}.
+
+\subsection{Derivatives (\texttt{mist.sensitivity})}
+\begin{lstlisting}[style=py]
+lam, g = sensitivity.value_and_grad(eq, res, index=0)
+\end{lstlisting}
+$\lambda$ and its gradient as an \code{EquilibriumData} with \code{g.rz}, \code{g.bc}, \code{g.mu}
+(partial derivatives; \code{g.pressure} is zero because pressure enters only through the equilibrium).
+\begin{lstlisting}[style=py]
+tan = sensitivity.tangent_from_equilibria(eq_plus, eq_minus, step)     # (eq+ - eq-)/(2 step)
+lam, dlam = sensitivity.directional_derivative(eq, res, tan, index=0)  # one forward pass
+f = lambda e: ballooning.solve(e, 4, 64.0, theta0=0.0).values[0]
+val, dval = sensitivity.total_derivative(f, eq, tan)                   # any scalar function
+\end{lstlisting}
+\code{finite\_difference\_check(eq, res, direction, steps=(1e-3, 1e-4, 1e-5), index=0)} compares the
+forward-mode derivative with central differences along \code{direction}. Derivatives that re-solve the
+equilibrium with SPECTRE are in Section~\ref{sec:implicit}.
+
+% ======================================================================================
+\section{MIST 2.0: spectral elements (\texttt{mist2})}\label{sec:mist2}
+
+\code{mist2} (version 2.5.0, installed with \code{mist}) computes the Hessian of
+Section~\ref{sec:hessian}, $H = H_\mathrm{bend} + H_\mathrm{curv}$ on the area matrix $M$, in the same
+windows and sectors and with the same walls as \code{mist}. Only the region problem is solved differently:
+where MIST integrates the radial equations of the perturbed Beltrami field by collocation, \code{mist2}
+makes the energy of the region stationary in a polynomial basis (Galerkin spectral elements: Fourier in the
+angles, integrated Legendre polynomials of adjustable order on a few elements in radius). The axis region
+ends in a Zernike-type element that is regular at the coordinate axis, so no conducting cutoff \code{cut} is
+needed. The equilibrium must be stellarator symmetric, and then every matrix is real and the arithmetic is
+real. The $H$ of \code{mist2} is symmetric by construction: it is the Hermitian part $(H + H^\dagger)/2$ of
+the $H$ of MIST, the part whose eigenvalues \code{spectrum} returns.
+
+With its default resolution \code{mist2} reproduces that Hermitian part, computed by MIST with 112 radial
+steps and \code{cut} $10^{-4}$, to between $3\times10^{-11}$ and $2\times10^{-7}$ of its norm in windows
+with $|m|\le10$ (Section~\ref{sec:mist2-res}), in about the time of MIST's default of 14 steps
+(Section~\ref{sec:performance}). Section~\ref{sec:mist2-form} states the formulation,
+Section~\ref{sec:mist2-res} the resolution and how to choose it, Section~\ref{sec:mist2-diff} what a user
+of MIST has to change, Section~\ref{sec:mist2-valid} the validation, Section~\ref{sec:mist2-use} the usage
+and Section~\ref{sec:mist2-limits} the limits.
+
+\subsection{Formulation}\label{sec:mist2-form}
+The Hessian, its blocks and their assembly are those of Section~\ref{sec:hessian}; only the four blocks
+$R^{(j)}$ of a region are computed differently. In this subsection $s\in[0,1]$ is the radial coordinate of
+the region (\code{r} in the code), a prime is $d/ds$, $\mathsf{n} = \operatorname{diag}(n_\ell)$ and
+$\mathsf{m} = \operatorname{diag}(m_\ell)$ hold the mode numbers of the window,
+$\mathsf{c} = \mathsf{m}\,\mathsf{n}^{-1}$, $\varsigma = \operatorname{sign}(J)$, and a sans-serif capital
+is a real $L\times L$ matrix.
+
+\paragraph{Energy principle and gauge.}
+A region answers the motion of its faces with the field $\bvec = \nabla\times\mathbf{a}$ that makes
+\begin{equation}\label{eq:mist2-energy}
+  2W = \varsigma\int_0^1\big\langle\big(|\bvec|^2 - \mu\,\mathbf{a}\cdot\bvec\big)\,J\big\rangle\,ds
+\end{equation}
+stationary, with the tangential part of $\mathbf{a}$ prescribed on the two faces ($\langle\cdot\rangle$ is the
+mean over the angles). The stationary point obeys $\nabla\times\bvec = \mu\bvec$ ($\mu = 0$ in the vacuum
+region), the equation that MIST integrates in radius. Its energy is a quadratic form in the displacements
+of the two faces, and the matrix of that form gives the blocks of the region. In the gauge $a_\zeta = 0$,
+with $a_\theta = \alpha(s)$ and $a_s = i\beta(s)$ as vectors of the $L$ coefficients of $e^{i(m\theta+n\zeta)}$,
+\begin{equation}\label{eq:mist2-b}
+  J b^s = -i\,\mathsf{n}\,\alpha, \qquad J b^\theta = -\mathsf{n}\,\beta, \qquad
+  J b^\zeta = \alpha' + \mathsf{m}\,\beta ,
+\end{equation}
+and $\alpha$, $\beta$ are real for a stellarator-symmetric equilibrium and a displacement with real
+coefficients.
+
+\paragraph{What is eliminated at a radial node.}
+With $g_{ij}$ the metric of $(s,\theta,\zeta)$, $h^{ab}$ the inverse of its angular block
+($a,b\in\{\theta,\zeta\}$) and $v^a = h^{ab}g_{bs}$, one has
+$J|\bvec|^2 = J^{-1}(g_{ss} - g_{sa}v^a)(Jb^s)^2 + Jh^{ab}\,b_a b_b$, where the covariant components
+$b_\theta$, $b_\zeta$ are taken as independent variables (a Legendre transform). The geometry then enters
+through the convolution matrices of the radial equations of MIST, truncated to the window in the same way:
+$\mathsf{J}^{ab}$ of $Jh^{ab}$ and $\mathsf{E}$ of $(g_{ss} - g_{sa}v^a)/J$, real symmetric, and
+$i\mathsf{A}_a$ of $v^a$ with $\mathsf{A}_a$ real antisymmetric. $\beta$, $b_\theta$ and $b_\zeta$ enter the
+integrand of~\eqref{eq:mist2-energy} without radial derivatives and are eliminated at every radial Gauss
+node. Stationarity in $\beta$ is the radial component of $\nabla\times\bvec = \mu\bvec$; stationarity in
+$b_\zeta$ then gives
+\begin{equation}\label{eq:mist2-elim}
+  b_\theta = \mathsf{c}\,b_\zeta + \mu\,\alpha, \qquad
+  b_\zeta = \mathsf{D}^{-1}\,(\alpha' + \mathsf{R}\,\alpha),
+\end{equation}
+\[
+  \mathsf{D} = \mathsf{J}^{\zeta\zeta} + \mathsf{J}^{\theta\zeta}\mathsf{c} + \mathsf{c}\,\mathsf{J}^{\theta\zeta}
+             + \mathsf{c}\,\mathsf{J}^{\theta\theta}\mathsf{c}, \qquad
+  \mathsf{R} = (\mathsf{c}\,\mathsf{A}_\theta + \mathsf{A}_\zeta)\,\mathsf{n}
+             - \mu\,(\mathsf{J}^{\theta\zeta} + \mathsf{c}\,\mathsf{J}^{\theta\theta})
+\]
+($\mathsf{c}$ divides by $n$, which does not vanish in the sectors $\nu\neq0$). What is left is a quadratic
+form in $\alpha$ and $\alpha'$ alone:
+\begin{equation}\label{eq:mist2-node}
+  2W = \int_0^1 \big[\alpha'^{\mathsf{T}}\mathsf{Q}_{11}\,\alpha' + 2\,\alpha'^{\mathsf{T}}\mathsf{Q}_{10}\,\alpha
+       + \alpha^{\mathsf{T}}\mathsf{Q}_{00}\,\alpha\big]\,ds ,
+\end{equation}
+\[
+  \mathsf{Q}_{11} = \varsigma\,\mathsf{D}^{-1}, \qquad
+  \mathsf{Q}_{10} = \varsigma\,\mathsf{D}^{-1}\mathsf{R}, \qquad
+  \mathsf{Q}_{00} = \varsigma\,\big[\mathsf{n}\,\mathsf{E}\,\mathsf{n}
+      + \mu\,(\mathsf{A}_\theta\mathsf{n} - \mathsf{n}\,\mathsf{A}_\theta) - \mu^2\,\mathsf{J}^{\theta\theta}
+      + \mathsf{R}^{\mathsf{T}}\mathsf{D}^{-1}\mathsf{R}\big] .
+\]
+$\varsigma\,\mathsf{D}$ is symmetric positive definite unless the coordinates fold (\code{fold},
+Section~\ref{sec:mist2-diff}).
+
+\paragraph{Element basis.}
+$\alpha(s)$ is continuous and piecewise polynomial. An annular region is divided into \code{elements}
+equal elements. On the reference interval $x\in[-1,1]$ an element of order $p$ carries the two vertex
+functions $(1\mp x)/2$ and the integrated Legendre functions
+\begin{equation}
+  \phi_j = \frac{P_j - P_{j-2}}{\sqrt{2(2j-1)}}, \qquad
+  \frac{d\phi_j}{dx} = \sqrt{\frac{2j-1}{2}}\;P_{j-1}, \qquad j = 2,\dots,p,
+\end{equation}
+which vanish at both ends. The axis region has one element that contains the coordinate axis,
+$0\le s\le s_0$ ($s_0$ is \code{axis\_radius}, 1 by default). With $\rho = s/s_0$ and $e = |m|$ ($e = 2$
+for $m = 0$), the harmonic $m$ carries
+\begin{equation}
+  Z_j = \sqrt{2j+e+2}\;\rho^{e}\,(1-\rho^2)\,P_j^{(1,e)}(2\rho^2-1), \quad j = 0,\dots,N_a-1,
+  \qquad Z_{N_a} = \rho^{e},
+\end{equation}
+with $P_j^{(1,e)}$ the Jacobi polynomials and $N_a$ the \code{axis\_order}. The interior functions $Z_j$ vanish
+at $\rho = 1$, the boundary function $Z_{N_a}$ is 1 there, and every function has the leading power $\rho^{e}$
+of a regular harmonic at the coordinate axis, followed by even powers. The integral
+of~\eqref{eq:mist2-node} over an element is a Gauss--Legendre rule, in $x$ for an annular element and in
+$\rho^2$ for the axis element.
+
+\paragraph{Condensation.}
+The functions that vanish on the boundary of an element are eliminated (a Schur complement, by LU: the
+eliminated block is positive definite only while $|\mu|$ is below the first Dirichlet resonance of the
+element), and neighbouring elements are joined by eliminating $\alpha$ on their common boundary. This leaves
+the Schur complement $\mathsf{S}$ of the region energy on the values $\alpha_0$, $\alpha_1$ of $\alpha$ on
+the inner and outer face, with blocks $\mathsf{S}_{00}$, $\mathsf{S}_{01}$, $\mathsf{S}_{11}$; in the axis
+region, on $\alpha_1$ alone.
+
+\paragraph{Face maps.}
+On a face displaced by $\eta$ the tangential vector potential is that of the ideal displacement,
+$\mathbf{a} = \eta\,\nhat\times\B$ with the equilibrium field of that side: $a_\theta = -\mathsf{C}_\zeta\eta$
+and $a_\zeta = \mathsf{C}_\theta\eta$, where $\mathsf{C}_\theta$, $\mathsf{C}_\zeta$ are the convolution
+matrices of $\varsigma\,da\,B^\theta$ and $\varsigma\,da\,B^\zeta$. The gauge function
+$\chi = -(i\mathsf{n})^{-1}\mathsf{C}_\theta\eta$ brings this to $a_\zeta = 0$ and fixes $\alpha$ on the face,
+\begin{equation}\label{eq:mist2-face}
+  \alpha = \mathsf{T}\eta, \qquad
+  \mathsf{T} = -\,\mathsf{n}^{-1}(\mathsf{m}\,\mathsf{C}_\theta + \mathsf{n}\,\mathsf{C}_\zeta),
+\end{equation}
+which with~\eqref{eq:mist2-b} is the condition $\bvec\cdot\nhat = \nabla_s\cdot(\eta\B)$ of
+Section~\ref{sec:balloon-derivation}. The change of gauge adds to the term $-\mu\,\mathbf{a}\cdot\bvec$ a
+surface term on each face, whose quadratic form in $\eta$ is that of the gauge matrix
+$\mathsf{G} = -\operatorname{sym}(\mathsf{C}_\theta\mathsf{T})$, $\operatorname{sym}(X) = (X + X^{\mathsf{T}})/2$.
+The blocks of Section~\ref{sec:hessian}, with the weight $da$ as in MIST, are then (subscripts 0 and 1:
+inner and outer face)
+\begin{equation}\label{eq:mist2-blocks}
+\begin{aligned}
+  R_\mathrm{in,in} &= \operatorname{sym}\big(\mathsf{T}_0^{\mathsf{T}}\mathsf{S}_{00}\mathsf{T}_0 - \mu\,\varsigma\,\mathsf{G}_0\big),
+  &\qquad R_\mathrm{in,out} &= \mathsf{T}_0^{\mathsf{T}}\mathsf{S}_{01}\mathsf{T}_1, \\
+  -R_\mathrm{out,out} &= \operatorname{sym}\big(\mathsf{T}_1^{\mathsf{T}}\mathsf{S}_{11}\mathsf{T}_1 + \mu\,\varsigma\,\mathsf{G}_1\big),
+  &\qquad -R_\mathrm{out,in} &= R_\mathrm{in,out}^{\mathsf{T}} .
+\end{aligned}
+\end{equation}
+The gauge term is of first order in $\mu$: without it the blocks of the reference cases are off by
+$2\times10^{-3}$ to 0.36 of their norm for $|\mu|$ between 0.1 and 0.8. $C_j$ and $M_j$ are the convolution
+matrices of $da\,\nhat\cdot(\B\cdot\nabla)\B$ and of $da$, as in MIST. In the axis region only the outer face
+moves; with \code{axis="cut"} the Zernike element is replaced by the conducting core of MIST, $\alpha = 0$
+at \code{axis\_radius}.
+
+\subsection{Resolution and how to choose it}\label{sec:mist2-res}
+\begin{lstlisting}[style=py]
+mist2.Resolution(m0=6, n0=-1, band=3, grid=48, m_range=None, j_range=None, wall=1.0,
+                 order=6, elements=2, quad=None, axis="zernike", axis_order=None,
+                 axis_quad=None, axis_radius=1.0, axis_elements=0, region_batch=None,
+                 element_memory=4.0)
+\end{lstlisting}
+A frozen dataclass like \code{mist.Resolution}. The window, the angular grid and the wall are the same
+fields with the same defaults (Section~\ref{sec:resopts}); \code{steps} and \code{cut} are replaced by the
+radial setting of the elements:
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+field & default & meaning \\
+\midrule
+\code{order} & 6 & polynomial order $p$ of the elements of an annular region \\
+\code{elements} & 2 & uniform elements per annular region (in the vacuum region: between the plasma boundary and the wall) \\
+\code{quad} & \code{None} & Gauss points per annular element; \code{None}: \code{order} \\
+\code{axis} & \code{"zernike"} & axis region. \code{"zernike"}: one element regular at the coordinate axis on $0\le s\le{}$\code{axis\_radius}. \code{"cut"}: a conducting core of radius \code{axis\_radius} (the closure of MIST) and annular elements in geometric progression \\
+\code{axis\_order} & \code{None} & interior functions $N_a$ per harmonic of the axis element. \code{None}: it follows the window, $\min(16,\max(8,\lceil M/2\rceil+4))$ with $M$ the largest $|m|$; the property \code{zernike\_order} gives the number in use \\
+\code{axis\_quad} & \code{None} & Gauss points of the axis element. \code{None}: \code{zernike\_order} $+\,4+\lceil M/2\rceil$, which is also the least accepted \\
+\code{axis\_radius} & 1.0 & radius of the axis element (or of the core) as radial coordinate of the axis region \\
+\code{axis\_elements} & 0 & annular elements between \code{axis\_radius} and 1; at least 1 if and only if \code{axis\_radius} $<1$ \\
+\code{region\_batch} & \code{None} & \code{None} maps the annular regions in one batch; $k$ maps them $k$ at a time (less memory) \\
+\code{element\_memory} & 4.0 & device memory in GiB that the elements of a region taken at once may use, by the estimate of six matrices of the size of an element matrix, (functions per harmonic $\times$ harmonics)$^2$. The annular elements of a region are taken as many at a time as fit. An element that does not fit alone is summed one radial node after the other and its interior functions are eliminated by blocks, as on the block route: the same matrices to rounding, less memory, more time. 0: every element that way; \code{math.inf}: none \\
+\code{mass\_norm} & \code{"area"} & mass matrix $M$: \code{"area"}, \code{"kinetic"} or \code{"exb"} (Section~\ref{sec:mist2-use}) \\
+\code{exb\_pad} & \code{(6, 3)} & \code{mass\_norm="exb"}: harmonics that the window of the gauge function $\psi$ has more than the window of $\eta$ on each side, in $m$ and in $j$ (in $m$ alone for an axisymmetric equilibrium); two non-negative integers \\
+\code{density} & \code{"uniform"} & \code{mass\_norm="kinetic"} or \code{"exb"}: density of the plasma regions relative to the axis region; \code{"uniform"}, \code{"pressure"} ($p_v/p_0$) or one positive number per plasma region \\
+\code{density\_floor} & 0 & \code{density="pressure"}: smallest relative density of a region, in $[0, 1]$; needed above 0 when a plasma region has no pressure \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{itemize}
+  \item \code{res.labels(nfp)} and \code{res.check(eq, n0=None, wall=None)} as in MIST. \code{check} also
+        refuses a radial setting that the elements cannot take and an equilibrium that is not stellarator
+        symmetric. \code{mist2.assemble} applies it, so it need not be called first.
+  \item \code{res.rule(eq)}: the same window with the radial setting of the rule~\eqref{eq:mist2-rule}.
+  \item \code{res.finer()}: the next finer radial setting, twice the annular elements (\code{elements},
+        \code{axis\_elements}) and four more functions in the axis element.
+\end{itemize}
+The compiled program depends on the window, the grid and the radial setting; \code{n0} and \code{wall} are
+numbers of it and do not recompile. A \code{mist.Resolution} is refused with a \code{TypeError}.
+
+\paragraph{Measured accuracy.} $\|H - H_c\|/\|H_c\|$ in the Frobenius norm, with $H_c$ the Hermitian part
+of MIST at 112 radial steps and \code{cut} $10^{-4}$, in seven reference equilibria with $|m|\le10$ (G3V08,
+the tokamak and the W7-X-like vacuum field of \code{examples/free\_boundary}, NCSX in vacuum and at full
+pressure, a cylinder and its mirror image):
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+radial setting & difference of $H$ from $H_c$ \\
+\midrule
+default & $3\times10^{-11}$ to $2\times10^{-9}$; on W7-X and NCSX $3\times10^{-8}$ to $2\times10^{-7}$ \\
+\code{axis\_order=6, axis\_radius=0.1, axis\_elements=3} & $\le 6.4\times10^{-9}$ \\
+\code{order=8, axis\_order=6, axis\_radius=0.03, axis\_elements=4} & $\le 3.8\times10^{-9}$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+MIST at its default (14 steps, \code{cut} $10^{-2}$) is $4\times10^{-8}$ to $8\times10^{-5}$ from the same
+reference in the 45 cases of Section~\ref{sec:mist2-valid}. On W7-X and NCSX the difference of the default
+comes from the axis region: the second setting, which keeps the Zernike element inside $s\le0.1$ and puts
+three annular elements around it, removes it at 1.0 to 1.6 times the time of the default
+(Section~\ref{sec:performance}). The error of the Zernike element falls quickly with its order down to
+$10^{-6}$ of the axis block (two more functions divide it by 6 to 20) and about as $N_a^{-2}$ from there.
+
+\paragraph{Choosing the radial setting.} The default is calibrated on windows with $|m|\le10$. Two things
+ask for more: large poloidal mode numbers, and a large $|\mu|$ times the radial width of a region.
+\begin{itemize}
+  \item \textbf{Large $|m|$: the axis element.} Its error is in the harmonics $|m|\ge12$ where the first
+        interface is strongly shaped, and grows with $M$ and with the $j$ window. The default order
+        follows the window for this reason; nothing has to be set. The table gives the error of $H$ and
+        the worst error of the four lowest eigenvalues against converged blocks, at the default and with
+        \code{axis\_order=8}, and the time of the default over that of \code{axis\_order=8} ($L$:
+        harmonics; $N_a$: default axis order; NCSX is the vacuum field):
+        \begin{center}
+        \small\setlength{\tabcolsep}{4pt}
+        \begin{tabularx}{\linewidth}{@{}L r r l l r@{}}
+        \toprule
+        window & $L$ & $N_a$ & default & \code{axis\_order=8} & time \\
+        \midrule
+        NCSX vacuum, $|m|\le14$, $|j|\le4$ & 261 & 11 & $3.1\times10^{-8}$, $2.2\times10^{-6}$ & $2.1\times10^{-7}$, $1.1\times10^{-3}$ & 1.07 \\
+        NCSX vacuum, $|m|\le20$, $|j|\le6$ & 533 & 14 & $1.0\times10^{-7}$, $1.4\times10^{-5}$ & $9.6\times10^{-6}$, $8.5\times10^{-3}$ & 1.21 \\
+        NCSX vacuum, $|m|\le26$, $|j|\le6$ & 689 & 16 & $4.6\times10^{-7}$, $2.6\times10^{-5}$ & $3.4\times10^{-5}$, $4.4\times10^{-3}$ & 1.35 \\
+        W7-X, $|m|\le20$, $|j|\le6$ & 533 & 14 & $4.2\times10^{-6}$, $5.1\times10^{-5}$ & $4.2\times10^{-6}$, $5.2\times10^{-5}$ & 1.40 \\
+        \bottomrule
+        \end{tabularx}
+        \end{center}
+        The toroidal mode number alone does not raise the error ($|m|\le8$ with $|n|$ up to 37: $10^{-6}$
+        with 8 functions).
+  \item \textbf{Large $|m|$: the annular elements.} In the W7-X row the annular elements hold the error,
+        not the axis element. Their number for a window follows the rule
+        \begin{equation}\label{eq:mist2-rule}
+          \text{\code{elements}} = \Big\lceil\frac{M}{4}\,\ln\frac{a_\mathrm{out}}{a_\mathrm{in}}\Big\rceil,
+          \qquad\text{at least 2},
+        \end{equation}
+        with $a$ the mean minor radius of an interface (\code{mist2.operator.minor\_radii}), taken for the
+        annular region with the largest ratio. \code{res.rule(eq)} returns the resolution with this number
+        of elements and the axis order that follows the window; it is \emph{not} applied by default. It
+        gives 2 elements for the tokamak ($M = 10$) and G3V08 ($M = 8$), 3 for NCSX at full pressure with
+        $M = 32$, 4 for NCSX in vacuum with $M = 40$ and 8 for W7-X with $M = 32$. With it the error is at
+        most $2\times10^{-7}$ of $H$ and $1.4\times10^{-5}$ of an eigenvalue in 22 windows of 33 to 689
+        harmonics with $M$ up to 40 (the W7-X row above with its five elements: $1.3\times10^{-7}$ and
+        $6.9\times10^{-7}$).
+  \item \textbf{A smaller Zernike element} (\code{axis\_radius} $<1$) is the better choice at small $|m|$
+        (table of the measured accuracy) and not at large $|m|$: in the field-aligned NCSX window
+        $m\in[14,30]$ of Section~\ref{sec:mist2-valid} the setting \code{axis\_radius=0.1} with three annular
+        elements leaves 4.1 to $8.5\times10^{-6}$ of $H$, more than the default (0.8 to $1.8\times10^{-6}$)
+        and than the rule (4.3 to $7.7\times10^{-7}$).
+  \item \textbf{$|\mu|$ times the width.} An element of order 6 holds $10^{-6}$ of the block up to $|\mu|$
+        times its radial width $= 2.7$, an element of order 8 up to 5. In a cylinder with $\mu = 30$
+        between the radii 0.7 and 1 (product 9 for the region) the default leaves $2.2\times10^{-4}$ of
+        $H$, order 8 leaves $1.2\times10^{-7}$ and order 10 leaves $2.5\times10^{-11}$; with $\mu = 15$ the
+        default leaves $2.7\times10^{-9}$. In an axis region of radius 0.7 with $\mu = 9$, \code{axis\_order}
+        6 leaves $1.4\times10^{-9}$ and 8 leaves $1.6\times10^{-12}$.
+  \item \textbf{Test the setting.} The relative error of an eigenvalue is up to 5000 times that of $H$ (the
+        lowest eigenvalues are $10^{-9}$ to $10^{-7}$ of the largest), so the numbers above do not replace
+        a test on the eigenvalues that are reported:
+\begin{lstlisting}[style=py]
+conv = mist2.convergence(eq, res, k=4)  # also n0=None, wall=None, values=None
+conv.values, conv.finer, conv.change    # at res, at res.finer(), relative change
+\end{lstlisting}
+        \code{convergence} assembles at \code{res} and at \code{res.finer()} and returns the \code{k} lowest
+        eigenvalues of both, their relative \code{change} (\code{values} minus \code{finer}, over
+        $|$\code{finer}$|$) and the finer \code{resolution}; \code{values} passes eigenvalues at \code{res}
+        that are already known. The change estimates the error of \code{res}: measured against converged
+        blocks in the 22 windows, it is 0.91 to 1.00 of the error where the error exceeds $10^{-5}$ and
+        0.38 to 1.1 of it between $10^{-8}$ and $10^{-5}$. \code{conv.scaled} divides by the largest of the
+        \code{k} eigenvalues instead, for an eigenvalue close to marginal stability. On the command line:
+        \code{mist2 spectrum --convergence K}.
+\end{itemize}
+
+\subsection{What is the same and what differs from MIST}\label{sec:mist2-diff}
+\begin{lstlisting}[style=py]
+import mist2   # load_equilibrium, Resolution, assemble, convergence, spectrum,
+               # assemble_sine, generalized_eigh, mode_fields, resistive_wall, wall_blocks,
+               # and the modules blocks and sensitivity
+\end{lstlisting}
+Importing \code{mist2} imports \code{mist} and enables float64. The equilibrium
+(\code{load\_equilibrium}, \code{EquilibriumData}) and the geometry are those of \code{mist}, and so is the
+eigen-solver (\code{spectrum}, \code{generalized\_eigh}), arranged to hold fewer copies of the matrices
+(Section~\ref{sec:performance}). Numbering, Fourier conventions, sectors, the wall
+position and the layout of $H$ and $M$ (Section~\ref{sec:concepts}) are unchanged, so
+\code{mx.interface\_weights}, \code{pressure.energy\_split} and the packets of \code{mist} take the operator
+of \code{mist2}. What differs:
+\begin{itemize}
+  \item \textbf{The Hermitian part.} MIST evaluates $\B\cdot\bvec\,da$ on the faces from the collocation
+        solution, and its $H$ is not Hermitian. In a finite window the diagonal blocks of a region keep,
+        however fine the radial steps, the anti-Hermitian part
+        $\mp\mu\,\varsigma\,(\mathsf{C}_\theta\mathsf{C}_\zeta - \mathsf{C}_\zeta\mathsf{C}_\theta)/2$ on the
+        inner and outer face (up to $2\times10^{-4}$ of the block in the reference cases); the rest of the
+        skew part is of the size of the radial truncation error ($10^{-6}$ at 14 steps, $3\times10^{-10}$
+        at 112). The blocks~\eqref{eq:mist2-blocks} are symmetric by construction and equal the Hermitian
+        part: the annular blocks agree with those of MIST at 112 steps to MIST's own error,
+        $3\times10^{-12}$ to $3\times10^{-10}$.
+  \item \textbf{Skew and raw residual have no counterpart.} $H - H^{\mathsf{T}}$ and $M - M^{\mathsf{T}}$
+        vanish identically, so \code{skew} is 0 and the \code{raw\_residual} of \code{spectrum} is the
+        residual of the eigen-solver. The two diagnostics of Section~\ref{sec:skew} read the asymmetry of
+        MIST's raw $H$; in \code{mist2} their role is taken by \code{mist pressure} for the force balance
+        of the equilibrium and by \code{convergence} for the radial setting.
+  \item \textbf{Stellarator symmetry is required.} The columns \code{Rbs}, \code{Zbc} of \code{rz} and
+        \code{Btomn}, \code{Bzomn} of \code{bc} must vanish. \code{Resolution.check} refuses other
+        equilibria and points to \code{mist.assemble}. The parts of the convolution matrices that the
+        symmetry requires to vanish are discarded, and the largest of them is returned as \code{defect}.
+  \item \textbf{No \code{cut}.} The Zernike element is regular at the axis. A conducting core exists only
+        as \code{axis="cut"} with its radius in \code{axis\_radius}, for a like-for-like comparison with MIST.
+  \item \textbf{\code{fold}} is the fold check of MIST (\code{mist.operator.fold\_check}) returned with the
+        operator: per region, the smallest $\min(J)\max(J)$ over the radial Gauss nodes and the ends of the
+        elements, negative also where the orientation of a region differs from that of the axis region.
+        It must be positive; \code{assemble} does not raise if it is not.
+\end{itemize}
+Function by function:
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.13\linewidth} >{\raggedright\arraybackslash}p{0.37\linewidth} L@{}}
+\toprule
+ & in \code{mist2} & what differs from MIST \\
+\midrule
+Hessian &
+  \code{mist2.assemble(eq, res, n0=None, wall=None)} gives an \code{Operator} with \code{H}, \code{M},
+  \code{H\_bend}, \code{H\_curv}, \code{mn} &
+  real symmetric float64 matrices; two more fields, \code{fold} and \code{defect}; \code{res.check} is
+  applied first; \code{n0} and \code{wall} may be JAX arrays, as in MIST \\
+derivatives &
+  \code{mist2.sensitivity}: \code{value\_and\_grad(eq, res, index=0)},
+  \code{directional\_derivative(eq, res, tangent, index=0)},
+  \code{finite\_difference\_check} &
+  tangents must be stellarator symmetric; derivatives with respect to the odd columns vanish to rounding;
+  \code{nan} where the coordinates fold. \code{tangent\_from\_equilibria} and \code{total\_derivative}
+  are those of \code{mist.sensitivity} \\
+mode fields &
+  \code{mist2.mode\_fields(eq, res, eta, wall\_flux=None, outer=1.0, radii=None, samples=8, refine=True)}
+  gives the list of \code{RegionField} of MIST &
+  the field at any radius (\code{radii}; default: the element boundaries and \code{samples} $-\,1$ points
+  between them), not on collocation nodes; regular at the coordinate axis; solved on finer elements than
+  $H$ \\
+resistive wall &
+  \code{mist2.resistive\_wall(eq, res, outer=1.0)} gives the \code{ResistiveWall} of MIST;
+  \code{mist2.wall\_blocks(eq, res, outer=1.0, n0=None, wall=None)} &
+  \code{flux} is imaginary and \code{eta} real; \code{skew} is 0; \code{ValueError} where the coordinates
+  fold; \code{wall\_blocks} returns \code{K\_bw}, \code{K\_ww}, \code{stiffness}, \code{fold},
+  \code{defect} \\
+blocks &
+  \code{mist2.blocks}: \code{assemble(eq, res, n0=None, wall=None, comm=None, batch=None, progress=False)},
+  \code{reduce}, \code{count\_below}, \code{lowest(op, k=6, tol=1e-10)}, \code{dense}, \code{apply} &
+  real blocks; the unit shared among the ranks is an element, not a radial segment, and \code{batch}
+  counts elements; \code{BlockOperator} has \code{defect}; no \code{skew\_ratio} \\
+command line &
+  \code{mist2 spectrum}, \code{mist2 rwm}, \code{mist2 grad} (Section~\ref{sec:cli-mist2}) &
+  radial options of the elements; \code{--convergence}; the other commands exist in \code{mist} only \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Mode fields.} By~\eqref{eq:mist2-b} and~\eqref{eq:mist2-elim} the field needs $\alpha(s)$ alone:
+$Jb^s = -i\mathsf{n}\alpha$, and $Jb^\theta$, $Jb^\zeta$ follow from $b_\theta$, $b_\zeta$. On a displaced
+face $\alpha = \mathsf{T}\eta$, on a conductor $\alpha = 0$, and on a resistive wall that carries the flux
+$P_w$, $\alpha = i\mathsf{n}^{-1}P_w$; inside, $\alpha$ is the stationary point of the region energy with
+these face values, taken from the element matrices before condensation. $\nabla\cdot\bvec = 0$ and the
+radial component of $\nabla\times\bvec = \mu\bvec$ hold identically at every radius, the other two
+components in the weak sense of the elements. The tangential components take $\alpha'$ and are one order
+less accurate than $Jb^s$; the error of $H$ is the square of that of the field. For that reason
+\code{mode\_fields} solves the region problems again on finer elements (\code{mist2.fields.field\_resolution}:
+order 10 at least, four elements per region at least, and in the axis region a Zernike element of order 16
+at least inside $s\le0.1$); \code{refine=False} uses the elements of \code{res}. The result is a list of
+NumPy arrays and is not traced by JAX.
+
+\paragraph{Resistive wall.} The model is that of Section~\ref{sec:rwall}. The unknown on the wall is the
+value $\alpha_w$ of $a_\theta$ there, which is the normal flux $P_w = Jb^s = -i\mathsf{n}\alpha_w$. The
+vacuum region is split at the wall: with $\mathsf{S}^{(1)}$ and $\mathsf{S}^{(2)}$ the Schur complements of
+its energy on $[0,w]$ and $[w,\text{\code{outer}}]$ ($\alpha = 0$ on the conductor; $\mu = 0$, no gauge
+term) and $\mathsf{T}_0$ the face map of the plasma boundary, the energy on $(\eta,\alpha_w)$ is the
+quadratic form of the real symmetric matrix
+\begin{equation}
+  K = \begin{pmatrix} H & \mathsf{K}_{bw} \\ \mathsf{K}_{bw}^{\mathsf{T}} & \mathsf{K}_{ww} \end{pmatrix},
+  \qquad \mathsf{K}_{bw} = \mathsf{T}_0^{\mathsf{T}}\mathsf{S}^{(1)}_{01}, \qquad
+  \mathsf{K}_{ww} = \mathsf{S}^{(1)}_{11} + \mathsf{S}^{(2)}_{00},
+\end{equation}
+with $\mathsf{K}_{bw}$ in the rows of the plasma boundary and $H$ the Hessian with the wall perfectly
+conducting. In the variables of Section~\ref{sec:rwall}, $B = i\,\mathsf{K}_{bw}\mathsf{n}^{-1}$ and
+$H_{ww} = \mathsf{n}^{-1}\mathsf{K}_{ww}\mathsf{n}^{-1}$, and the wall equation becomes the real symmetric
+problem
+\begin{equation}
+  \gamma\,\mu_0\sigma d\;\alpha_w = -\,(\mathsf{n}^{-1}L_s\,\mathsf{n}^{-1})\,
+     (\mathsf{K}_{ww} - \mathsf{K}_{bw}^{\mathsf{T}}H^{-1}\mathsf{K}_{bw})\,\alpha_w .
+\end{equation}
+$\alpha_w = 0$ is the conducting wall at $s = w$, and eliminating $\alpha_w$ from $K$ gives the Hessian
+with the conductor at \code{outer}. What is returned, when it applies and how many modes grow are as in
+Section~\ref{sec:rwall}.
+
+\paragraph{Block route.} \code{mist2.blocks} keeps $H$ in the block layout of Section~\ref{sec:blocks},
+with real blocks. The unit of work is one element (the axis element counts as one): its matrix is summed
+one radial node after the other and condensed on $\alpha$ at its two ends, so the memory of a call does
+not depend on the number of nodes, elements and regions. With a communicator the elements of all regions
+are shared among the ranks in contiguous parts; every rank chains its part to one $2L\times2L$ Schur
+complement per region and sends it to rank 0, which merges them and closes the regions with the face
+maps. An element whose matrix does not fit in the memory of a call (about 4\,GiB: $(p+1)L$ above 9500) is
+kept as $L\times L$ blocks and its interior functions are eliminated one after the other.
+\code{count\_below} and \code{lowest} are the factorizations of Section~\ref{sec:blocks} in real
+arithmetic. The result equals \code{mist2.assemble} to rounding ($8\times10^{-16}$ of the largest entry of
+$H$; three ranks give the same blocks as one) and, like the block route of MIST, is not traced by JAX.
+
+\subsection{Validation}\label{sec:mist2-valid}
+\paragraph{Against MIST.} \code{examples/mist2/compare.py} runs both codes in the windows and with the
+walls of the existing studies: G3V08 in the default window; the free-boundary tokamak ($n_0 = 1, 2, 3$) and
+the W7-X-like vacuum field ($n_0 = 1, 2$) of \code{examples/free\_boundary}, each with the conducting wall
+at 1, 0.75, 0.5, 0.25 and 0.1 of the vacuum region and with the plasma boundary fixed; and the seven
+equilibria of the NCSX pressure scan in the two small windows \code{BASE} ($m\in[-8,8]$, centred) and
+\code{ALIGNED} ($m\in[14,30]$, field-aligned) of \code{analyze.py}. Both are too narrow for a stability
+result of NCSX (Section~\ref{sec:finite-beta}); they are used here because the finite-difference operator can
+be run in them at 112 steps. That makes 45 cases. The settings are MIST at its default (14 steps, \code{cut}
+$10^{-2}$), MIST at 112 steps and \code{cut} $10^{-4}$, which is the reference, \code{mist2} at its default,
+\code{mist2} with a small axis element (\code{axis\_order=6, axis\_radius=0.1, axis\_elements=3}) and, in the
+field-aligned window, where it asks for three elements, \code{mist2} with \code{Resolution.rule}.
+
+\textbf{The number of negative eigenvalues is the same at all settings in all 45 cases.} Lowest eigenvalue
+in ten of them, in units of the column \emph{scale}:
+\begin{center}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\linewidth}{@{}L r r l r r r@{}}
+\toprule
+ & & & & \multicolumn{2}{c}{MIST} & \code{mist2} \\
+case & unknowns & negative & scale & 14 steps & 112 steps & default \\
+\midrule
+G3V08 & 343 & 0 & $10^{-6}$ & $1.00101819$ & $1.00101816$ & $1.00101816$ \\
+tokamak, $n_0 = 1$, wall 1 & 168 & 2 & $10^{-6}$ & $-2.14593621$ & $-2.14593599$ & $-2.14593599$ \\
+tokamak, $n_0 = 1$, wall 0.1 & 168 & 1 & $10^{-7}$ & $-8.91039379$ & $-8.91047057$ & $-8.91047057$ \\
+tokamak, $n_0 = 3$, fixed & 147 & 2 & $10^{-6}$ & $-4.00586042$ & $-4.00586048$ & $-4.00586048$ \\
+W7-X, $n_0 = 1$, wall 1 & 130 & 1 & $10^{-5}$ & $-2.15021683$ & $-2.15023016$ & $-2.15023016$ \\
+W7-X, $n_0 = 2$, fixed & 65 & 0 & $10^{-3}$ & $2.21508717$ & $2.21508580$ & $2.21508623$ \\
+NCSX, pscale 0.90, centred & 425 & 0 & $10^{-5}$ & $2.27648890$ & $2.27611144$ & $2.27611106$ \\
+NCSX, pscale 1.00, centred & 425 & 2 & $10^{-4}$ & $-1.08119172$ & $-1.08122038$ & $-1.08122023$ \\
+NCSX, pscale 0.90, aligned & 510 & 11 & $10^{-2}$ & $-1.01915140$ & $-1.01915159$ & $-1.01914958$ \\
+NCSX, pscale 1.00, aligned & 510 & 10 & $10^{-2}$ & $-1.01582539$ & $-1.01582524$ & $-1.01582370$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+With \code{Resolution.rule} the last two rows are $-1.01915134$ and $-1.01582514$. The difference of $H$
+from the Hermitian part $H_c$ of MIST at 112 steps, $\|H - H_c\|/\|H_c\|$, as ranges over the cases of each
+group (the times are in Section~\ref{sec:performance}):
+\begin{center}
+\small\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\linewidth}{@{}L r l l l l@{}}
+\toprule
+ & & MIST & \multicolumn{3}{c}{\code{mist2}} \\
+group & cases & 14 steps & default & small axis element & rule \\
+\midrule
+G3V08 & 1 & $3.8\times10^{-8}$ & $3.7\times10^{-11}$ & $3.7\times10^{-11}$ & \\
+tokamak & 18 & 3.3--$6.5\times10^{-6}$ & 3.2--$6.5\times10^{-10}$ & 3.2--$6.5\times10^{-10}$ & \\
+W7-X-like vacuum & 12 & 1.3--$8.0\times10^{-5}$ & 0.59--$3.8\times10^{-7}$ & 0.39--$1.9\times10^{-8}$ & \\
+NCSX, centred & 7 & 4.1--$4.4\times10^{-6}$ & 0.21--$2.0\times10^{-7}$ & 1.8--$3.6\times10^{-9}$ & \\
+NCSX, field-aligned & 7 & 2.7--$4.0\times10^{-5}$ & 0.78--$1.8\times10^{-6}$ & 4.1--$8.5\times10^{-6}$ & 4.3--$7.7\times10^{-7}$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{itemize}
+  \item \textbf{Windows with $|m|\le10$} (the first four groups). The $H$ of \code{mist2} at its default is
+        one to four orders of magnitude closer to the reference than that of MIST at its default, and the
+        lowest eigenvalue differs from the reference by at most $2.0\times10^{-9}$ of its value on the
+        tokamak, $1.9\times10^{-7}$ on W7-X and $1.7\times10^{-7}$ on NCSX (MIST at its default:
+        $8.6\times10^{-6}$, $1.8\times10^{-5}$, $1.7\times10^{-4}$).
+  \item \textbf{Field-aligned window} ($m\in[14,30]$, 102 harmonics). Here the two elements of the default
+        are too few: $H$ is closer to the reference than that of MIST at its default, but the lowest
+        eigenvalue is not (up to $2.0\times10^{-6}$ against up to $8.3\times10^{-7}$). With the three
+        elements of \code{Resolution.rule} the difference is at most $2.4\times10^{-7}$. Use the rule,
+        or \code{convergence}, in such windows (Section~\ref{sec:mist2-res}).
+  \item \textbf{Resistive wall} (wall at 0.5 of the vacuum region, conductor on the computational
+        boundary; three tokamak and two W7-X windows). Both codes find no growing wall mode. The largest
+        rates $\gamma\mu_0\sigma d$ are $-4.3449033$, $-4.2090528$, $-4.3156895$ (tokamak, $n_0 = 1, 2, 3$)
+        and $-9.6484347$, $-9.5373948$ (W7-X, $n_0 = 1, 2$) in MIST at 112 steps and in \code{mist2}. Over
+        all rates \code{mist2} differs from MIST at 112 steps by at most $3.3\times10^{-11}$ on the tokamak
+        and $9.3\times10^{-8}$ on W7-X ($1.1\times10^{-9}$ with the small axis element); MIST at its default
+        differs by 2.5 to $3.3\times10^{-7}$ and 4.0 to $4.1\times10^{-6}$. In four of the five windows
+        the equilibrium is unstable with the wall perfectly conducting (\code{valid} is \code{False}), so
+        there the rates are compared as numbers and do not apply (Section~\ref{sec:rwall}).
+\end{itemize}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.56\linewidth]{\figdir/convergence.pdf}
+\caption{Relative error of the lowest eigenvalue against the time of a repeated call of \code{assemble}
+(one A100, compilation excluded; \code{examples/mist2/convergence.py}). (a) W7-X-like vacuum field with the
+plasma boundary held fixed, $n_0 = 2$, 65 unknowns. (b) NCSX at full pressure in the centred window, 425
+unknowns. Open circles joined by dashed lines: MIST with 14, 28, \dots, 448 radial steps (growing to the
+right), one line per radius \code{cut} of the conducting core, written at the line. Filled markers:
+\code{mist2} with 1, 2 or 4 elements of order 4 to 12 per annular region, one marker shape per setting of the
+axis region (``disc $s_0$ + $k$ elements'' is a Zernike element of order 6 inside \code{axis\_radius} $= s_0$
+with $k$ annular elements around it); the solid line joins the fastest \code{mist2} setting of every error.
+The reference is \code{mist2} with order 12, a Zernike element inside $s\le0.01$ and 8 annular elements in
+the axis region; MIST at 448 steps and \code{cut} $10^{-5}$ differs from it by $1.5\times10^{-11}$ (a) and
+$2.7\times10^{-10}$ (b), the grey band, inside which an error is not confirmed by the other code. The figure
+shows that the error of MIST falls about as the fourth power of the number of steps (cleanly in (a)) down to
+a floor set by the core radius, that for every setting of MIST there is a setting of \code{mist2} with a
+smaller error in less time, and that with the Zernike element on the whole axis region \code{mist2} stops at
+a floor of its own, which a smaller Zernike element removes.}
+\label{fig:mist2-convergence}
+\end{figure}
+
+\paragraph{Convergence.} Figure~\ref{fig:mist2-convergence} follows the lowest eigenvalue through the radial
+settings of both codes in two cases; the numbers are in \code{examples/mist2/convergence.json}.
+\begin{itemize}
+  \item \textbf{Defaults.} W7-X: $2.0\times10^{-7}$ in 7.1\,ms (\code{mist2}) against $6.2\times10^{-7}$ in
+        7.2\,ms (MIST). NCSX: $1.2\times10^{-7}$ in 12.6\,ms against $2.6\times10^{-5}$ in 12.2\,ms.
+  \item \textbf{Equal error.} W7-X: \code{mist2} reaches $1.2\times10^{-9}$ in 7.6\,ms and
+        $8.9\times10^{-12}$ in 18\,ms; MIST needs 22.6\,ms for $1.9\times10^{-9}$ and 70\,ms for
+        $1.5\times10^{-11}$. NCSX: \code{mist2} reaches $3.3\times10^{-9}$ in 20\,ms and $2.4\times10^{-10}$
+        in 23\,ms; MIST needs 104\,ms for $1.8\times10^{-9}$ and 196\,ms for $2.7\times10^{-10}$.
+  \item \textbf{Floors.} With \code{cut} $10^{-2}$ MIST stops at $6.6\times10^{-7}$ (W7-X) and
+        $3.3\times10^{-5}$ (NCSX) however many steps are taken. With the Zernike element on the whole axis
+        region \code{mist2} stops at $9.2\times10^{-10}$ and $3.1\times10^{-8}$ (default order, 8), and at
+        $3.8\times10^{-10}$ and $1.4\times10^{-8}$ with order 12; the settings with a Zernike element inside
+        $s\le0.1$ or 0.03 go on to the grey band.
+\end{itemize}
+
+\paragraph{Exact cylinder.} The tests use the multi-region screw pinch of \code{tests/cylinder.py}, whose
+Bessel solution is exact, embedded in a torus of large aspect ratio.
+\begin{itemize}
+  \item \textbf{Hessian.} Worst block of $H$ per unit area against the exact matrix, in a window of four
+        $m$ and three $n$: $9.7\times10^{-4}$ with fixed boundary ($9.3\times10^{-4}$ for the mirror image,
+        whose Jacobian has the other sign) and $1.9\times10^{-3}$ with free boundary at aspect ratio 100.
+        \code{mist2} and MIST at 112 steps agree on these numbers to four digits, so they are the
+        toroidal correction and not an error of either code; at aspect ratio $10^4$ they are
+        $9.7\times10^{-8}$, $9.3\times10^{-8}$ and $1.9\times10^{-7}$, a factor $10^4$ smaller.
+  \item \textbf{Resistive wall.} The growing rate of the exact cylinder to $1.1\times10^{-7}$ at aspect
+        ratio $10^4$ (again the toroidal correction; $1.5\times10^{-6}$ for \code{mist.wall} with 16 radial
+        steps).
+  \item \textbf{Mode fields.} $Jb^s$, $Jb^\theta$, $Jb^\zeta$ of the exact cylinder to $4.5\times10^{-9}$,
+        $5.5\times10^{-9}$, $4.1\times10^{-8}$ of their largest value at aspect ratio $10^4$;
+        $\nabla\cdot\bvec = 0$ to $2.0\times10^{-16}$ and the radial component of
+        $\nabla\times\bvec = \mu\bvec$ to $2.9\times10^{-13}$.
+\end{itemize}
+
+\paragraph{Derivatives.} NCSX at full pressure, window $|m|\le5$, $|j|\le1$, lowest eigenvalue. The
+forward-mode derivative through \code{mist2.assemble} along a random stellarator-symmetric direction agrees
+with central differences to $1.9\times10^{-8}$ of its value for the interface harmonics and
+$2.8\times10^{-8}$ for $\mu$, and with \code{mist.sensitivity} at 112 steps to $1.2\times10^{-6}$ and
+$4.4\times10^{-7}$ (MIST at its default: $1.1\times10^{-5}$ and $6.7\times10^{-6}$). The derivative with
+respect to the pressure is exactly zero, as in MIST.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{\figdir/mode_fields.pdf}
+\caption{Lowest mode of the free-boundary tokamak ($n_0 = 1$, $|m|\le10$, conducting wall on the
+computational boundary; \code{examples/mist2/mode\_fields.py}). (a) The five largest harmonics of the normal
+flux $|Jb^s|$ against the region index plus the radial coordinate $s$ of the region (region 8 is the vacuum
+region), on the scale of the largest. Lines: \code{mist2.mode\_fields}, evaluated at any radius. Circles:
+\code{mist.fields.mode\_fields} for the same displacement on every second collocation node (14 steps,
+\code{cut} $10^{-2}$). (b) Largest difference over the harmonics between the two codes on the nodes of MIST,
+on the same scale, for MIST at its default and at 112 steps with \code{cut} $10^{-4}$. The difference falls
+with the radial error of MIST except close to the coordinate axis, where MIST has $Jb^s = 0$ on its
+conducting core and the Zernike element of \code{mist2} is regular: the two closures differ there.}
+\label{fig:mist2-fields}
+\end{figure}
+
+\paragraph{Mode fields against MIST.} For the lowest mode of the tokamak, of W7-X (free and fixed
+boundary) and of NCSX, the field of \code{mist2.mode\_fields} differs from that of MIST at 112 steps by at
+most $4.5\times10^{-9}$, $6.1\times10^{-8}$ and $3.3\times10^{-8}$ of the largest value of $Jb^s$, $Jb^\theta$
+and $Jb^\zeta$ in a region, outside the axis region (MIST at its default of 14 steps: $1.7\times10^{-5}$,
+$1.6\times10^{-5}$, $3.5\times10^{-6}$). In the axis region at $s\ge0.1$ the differences are
+$5.6\times10^{-7}$, $1.8\times10^{-6}$ and $5.0\times10^{-7}$, the error of that reference with its
+conducting core. Figure~\ref{fig:mist2-fields} shows the tokamak.
+
+\subsection{Usage}\label{sec:mist2-use}
+\paragraph{A first calculation.} The benchmark of Section~\ref{sec:start} in the default window, which is
+that of \code{mist spectrum}:
+\begin{lstlisting}[style=py]
+import numpy as np
+import mist2
+
+eq = mist2.load_equilibrium("tests/data/G3V08L3Fi_compare.h5")
+res = mist2.Resolution()             # m = 3..9, j = -3..3; two elements of order 6
+op = mist2.assemble(eq, res)         # checks res; the first call compiles
+sp = mist2.spectrum(op.H, op.M)
+print(np.asarray(sp.values[:4]))     # lowest: 1.00101816e-06, as MIST at 112 steps
+print(np.asarray(op.fold))           # positive in every region: no folded coordinates
+
+conv = mist2.convergence(eq, res, k=4, values=sp.values)
+print(conv.change)                   # change to res.finer(): the radial error of res
+\end{lstlisting}
+The mode diagnostics of Section~\ref{sec:diag} work on this operator: \code{mx.interface\_weights(v, op.M,
+eq.interfaces)} and \code{pressure.energy\_split(op, v)}.
+
+\paragraph{Free boundary, wall, fields and derivatives.} The tokamak of \code{examples/free\_boundary} with
+the wall at half the vacuum region, first conducting and then resistive:
+\begin{lstlisting}[style=py]
+eq = mist2.load_equilibrium("examples/free_boundary/tokamak/tokamak_opt.h5")
+res = mist2.Resolution(n0=1, m_range=(-10, 10), j_range=(0, 0), grid=64, wall=0.5)
+op = mist2.assemble(eq, res)                # conducting wall at s = 0.5
+rw = mist2.resistive_wall(eq, res)          # thin wall at s = 0.5, conductor at s = 1
+print(rw.valid, rw.unstable, rw.rates[0])   # False 0 -4.3449033
+fields = mist2.mode_fields(eq, res, rw.eta[:, 0], wall_flux=rw.flux[:, 0])
+lam, g = mist2.sensitivity.value_and_grad(eq, res)   # lambda_min; g.rz, g.bc, g.mu
+\end{lstlisting}
+\code{fields} is the list of \code{RegionField}, one per region and two for the vacuum region on the two
+sides of the wall. \code{eq.fixed\_boundary()} gives the fixed-boundary problem of a free-boundary
+equilibrium, as in MIST. For a window with large $|m|$ replace \code{res} by \code{res.rule(eq)}
+(Section~\ref{sec:mist2-res}).
+
+\paragraph{Sector $\nu=0$, sine parity.}\label{par:mist2-sine} \code{mist2.assemble} refuses $n_0 \bmod N_\mathrm{fp} = 0$.
+\code{mist2.assemble\_sine(eq, res, eps=0.01, wall=None, field=None)} computes the modes of that sector that are
+sums of sines,
+\begin{equation*}
+  \eta = \sum_{m,n} c_{mn}\,\sin(m\theta + n\zeta),\qquad n = j N_\mathrm{fp},
+\end{equation*}
+with $m>0$, or $m=0$ and $n>0$. TERPSICHORE computes the same parity.
+\begin{lstlisting}[style=py]
+res = mist2.Resolution(n0=0, m_range=(-10, 10), j_range=(-3, 3), grid=64)
+op  = mist2.assemble_sine(eq, res)
+sp  = mist2.spectrum(op.H, op.M)
+c   = np.asarray(sp.vectors[:, 0]).reshape(eq.interfaces, -1)   # of op.labels
+eta = c @ op.basis.T                        # in the harmonics res.labels(eq.nfp)
+\end{lstlisting}
+\begin{itemize}
+  \item \textbf{Why a limit.} The elimination divides by $n$. A sine displacement changes no volume, flux, helicity
+        or $\mu$, so the operator has a finite limit for $n_0\to0$. Its projection on sines is even in $n_0$, and two values
+        give $X(0) = [4X(\epsilon) - X(2\epsilon)]/3 + O(\epsilon^4)$ for $X = H, M$. Doubling \code{eps}
+        changes $H$ by less than $10^{-7}$ and $M$ by less than $10^{-6}$ of their norm (NCSX, $|m|\le5$, $|j|\le1$).
+  \item \textbf{What comes back.} A \code{SineOperator}: \code{H}, \code{M}, \code{labels} (the sines), \code{basis} (their
+        coefficients in the window of \code{res}), \code{fold} and \code{defect} as in \code{Operator}. It takes every
+        \code{mass\_norm} and \code{density}. It calls \code{assemble} twice and projects the matrices on the CPU: 0.10\,s
+        against 0.03\,s for one \code{assemble} with $|m|\le10$, $|j|\le3$, and 0.89\,s against 0.19\,s with $|m|\le20$, $|j|\le5$
+        (NCSX, one A100).
+  \item \textbf{Window.} \code{m\_range} and \code{j\_range} must be symmetric about 0. As in every sector the window must be wider
+        than the harmonics of interest: at its edge the coupling to the harmonics left out is missing, and a narrow window
+        returns unstable modes of large $n$ that a wider one does not have.
+  \item \textbf{Fields.} \code{mode\_fields} also divides by $n$: take the mean of the fields at $n_0 = \pm0.01$.
+\end{itemize}
+
+\paragraph{Sector $\nu=0$, cosine parity.}\label{par:mist2-cosine}
+\code{mist2.assemble\_cosine(eq, res, gamma=5/3, wall=None)} computes the modes of the same sector that are sums of
+cosines, the uniform displacement $(m,n)=(0,0)$ included. They change the volumes $V_i$ of the regions. The
+energy is varied at conserved toroidal and poloidal flux, helicity $K_i$ and $p_iV_i^\gamma$ in every plasma region, and at
+conserved fluxes in the vacuum region:
+\begin{gather*}
+  H = H_\mu + \sum_i\left[\frac{1}{2\,\partial_\mu K_i}\,\frac{\partial K_i}{\partial\eta}
+      \frac{\partial K_i}{\partial\eta}^{\!T}
+      + \frac{\gamma p_i}{V_i}\,\frac{\partial V_i}{\partial\eta}\frac{\partial V_i}{\partial\eta}^{\!T}\right],\\
+  \delta\mu_i = -\frac{1}{\partial_\mu K_i}\,\frac{\partial K_i}{\partial\eta}\cdot\eta,\qquad
+  \delta p_i = -\frac{\gamma p_i}{V_i}\,\frac{\partial V_i}{\partial\eta}\cdot\eta,
+\end{gather*}
+with $H_\mu$ the Hessian at fixed $\mu$, pressure and fluxes.
+\begin{lstlisting}[style=py]
+op  = mist2.assemble_cosine(eq, res)        # res as above, n0 = 0
+sp  = mist2.spectrum(op.H, op.M)
+v   = np.asarray(sp.vectors[:, 0])
+eta = v.reshape(eq.interfaces, -1) @ op.basis.T   # in the harmonics res.labels(eq.nfp)
+dV, dmu = op.dV @ v, op.dmu @ v             # per region
+\end{lstlisting}
+\begin{itemize}
+  \item \textbf{No limit.} The limit $n_0\to0$ of \code{assemble} conserves the net current of an annular region instead of
+        its poloidal flux. This function works at $n=0$ itself: gauge $a_\zeta=0$ for $n\neq0$, $a_\theta=0$ for $n=0$,
+        $m\neq0$, and two flux functions for $(0,0)$.
+  \item \textbf{Helicity.} $K=\int\mathbf{A}\cdot\B\,dV$ with the loop integrals of $\mathbf{A}$ along the ideal interfaces
+        held fixed. SPECTRE sets $A_\zeta=0$ on the coordinate axis instead, so with \code{Lconstraint = 2} its axis region
+        keeps another number when the first interface moves; the annular regions agree.
+  \item \textbf{What comes back.} A \code{CosineOperator}: \code{H}, \code{M}, \code{labels}, \code{basis}, \code{fold},
+        \code{defect}, and per region \code{volume}, \code{dV}, \code{dmu}, \code{flux} and \code{field}, the relative
+        difference between the face field of the file and that of the elements.
+  \item \textbf{Mass matrix.} \code{mass\_norm = "area"} only. An incompressible fluid cannot follow a change of volume
+        (\code{"kinetic"}), and \code{"exb"} is not provided. The number of unstable modes does not depend on this choice.
+  \item \textbf{$\gamma$.} The pressure term is not negative: a larger $\gamma$ never adds an unstable mode.
+  \item \textbf{Accuracy.} Every harmonic of a cylinder is within $10^{-6}$ of the exact response. Against SPECTRE at fixed
+        helicity with shifted interfaces (QAS3, five regions) the change of $\jump{p+B^2/2}$ agrees within
+        $4\times10^{-4}$ for $|m|,|n|\le6$ with $|m|\le14$, $|j|\le5$. $\delta\mu$ is much more sensitive than $H$: it needs a
+        window that holds the harmonics of the interfaces, and a small \code{field}.
+\end{itemize}
+
+\paragraph{Mass matrix.} \code{Resolution.mass\_norm} chooses the matrix $M$ of $Hv = \lambda Mv$; $H$ is the
+same for the three choices, and so are the number of negative eigenvalues and the marginal point.
+\begin{itemize}
+  \item \code{"area"} (default): the area Gram matrix of the interfaces, block diagonal. No density enters and
+        $\lambda$ is a stiffness per unit area.
+  \item \code{"kinetic"}: every plasma region is filled with incompressible fluid of one density $\rho_v$
+        (1 by default, see \emph{Density} below), and
+        $v^\top M v = \sum_v\rho_v\int|\boldsymbol\xi|^2\,dV$ over the plasma regions, with $\boldsymbol\xi$ the
+        displacement of least kinetic energy that has $\nhat\cdot\boldsymbol\xi = \eta$ on the faces (the
+        potential flow). The vacuum region has no inertia.
+  \item \code{"exb"}: the mass of a plasma region moves with the $E\times B$ drift,
+        $\boldsymbol\xi_\perp = \B\times(\mathbf{a}+\nabla\psi)/B^2$, with $\mathbf{a}$ the static response of the
+        region that defines $H$ and $\psi$ the time integral of the electrostatic potential:
+        $v^\top M v = \sum\min_\psi\int|(\mathbf{a}+\nabla\psi)_\perp|^2/B^2\,dV$, where $\psi$ is free inside
+        the region and fixed on its faces by the displacement. $M$ is evaluated by \code{mist2.exb}.
+\end{itemize}
+With \code{"kinetic"} and \code{"exb"} $M$ is block tridiagonal and $\lambda = \omega^2$ of that model in
+units $\mu_0 = \rho_0 = 1$, with $\rho_0$ the density of the axis region: the growth rate of an unstable mode of the model is
+$\gamma\tau_A = \sqrt{-\lambda}\,\tau_A$ with \code{mist2.alfven\_time(eq)}. Whether it is a growth rate of the
+plasma is the subject of the last part of this paragraph (\emph{What the growth rates are worth}); the numbers
+of the listing and of the table below are not validated growth rates.
+\begin{lstlisting}[style=py]
+# the wall at s = 1, the default
+res = mist2.Resolution(n0=1, m_range=(-10, 10), j_range=(0, 0), grid=72, mass_norm="exb")
+op = mist2.assemble(eq, res)                # H of the area matrix, M from mist2.exb
+lam = mist2.spectrum(op.H, op.M).values     # omega^2
+print(np.sqrt(np.maximum(-lam[:2], 0)) * mist2.alfven_time(eq))   # 0.049642 0.028834
+\end{lstlisting}
+The $E\times B$ matrix needs the equilibrium field inside the regions. It is read from the vector potential of
+the SPEC or SPECTRE file of the equilibrium and tested against the stored field of every face: a difference
+above $10^{-3}$ of the rms field is refused, and one above $10^{-8}$ is a warning, because an equilibrium that
+was changed after loading by less than the tolerance passes with the field of its file and $M$ is then wrong by
+up to twice the difference (\code{exb.mass\_matrix} returns the number; the files of the repository are below
+$10^{-10}$, those of NCSX at finite pressure reach $3\times10^{-6}$ to $3\times10^{-4}$ on one face, and their
+eigenvalues carry an estimated $10^{-4}$ from the field near that face). An equilibrium
+built from arrays gives the field as \code{exb.mass\_matrix(eq, res, field=...)}. $\psi$ has the harmonics of $\eta$
+and \code{Resolution.exb\_pad} $= (6, 3)$ more on each side in $m$ and in $j$ (in $m$ alone for an axisymmetric
+equilibrium), and the angular grid must exceed twice the largest difference of two of them: 72 points in place
+of 64 above. With the default pad the six lowest eigenvalues are converged to $2.8\times10^{-9}$ on this tokamak
+and to $8\times10^{-4}$ on W7-X and NCSX (reference windows, relative to the largest of the six); a smaller pad
+gives eigenvalues nearer to zero, and \code{convergence} does not test it. These are windows centred on $m=0$:
+in the field-aligned window of NCSX at full pressure ($14\le m\le30$, $3\le j\le8$) the default pad is not
+converged, the six lowest eigenvalues being $1.1\times10^{-2}$ of their value from those of the pad $(10, 5)$,
+and the last step, $(8, 4)$ to $(10, 5)$, still moves them by $3.3\times10^{-3}$. The matrix is computed outside the
+compiled program: it is not traced, \code{mist2.sensitivity} and \code{mist2.blocks} refuse it, and it needs
+\code{axis="zernike"}. In the reference windows it takes 0.06 to 0.4\,s against 3 to 6\,ms for the other two;
+its memory grows as the square of (radial functions $\times$ harmonics of $\psi$) of a region, 26\,GB at 1007
+harmonics of $\psi$ with five elements.
+
+The two lowest eigenvalues with the three matrices, on the tokamak above (wall at $s=1$), on W7-X in vacuum ($n_0=1$,
+$|m|\le3$, $|j|\le2$) and on NCSX at full pressure ($n_0=-1$, $|m|\le5$, $|j|\le1$):
+\begin{center}
+\begin{tabular}{@{}l c r r r@{}}
+\toprule
+ & unit & \code{area} & \code{kinetic} & \code{exb} \\
+\midrule
+tokamak & $10^{-6}$ & $-2.146$, $-0.891$ & $-5.221$, $-1.669$ & $-5.250$, $-1.771$ \\
+\quad $\gamma\tau_A$ & & & 0.0495, 0.0280 & 0.0496, 0.0288 \\
+W7-X vacuum & $10^{-3}$ & 1.799, 9.989 & 3.423, 11.51 & 3.862, 14.77 \\
+NCSX & $10^{-4}$ & 0.718, 4.237 & 1.087, 16.03 & 0.913, 14.99 \\
+\bottomrule
+\end{tabular}
+\end{center}
+On its lowest mode the $E\times B$ matrix is 0.99, 0.89 and 1.19 times the kinetic one in the three cases; over
+all displacements of the window the ratio lies between $10^{-4}$ and 7. The two rates of the tokamak are numbers
+of the model on this file and no more: it has finite pressure, a torus, 8 plasma regions and no ideal reference,
+and both unstable modes are led by a harmonic that is resonant inside a region next to the interface that
+carries it ($q=2$ at 0.03 of the width of the second region from the innermost interface, $q=4$ at 0.14 of the
+width of the outermost plasma region), the situation of the first item of the list below. They are the same
+from $|m|\le18$ to $|m|\le26$ ($\lambda = -5.253\times10^{-6}$ and $-1.908\times10^{-6}$); whether ideal MHD has
+these modes was not established.
+
+\emph{Density.} MRxMHD has no density, and the kinetic and the $E\times B$ matrix need one number per plasma
+region. \code{Resolution.density} gives it relative to the axis region, $M = \sum_v \rho_v M_v$ with $M_v$ the
+matrix of region $v$ at density 1:
+\begin{itemize}
+  \item \code{"uniform"} (default): $\rho_v = 1$.
+  \item \code{"pressure"}: $\rho_v = p_v/p_0$, the stepped pressure of the equilibrium over that of the axis
+        region. This is the isothermal closure $p = nT$ with one temperature in the plasma.
+  \item a tuple of positive numbers, one per plasma region: any other profile, relative to the axis region.
+\end{itemize}
+Because the densities are relative to the axis region, the units do not change: $\lambda = \omega^2\mu_0\rho_0$
+with $\rho_0$ the density of the axis region, and $\gamma\tau_A = \sqrt{-\lambda}\,\tau_A$ with the same
+\code{mist2.alfven\_time(eq)} $= R_0/B_0$, now the Alfv\'en time at the density of the axis. With
+\code{"pressure"} the scale of the pressure drops out of $M$, and the rate may be read against the sound speed
+of the closure instead, $\gamma = \sqrt{-\lambda/p_0}\;c_s$ with $c_s^2 = p/\rho$ (the same in every region) and
+$p_0$ = \code{eq.pressure[0]}, the pressure of the file, which holds $\mu_0 p$. A plasma region without pressure
+would have no mass and $M$ would be singular: such an equilibrium is refused unless
+\code{Resolution.density\_floor} $>0$ sets the smallest relative density, $\rho_v = \max(p_v/p_0, \text{floor})$;
+an equilibrium without pressure in the axis region is refused, and vacuum fields keep the uniform density. The
+vacuum region of a free-boundary equilibrium has no mass in every case. The area matrix has no density and
+ignores the option. The density does not change $H$, the number of negative eigenvalues or the marginal point; it
+changes the rates and the order of the modes. A mode that lives where the density is low gains the most, at
+most a factor $\rho_{\min}^{-1/2}$ in $\gamma$:
+\begin{center}
+\begin{tabular}{@{}l l c c c@{}}
+\toprule
+ & mode & \code{uniform} & \code{pressure} & factor \\
+\midrule
+tokamak, \code{kinetic} & innermost interface, $m=2$ leads & 0.0495 & 0.0499 & 1.009 \\
+ & interface 7 of 8, $m=4$ leads & 0.0280 & 0.0639 & 2.28 \\
+tokamak, \code{exb} & innermost interface & 0.0496 & 0.0501 & 1.009 \\
+ & interface 7 of 8 & 0.0288 & 0.0665 & 2.31 \\
+NCSX, \code{kinetic} & first unstable mode & 0.0183 & 0.0264 & 1.44 \\
+ & second unstable mode & 0.0116 & 0.0124 & 1.07 \\
+\bottomrule
+\end{tabular}
+\end{center}
+These are $\gamma\tau_A$ on the tokamak above (wall at $s=1$; $p_v/p_0$ falls from 1 to 0.118, bound 2.91) and on
+NCSX at full pressure with $n_0=-1$, $|m|\le8$, $|j|\le2$ ($p_v/p_0 = 1$, 0.92, 0.76, 0.54, 0.26, 0.041, bound
+4.92). On the tokamak the two unstable modes change places: the mode at the edge, where the density is an eighth
+of that of the axis, becomes the fastest. Each mode of the pressure density overlaps one of the uniform density
+to 0.99 or more, and the condition number of $M$ falls by a factor of two to four. The caveats of the numbers
+above hold unchanged: they are rates of the model, and on NCSX the number of unstable modes itself depends on the
+window.
+\begin{lstlisting}[style=py]
+res = mist2.Resolution(n0=1, m_range=(-10, 10), j_range=(0, 0), grid=64,
+                       mass_norm="kinetic", density="pressure")
+print(mist2.density_profile(eq, res))       # p_v / p_0 of the plasma regions
+op = mist2.assemble(eq, res)
+lam = mist2.spectrum(op.H, op.M).values     # omega^2 mu0 rho_0
+print(np.sqrt(np.maximum(-lam[:2], 0)) * mist2.alfven_time(eq))   # 0.063919 0.049933
+\end{lstlisting}
+The block route (\code{mist2.blocks}) takes the density, and with \code{"pressure"} and the kinetic matrix
+\code{mist2.sensitivity} returns the derivative of an eigenvalue with respect to the pressure of every region
+(it is zero otherwise), which sums to zero against the pressure itself.
+
+What the growth rates are worth. The $E\times B$ matrix assumes the perpendicular part of the ideal Ohm's law
+(across the field the mass moves with the $E\times B$ drift), a free parallel electric field (no inertia along
+the field; the field may reconnect inside a region), one density in every plasma region, and the static
+response: $\mathbf{a}$ is the response at zero growth rate, the one of $H$. On fields with
+$\mathbf{a}\cdot\B = 0$ its kinetic energy is that of ideal MHD with perpendicular inertia, and every interface
+imposes $\mathbf{a}\cdot\B = 0$ where it lies, so the model stands for ideal MHD at zero pressure in the limit
+of many regions. This was measured with \code{mist2} on smooth force-free cylinders at zero pressure
+(conducting wall, one harmonic), stepped into $N$ Beltrami regions of equal width and set up as tori of major
+radius $10^2$ to $10^4$. The growth rate $\sqrt{-\lambda}$ relative to the ideal growth rate of the smooth
+cylinder, which is computed from the radial equation of ideal MHD and involves no relaxed model, for an
+$m=1$ kink without a resonant surface in the plasma and an $m=1$ internal kink:
+\begin{center}
+\begin{tabular}{@{}l r r r r r r r@{}}
+\toprule
+$N$ & 2 & 4 & 8 & 16 & 64 & 256 & $N\to\infty$ \\
+\midrule
+kink, \code{exb} & $+51\%$ & $+12\%$ & $+2.8\%$ & $+0.29\%$ & $-0.53\%$ & $-0.58\%$ & $-0.58\%$ \\
+kink, \code{kinetic} & $+65\%$ & $+25\%$ & $+15\%$ & $+12.6\%$ & $+11.7\%$ & $+11.7\%$ & $+11.7\%$ \\
+internal kink, \code{exb} & $+109\%$ & $+36\%$ & $+8.4\%$ & $+2.0\%$ & $-0.03\%$ & $-0.16\%$ & $-0.17\%$ \\
+internal kink, \code{kinetic} & $+120\%$ & $+43\%$ & $+14\%$ & $+7.9\%$ & $+5.7\%$ & $+5.6\%$ & $+5.6\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+These are the rates of the lowest mode. Over five such cylinders the $E\times B$ rate comes down towards the
+ideal one and tends, at second order in $1/N$, to a limit $0.003\%$ to $0.58\%$ below it: the limit of the static
+response, not the ideal rate. One of the five, resonant on the axis, is still above the ideal rate at 256
+regions ($+0.04\%$) and its limit of $-0.003\%$ is the computed one of the smooth cylinder; a pinch with field
+reversal is $+3.6\%$ at 64 regions and below only at 256. The kinetic matrix is another model, an incompressible
+fluid that the field does not hold: on these cylinders its rate is above the $E\times B$ rate at every $N$ and
+ends $1.3\%$ to $11.7\%$ above the ideal one (on the tokamak above the order is the other one). In a uniform
+field the $E\times B$ matrix is the kinetic one without the flow along the field. The area matrix gives the sign
+and no rate. The eigenvalue of \code{mist2} is that of the same stepped cylinder solved in one dimension to the
+toroidicity ($5\times10^{-6}$ at $R_0 = 10^3$), so the excess at small $N$ is a property of the relaxed regions
+and not an error of the matrix. The limit tests the static response and the boundary values of $\psi$; it does
+not test that the part of $\mathbf{a}+\nabla\psi$ along $\B$ carries no inertia, which changes these rates by
+$7\times10^{-4}$ at 2 regions and $2\times10^{-8}$ at 64, and the six lowest eigenvalues of the three files by
+at most $4\times10^{-4}$.
+
+A growth rate from either matrix is not a physical rate in three situations.
+\begin{itemize}
+  \item \emph{A mode that exists through reconnection inside a region.} A cylinder that is stable in ideal MHD
+        ($m=2$, resonant surface at mid radius) has a negative eigenvalue of $H$ or not by the width of the
+        region that holds the surface and by where the surface lies in it (with equal widths: at 2, 4, 8, 32
+        and 64 regions, not at 16, 128 and 256). With the surface near the middle of its region the rate
+        follows the width $d$, which the equilibrium does not fix: $0.065$ at $d = 0.4$, $0.017$ at $0.1$,
+        $0.0026$ at $0.025$ and $0.00035$ at $0.00625$, the smallest measured, where it falls as $d^{1.4}$;
+        the same under both matrices to $5\times10^{-3}$ or better. Such a mode also appears beside the ideal
+        one: $H$ has a second negative eigenvalue in 24 of the 79 stepped equilibria of the five cylinders.
+        What \code{mist2} can tell about a mode is where its harmonics are resonant
+        ($m\langle JB^\theta\rangle + n\langle JB^\zeta\rangle$ changes sign inside a region next to the
+        interface that carries the harmonic); it cannot tell whether ideal MHD has the mode, and the part of
+        the response along $\B$ does not distinguish the two kinds either (\code{mist2.exb}).
+  \item \emph{Few and wide regions.} The first columns of the table; with $N = 2$ the five cylinders are $51\%$
+        to $535\%$ above the ideal rate, or stable. The equilibria of the repository have 2 (W7-X in vacuum),
+        6 (NCSX) and 8 (tokamak) plasma regions, and the limit of many regions was measured on the cylinder
+        alone.
+  \item \emph{A window of $\eta$ that is not converged.} NCSX at full pressure has 0, 2, 1, 2, 3 and 10 negative
+        eigenvalues in the windows $(|m|,|j|)\le(5,1)$, $(8,2)$, $(11,2)$, $(14,2)$, $(11,3)$ and the
+        field-aligned one, under every matrix. No growth rate and no marginal pressure of NCSX follows from
+        either matrix; the ratio of the two rates, 0.855 to 0.998 over the pressure scan, belongs to a window
+        each time. In $(8,2)$ and $(11,2)$ the mode that becomes negative is led by, or has taken up, a newly
+        admitted harmonic that is resonant inside a region next to its interface ($(8,5)$, $(-9,-4)$), and the
+        lowest mode of $(11,3)$ is led by $(3,2)$, resonant next to the outermost interface: the first
+        situation again. In $(14,2)$ the mode that enters sits on the outermost interface with harmonics that
+        are not resonant there, and the three lowest of the field-aligned window are of that kind too. The transform of the six
+        regions spans $-0.675$ to $-0.441$, every wider window admits further resonant harmonics, and the
+        count need not converge with the window. On the area matrix the lowest eigenvalue does settle in a
+        large window: with $-12\le m\le56$, $-22\le n\le53$ (1794 harmonics) there are 15 negative
+        eigenvalues and the lowest is $-7.72\times10^{-3}$, with $-12\le m\le68$, $-25\le n\le68$ there are
+        18 and the lowest is $-7.78\times10^{-3}$ (Section~\ref{sec:finite-beta}).
+\end{itemize}
+Pressure is not covered: every cylinder above has zero pressure, and which ideal problem the model tends to with
+pressure has not been measured with \code{mist2}. Nor has any rate of \code{mist2} been compared with an ideal
+one in a torus or in three dimensions: the approach to the ideal rate is established at zero pressure, in a
+cylinder, with one harmonic, for a mode that ideal MHD has, and with many regions (16 or more for a few per
+cent in three of the five cases, 32 and 64 in the other two).
+
+\paragraph{Command line.} The same calculations from the shell; the options are in
+Section~\ref{sec:cli-mist2}.
+\begin{lstlisting}[style=sh]
+EQ=tests/data/G3V08L3Fi_compare.h5
+mist2 spectrum $EQ out/spec2.npz --convergence 4    # the window of 'mist spectrum'
+mist2 grad     $EQ out/grad2.npz
+mist2 rwm examples/free_boundary/tokamak/tokamak_opt.h5 --wall 0.5 \
+          --n0 1 --m-range -10 10 --j-range 0 0 --grid 64
+mist packets $EQ out/spec2.npz out/packets.npz      # mist reads the file of mist2
+\end{lstlisting}
+
+\paragraph{Large windows under \texttt{mpirun}.} The block route needs \code{mpi4py} (Section~\ref{sec:start})
+only if the assembly is to be shared among ranks:
+\begin{lstlisting}[style=py]
+from mpi4py import MPI
+import mist2
+from mist2 import blocks
+
+eq = mist2.load_equilibrium("EQ.h5")
+res = mist2.Resolution(n0=-1, m_range=(-60, 60), j_range=(-20, 20), grid=244).rule(eq)
+op = blocks.assemble(eq, res, comm=MPI.COMM_WORLD)   # operator on rank 0, else None
+if op is not None:
+    red = blocks.reduce(op)                    # standard form, block by block
+    unstable = blocks.count_below(red, 0.0)    # number of negative eigenvalues
+    sp = blocks.lowest(red, k=6)               # values, vectors, residual, shift
+\end{lstlisting}
+\begin{lstlisting}[style=sh]
+mpirun -np 4 examples/distributed/rank_gpu.sh python script.py            # 4 GPUs
+mpirun -np 4 examples/distributed/rank_gpu.sh mist2 spectrum EQ.h5 OUT.npz --blocks \
+       --m-range -60 60 --j-range -20 20 --grid 244 --elements 6
+mpirun -np 4 examples/distributed/rank_gpu.sh python \
+       examples/mist2/large_window.py 60 20 --finer --mist 14
+\end{lstlisting}
+Ranks and devices are those of Section~\ref{sec:blocks}; every rank
+must make the same call, and an error on one rank aborts the run. \code{examples/mist2/large\_window.py}
+is the worked example. With $|m|\le60$, $|j|\le20$ on the vacuum NCSX field (24\,805 unknowns, four A100)
+the six elements of the rule give 8 unstable modes, as do the next finer setting and \code{mist.blocks}
+at 14 steps; the six lowest eigenvalues change by at most $5.9\times10^{-5}$ to the finer setting (the four
+lowest by $1.8\times10^{-6}$), and those of MIST are within $8.1\times10^{-5}$ of them. Times and memory are
+in Section~\ref{sec:performance}.
+
+\paragraph{Examples.} \code{examples/mist2/} holds \code{compare.py} (the comparison above, results in
+\code{compare.json}), \code{convergence.py} (Figure~\ref{fig:mist2-convergence}, \code{convergence.json}),
+\code{mode\_fields.py} (Figure~\ref{fig:mist2-fields}) and \code{large\_window.py}
+(\code{large\_window.json}). The first three run on one GPU, the last under \code{mpirun} as above:
+\begin{lstlisting}[style=sh]
+python examples/mist2/compare.py
+\end{lstlisting}
+
+\subsection{Limits}\label{sec:mist2-limits}
+\begin{itemize}
+  \item \textbf{Stellarator symmetry.} An equilibrium with \code{Rbs}, \code{Zbc}, \code{Btomn} or
+        \code{Bzomn} is refused; use \code{mist}. Under \code{jax.jit}, \code{jax.vmap} or a derivative
+        the check cannot see traced values: an equilibrium without the symmetry or a wall outside $(0,1]$
+        then gives a wrong $H$ without an error, and $n = 0$ gives \code{nan}.
+  \item \textbf{Sectors.} $\nu\neq0$ with \code{assemble} (any $n\neq0$ in an axisymmetric equilibrium), and
+        $\nu=0$ with \code{assemble\_sine} and \code{assemble\_cosine}. That sector has no command, no block
+        route and no derivatives.
+  \item \textbf{No asymmetry diagnostic.} \code{skew} is 0 for every equilibrium, converged or not. A
+        force-balance error does not show in $H$: check it with \code{mist pressure}.
+  \item \textbf{The default is not converged for every window.} Two elements per region are too few at
+        large $|m|$ (Sections~\ref{sec:mist2-res} and~\ref{sec:mist2-valid}), and \code{rule} is not applied
+        unless called; the command line has no option for it. Even with the default axis order, NCSX at
+        full pressure with $|m|\le20$, $|j|\le6$ keeps $5.7\times10^{-6}$ and $6.3\times10^{-5}$ in its
+        fifth and sixth eigenvalue against MIST at 112 steps ($2.6\times10^{-7}$ and $1.25\times10^{-6}$
+        with four elements of order 8 and \code{axis\_order=18}). \code{convergence} reports such cases.
+  \item \textbf{The axis element converges algebraically} below $10^{-6}$ of its block. On strongly shaped
+        stellarators this is the $3\times10^{-8}$ to $2\times10^{-7}$ of the default; a smaller Zernike
+        element removes it only in windows of small $|m|$.
+  \item \textbf{Folded coordinates} give a wrong $H$, finite or \code{nan}, without an error from
+        \code{assemble}: \code{fold} must be positive. \code{resistive\_wall} raises, the command line
+        prints a line, the derivatives are \code{nan}.
+  \item \textbf{Wall close to the plasma boundary.} The block of the plasma boundary grows as $1/w$ and
+        rounding with it: the lowest eigenvalue of the tokamak is within $2\times10^{-8}$ of its
+        fixed-boundary limit at $w = 10^{-4}$ and $7\times10^{-9}$ at $10^{-5}$, and off by
+        $7\times10^{-7}$ to $7\times10^{-4}$ at $10^{-6}$ to $10^{-9}$. For a wall on the plasma boundary
+        use \code{eq.fixed\_boundary()}.
+  \item \textbf{Field near the axis of a stellarator.} A regular element and a conducting core of
+        vanishing radius differ inside $s = 0.1$ in the harmonics $m = \pm1$ of $Jb^\theta$ when the
+        toroidal window is narrow (NCSX with $|j|\le1$: $9.1\times10^{-4}$ to $1.3\times10^{-2}$ of the
+        largest value, growing as $\log(1/s)$), and the truncation of that window changes the field there
+        more than the two closures differ. For the field close to the axis keep the Zernike element and
+        widen \code{j\_range}, with \code{eta} zero on the new harmonics, until the field no longer
+        changes. Outside $s = 0.1$ the two closures agree to $9.4\times10^{-7}$.
+  \item \textbf{Not traced by JAX}: \code{mode\_fields}, \code{resistive\_wall} (its blocks,
+        \code{wall\_blocks}, are) and \code{mist2.blocks}, where $n_0$ and the wall position are plain
+        numbers. The file of \code{mist2 spectrum --blocks} holds no $H$ and $M$.
+  \item \textbf{Memory.} The dense route takes 6.27\,GiB at 2665 unknowns; beyond that use the blocks. On
+        the block route rank 0 needs more memory than the other ranks (42.9\,GiB against 12.5\,GiB at
+        24\,805 unknowns with six elements per region).
+  \item \textbf{Not measured.} Times on CPUs; the block route on more than four ranks; derivatives along a
+        family of equilibria (Sections~\ref{sec:family} and~\ref{sec:implicit}) through
+        \code{mist2.assemble}.
+\end{itemize}
+
+% ======================================================================================
+\section{Checking and interpreting results}\label{sec:diag}
+
+A stability number is only as good as the equilibrium it comes from and the resolution it was computed
+at. Work through these checks before quoting a result.
+
+\subsection{Is the equilibrium good enough?}
+The operator assumes $\jump{p + B^2/2} = 0$ on every interface. Check it first with
+\code{mist pressure EQ.h5}.
+\begin{itemize}
+  \item ForceErr and the relative RMS of $\jump{p + B^2/2}$ should be small. Force-balance errors appear
+        directly as errors in $H_\mathrm{curv}$ and as asymmetry of $H$ (\code{skew}).
+  \item $\langle\jump{B^2/2}\rangle$ should be close to $-\jump{p}$ on each interface.
+  \item A converged minimization is not enough if the equilibrium's Fourier resolution is too low:
+        compare with a run at higher Mpol/Ntor when the result matters.
+  \item \code{operator.fold\_check(eq, res)} must be positive in every region; a negative value means
+        the interpolated coordinates fold, which happens for strongly shaped interfaces that come close to
+        each other.
+\end{itemize}
+
+\subsection{Global spectrum}
+\subsubsection{Skew and raw residual}\label{sec:skew}
+The discretized $H$ is not exactly Hermitian. \code{spectrum} uses its Hermitian part and reports how
+much it dropped.
+\begin{itemize}
+  \item \textbf{\code{skew}} $= \|H - H^\dagger\|/\|H\|$ over the whole matrix. It is small
+        ($\lesssim 10^{-4}$) for a well-converged equilibrium at adequate resolution, and grows with
+        force-balance error and under-resolution.
+  \item \textbf{\code{raw\_residual}} $= \|Hv - \lambda M v\|/\|Hv\|$ for the lowest mode $v$ of the
+        Hermitian part. Since $H_h v = \lambda M v$ exactly, the numerator is the anti-Hermitian part acting
+        on $v$, so this compares the asymmetry with $\lambda$ itself on that mode. A value near 1 does not
+        mean the solve failed; it means the asymmetry on this mode is as large as $\lambda$, so a
+        $\lambda$ that small is not resolved by this calculation. Improve the equilibrium or the
+        resolution before reading anything into its sign.
+\end{itemize}
+
+\subsubsection{Window convergence}
+The field response is solved in the window's harmonics only, so a window is not the restriction of a
+larger one and its lowest eigenvalue is not a rigorous upper bound: it can move either way as the window
+grows.
+\begin{itemize}
+  \item Increase \code{m\_range} and \code{j\_range} until the eigenvalues you report stop changing. At
+        finite $\beta$ the minimum may keep moving, because the worst modes have very large $m$; then
+        the ballooning equation is the right tool, and the two should be compared over the same range
+        of $m$.
+  \item Look at where the mode sits in the window: if a large fraction of its amplitude is in the
+        harmonics at the border of the window (the entry \code{border} written by
+        \code{examples/ncsx\_finite\_beta/analyze.py}), the window is cutting the mode off.
+  \item Include the field-aligned harmonics ($m\iota + n\approx 0$) for \textbf{both signs of $m$}.
+  \item Check \code{steps}, \code{grid} and \code{cut} separately. In the window $m\in[14,30]$ of NCSX,
+        $\lambda$ was unchanged to six digits for grid $48\to80$, steps $10\to16$ and cut
+        $0.01\to0.003$; another equilibrium may need more.
+\end{itemize}
+
+\subsubsection{Reading a mode}
+For an eigenvector \code{v = sp.vectors[:, k]}:
+\begin{itemize}
+  \item \code{mx.interface\_weights(v, op.M, eq.interfaces)}: which interfaces carry it;
+  \item \code{pressure.energy\_split(op, v)}: \code{bending} $>0$ and \code{curvature} $<0$ with
+        \code{total} $<0$ is a pressure-driven instability; a negative \code{bending} part is unusual and
+        worth checking against window convergence;
+  \item \code{abs(v.reshape(eq.interfaces, -1))**2} against \code{op.mn}: dominant harmonics.
+\end{itemize}
+
+\subsection{Ballooning equation}\label{sec:diag-balloon}
+\begin{itemize}
+  \item \textbf{Line length.} The envelope is set to zero at both ends of the line. If $\lambda$ changes
+        when \code{periods} increases, the mode is not yet localized on the line; increase \code{periods}
+        until $\lambda$ is stable, and plot \code{BallooningResult.envelope} to see that it has decayed
+        before the ends.
+  \item \textbf{Points per period.} At large $m$ the envelope varies faster; raise
+        \code{points\_per\_period} until $\lambda$ at the largest $m$ used is stable.
+  \item \textbf{Launch angle.} Scan several $\theta_0$ (and $\zeta_0$). The bad-curvature region is
+        usually on the outboard side, but where the minimum falls depends on the shaping.
+  \item \textbf{Validity.} The equation is asymptotic in $m$ and describes a mode on one interface with
+        its neighbours fixed; small-$m$ results from it are qualitative, and the global spectrum should
+        be used there. In the NCSX example it reproduces the global operator for $m\gtrsim10$: the
+        magnetic energy of a field-aligned packet to about 1\%, and the lowest eigenvalue of one
+        interface to about $10^{-3}$.
+  \item \textbf{Drive.} If $D\ge0$ everywhere on an interface (\code{coefficients.drive}), it is stable at
+        short wavelength.
+\end{itemize}
+
+\subsection{Packets, scans and rays}
+\begin{itemize}
+  \item Packet and scan values are Rayleigh--Ritz upper bounds. A small \code{raw\_residual} means the
+        bound is close to an eigenvalue of the window; a large one means only the bound is meaningful.
+  \item \code{captured} close to 1 means the window can represent the packet; a small value means the
+        Ritz value reflects the truncation.
+  \item \code{ordered = False} means a field-line map lost monotonicity; the labels and everything
+        computed from them are invalid. Use a finer \code{grid} or fewer \code{periods}.
+  \item For rays, the relative drift of the Hamiltonian should be at round-off; if not, raise
+        \code{nsteps}.
+\end{itemize}
+
+\subsection{Common errors}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth} L@{}}
+\toprule
+message & cause and fix \\
+\midrule
+\code{wall applies to free-boundary equilibria} & \code{wall} $\neq 1$ on a fixed-boundary equilibrium: its boundary is the wall \\
+\code{a resistive wall needs vacuum behind it} & \code{rwm} with \code{wall} $\ge$ \code{outer}: put the resistive wall inside the vacuum region, e.g.\ \code{--wall 0.5} \\
+\code{requires a nontrivial Floquet sector} & $n_0$ is a multiple of $N_\mathrm{fp}$: choose $n_0 \bmod N_\mathrm{fp}\neq0$ \\
+\code{angular quadrature aliases matrix differences} & \code{grid} $\le$ twice the $m$- or $j$-span of the window: raise \code{grid} \\
+\code{angular grid aliases equilibrium harmonics} & \code{grid < eq.min\_grid()}: raise \code{grid} \\
+\code{toroidal R,Z geometry (Igeometry=3) required} & slab or cylindrical SPEC run: not supported \\
+\code{use a positive odd number of field periods} & even \code{periods} in packets/scan: use 1, 3, 5, \dots \\
+\code{expected cumulative increasing normalized toroidal flux} & \code{tflux} missing or inconsistent in the file (\code{scan}) \\
+\code{SPECTRE is required} & \code{mist.implicit} without SPECTRE: install it in the same environment \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Performance}\label{sec:performance}
+\begin{itemize}
+  \item \textbf{What costs.} Per radial node the geometry is evaluated on the angular grid and projected
+        on the window (FFT); per region the radial problem is then solved. Each radial segment is reduced
+        to its own response and neighbouring intervals are merged pairwise, so the solve is linear in
+        \code{steps} and cubic in $L$; every level of the merge is one batched solve. Doubling the window
+        in $m$ makes it roughly 8 times slower.
+  \item \textbf{Axisymmetric equilibria} are evaluated on one toroidal point (exact: nothing depends on
+        $\zeta$), which removes a factor \code{grid} from the geometry and projection.
+  \item \textbf{Compilation.} The first call for a new window, \code{steps} or \code{grid} compiles for
+        seconds. $n_0$ and the wall position do not recompile, so a loop over them pays once.
+  \item \textbf{Compilation cache.} Compiled programs are kept on disk and read back by later runs
+        (same resolution, JAX version and device type). It is on by default in
+        \code{\$XDG\_CACHE\_HOME/mist/jax} or \code{\textasciitilde/.cache/mist/jax};
+        \code{MIST\_CACHE\_DIR} moves it, \code{MIST\_CACHE=0} switches it off, and a
+        \code{JAX\_COMPILATION\_CACHE\_DIR} you set yourself is left alone. \code{mist cache} shows its
+        size, \code{mist cache --clear} empties it (there is no automatic eviction). Tracing the Python
+        code is not cached, so a first call stays near one second. JAX executes what it finds in a cache
+        directory: MIST creates it private (mode 700) and refuses one that other users can write to.
+  \item \textbf{Scans.} One calculation leaves a GPU almost idle. Map \code{assemble} over $n_0$, wall
+        positions or stacked equilibria with \code{jax.vmap} to evaluate a scan as one batch; a worked
+        script with timings is in \code{examples/batched\_scan}. On a CPU batching gains little.
+  \item On a shared GPU set \code{XLA\_PYTHON\_CLIENT\_PREALLOCATE=false} so JAX does not reserve most of
+        the GPU memory at start-up.
+\end{itemize}
+Measured on the free-boundary examples (\code{examples/free\_boundary/benchmark.py}; one NVIDIA A100, and
+16 threads of an AMD EPYC 7513; repeat calls, best of three):
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L r r r r r r@{}}
+\toprule
+ & & \multicolumn{2}{c}{assembly} & \multicolumn{2}{c}{eigenvalues} & first call \\
+case (steps, grid) & unknowns & GPU & CPU & GPU & CPU & GPU, cold / cached \\
+\midrule
+cylinder (16, 32) & 18 & 2.0\,ms & 3.7\,ms & 3.2\,ms & 0.8\,ms & 3.4 / 1.3\,s \\
+tokamak (12, 64) & 168 & 2.6\,ms & 23\,ms & 3.9\,ms & 7.4\,ms & 3.3 / 1.1\,s \\
+W7-X-like vacuum (12, 64) & 130 & 9.3\,ms & 122\,ms & 3.5\,ms & 4.3\,ms & 3.5 / 1.2\,s \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The first-call column is the assembly; the eigen-solver adds about 0.9\,s cold and 0.15\,s cached.
+
+\paragraph{Large windows.} The dense route needs 8.4\,GiB for 2665 unknowns and runs out of memory on an
+80\,GB A100 at 5185. The block route (Section~\ref{sec:blocks}) on the vacuum NCSX field (five
+interfaces, 14 radial steps, \code{examples/distributed/large\_window.py}), with the assembly shared
+among MPI ranks of one A100 each:
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}r r L r r r r@{}}
+\toprule
+unknowns & $L$ & ranks & assembly & memory per rank & count & lowest 6 \\
+\midrule
+5185 & 1037 & 1 GPU & 4.2\,s & 2.4\,GiB & 0.8\,s & 1.9\,s \\
+ & & 4 GPUs & 1.7\,s & & & \\
+ & & 1 $\times$ 16 cores & 127\,s & & 5.2\,s & 8.3\,s \\
+ & & 4 $\times$ 16 cores & 37\,s & & & \\
+24\,805 & 4961 & 1 GPU & 197\,s & 20.6\,GiB & 4.1\,s & 4.0\,s \\
+ & & 4 GPUs, one node & 69\,s & 16.2\,GiB & & \\
+ & & 8 GPUs, four nodes & 54\,s & 14.8\,GiB & & \\
+31\,725 & 6345 & 8 GPUs, four nodes & 99\,s & 24.1\,GiB & 9.5\,s & 14.5\,s \\
+42\,665 & 8533 & 8 GPUs, four nodes & 186\,s & 43.6\,GiB & 16.9\,s & 23.1\,s \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The assembly grows as $L^3$ and the memory as $L^2$ (about 40 matrices of $L^2$ complex numbers per
+rank). The integration of the segments divides by the number of ranks; receiving the responses and
+forming the blocks on rank 0 does not (32\,s of the 54\,s above), so the gain from more ranks is
+less than proportional: 2.8 times on four GPUs and 3.6 times on eight at 24\,805 unknowns.
+The count and the lowest modes run on rank 0 alone. On a GPU that a rank owns, let JAX reserve the
+memory as one pool (\code{XLA\_PYTHON\_CLIENT\_MEM\_FRACTION=0.92}, not
+\code{XLA\_PYTHON\_CLIENT\_PREALLOCATE=false}): a pool that grows on demand fragments, and the largest
+windows then fail to find one contiguous block.
+
+\paragraph{MIST 2.0.} \code{mist2} (Section~\ref{sec:mist2}) evaluates the geometry at the Gauss nodes of
+its elements, \code{elements} $\times$ \code{quad} per annular region (12 at the default), and condenses
+every element by one LU factorization: that work is proportional to the number of elements times
+$((p-1)L)^3$ for order $p$. The toroidal mode number and the wall position do not recompile, and the compilation cache
+above serves both packages (\code{mist2} imports \code{mist}). Times of a repeated call of \code{assemble}
+on one A100 (\code{examples/mist2/compare.py}, shortest of five; ranges over the cases of a row):
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}L r r r r r@{}}
+\toprule
+ & & \multicolumn{2}{c}{MIST} & \multicolumn{2}{c}{\code{mist2}} \\
+cases & unknowns & 14 steps & 112 steps & default & small axis element \\
+\midrule
+G3V08, $m = 3\dots9$ & 343 & 7.3\,ms & 29.0\,ms & 5.9\,ms & 8.7\,ms \\
+tokamak, 18 cases & 147--168 & 2.3--2.8 & 4.7--5.7 & 2.3--2.7 & 3.1--3.6 \\
+W7-X-like vacuum, 12 cases & 65--130 & 7.2--8.9 & 22.3--28.6 & 6.4--8.3 & 10.2--13.3 \\
+NCSX centred, 7 cases & 425 & 12.2--12.4 & 55.7--55.8 & 11.2--11.5 & 15.8--16.0 \\
+NCSX field-aligned, 7 cases & 510 & 16.3--16.5 & 78.4--78.5 & 19.4--19.5 & 19.8--20.0 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+The MIST columns are its default (14 steps, \code{cut} $10^{-2}$) and the setting used as reference in
+Section~\ref{sec:mist2-valid} (112 steps, \code{cut} $10^{-4}$); the last column is
+\code{axis\_order=6, axis\_radius=0.1, axis\_elements=3}. Case by case the default of \code{mist2} takes 0.81
+to 1.20 times the time of MIST's default and is 2.0 to 5.0 times faster than MIST at 112 steps. In the
+field-aligned window the three elements of \code{Resolution.rule} take 20.5--22.5\,ms.
+\begin{itemize}
+  \item \textbf{Radial setting.} The axis order that follows the window costs 1.07 to 1.53 times the time
+        of \code{axis\_order=8} in nine windows with largest $|m|$ from 14 to 40. The elements of
+        \code{Resolution.rule} cost 1.0 to 1.2 times the time of two elements where two suffice and up to
+        3.9 times with eight (W7-X, $|m|\le32$). The finer setting that \code{convergence} assembles takes
+        1.3 to 2.0 times the time and 1.9 times the memory of two elements with \code{axis\_order=8}.
+  \item \textbf{Memory of the dense route.} 1.5\,GiB at 261 harmonics on the five interfaces of NCSX (82\,ms
+        a call) and 6.27\,GiB at 533 harmonics (2665 unknowns, 0.25\,s). \code{region\_batch} maps the
+        annular regions a few at a time and lowers the peak. Wider windows are held by
+        \code{element\_memory}: at 975 harmonics on the twelve interfaces of QAS3 ($|m|\le32$, $|j|\le7$,
+        \code{region\_batch=1}) the axis element, with 17 functions per harmonic, is eliminated by blocks and
+        the annular elements are taken one at a time. The assembly then takes 6.0\,GiB, of which 4.1\,GiB are
+        the four matrices of the result, and 1.83\,s a call, against 14.8\,GiB and 1.65\,s with all elements
+        at once (\code{element\_memory=math.inf}); the axis region alone takes 2.2\,GiB against 10.6\,GiB.
+  \item \textbf{Memory of the eigenvalue problem.} \code{mist2.spectrum(H, M, blocks=N)} and
+        \code{mist2.generalized\_eigh} solve the problem of \code{mist}, with the reduction to standard form
+        in one compiled program; \code{blocks} is the number of diagonal blocks of a block-diagonal $M$ (the
+        area matrix: the number of interfaces), whose Cholesky factor is then taken block by block. With
+        11\,700 unknowns in twelve blocks they take 8.3\,GiB against 12.3\,GiB for \code{mist.spectrum},
+        the two matrices included. About six matrices of that size are the work space of the dense
+        eigen-solver; beyond that, the block route counts the unstable modes and finds the lowest ones from
+        2.2\,GiB in the same window.
+  \item \textbf{Fields and wall.} \code{mode\_fields} takes 17 to 22\,ms a call in windows of 21 to 35
+        harmonics, where $H$ takes 3 to 5\,ms, and 0.36\,s with 261 harmonics, where $H$ takes 0.08\,s, at
+        the peak memory of the assembly of $H$. \code{resistive\_wall} takes 8 to 10\,ms a call after a
+        first call of 3.9\,s.
+  \item \textbf{Block route.} At 533 harmonics (2665 unknowns) the assembly by \code{mist2.blocks} takes
+        0.46\,s and 0.64\,GiB with \code{axis\_order=8} (1.46\,GiB with 14), against 2.09\,s and 2.03\,GiB
+        for \code{mist.blocks} at 14 steps. At 24\,805 unknowns ($|m|\le60$, $|j|\le20$, vacuum NCSX field,
+        four A100, \code{examples/mist2/large\_window.py}) the first assembly, compilation included, takes
+        45.2\,s with the six elements of the rule and axis order 16, and 75.4\,s at the next finer
+        setting; \code{mist.blocks} at 14 steps takes 64.7\,s in the same job. The count of unstable modes
+        takes 2.1\,s and the six lowest modes 1.7\,s. The peak device memory after the assembly is
+        42.9\,GiB on rank 0, which also merges the responses and closes the regions, and 11.7 to
+        12.5\,GiB on the other ranks.
+\end{itemize}
+
+% ======================================================================================
+\section{Workflows}\label{sec:workflows}
+
+\subsection{A finite-\texorpdfstring{$\beta$}{beta} study}\label{sec:finite-beta}
+The complete worked example is \code{examples/ncsx\_finite\_beta/}: NCSX with $N_\mathrm{fp} = 3$, six
+regions, fixed boundary, and a stepped pressure profile scaled by pscale. The steps are the same for any
+equilibrium.
+
+\textbf{1. Compute equilibria with SPECTRE} at the pressures of interest, each started from a converged
+neighbour:
+\begin{lstlisting}[style=sh]
+export SPECTRE_DRIVER=/path/to/spectre/scripts/run/calc_spectre_eq.py
+python examples/ncsx_finite_beta/run_spectre.py 1.00
+python examples/ncsx_finite_beta/run_spectre.py 0.90 1.10 --init runs/p1.00/ncsx_p1.00_opt.toml
+\end{lstlisting}
+Each run writes \code{examples/ncsx\_finite\_beta/runs/p<pscale>/ncsx\_p<pscale>\_opt.h5}. SPECTRE only
+writes this file when its minimization ends; \code{finalize.sh <pscale>} stops a run at its last iterate
+and writes it.
+
+\textbf{2. Check force balance} of each result with \code{mist pressure}.
+
+\textbf{3. Run the stability analysis.} \code{analyze.py} computes, for every \code{runs/p*/..\_opt.h5}:
+\begin{itemize}
+  \item force balance and local $\beta$;
+  \item the spectrum of the family $n_0 = -1$ with \code{mist2} in the window $-12\le m\le56$,
+        $-22\le n\le53$ (1794 harmonics): every negative eigenvalue with its bending and curvature parts,
+        its leading harmonic and the interface that carries it; and the lowest eigenvalues in the larger
+        window $-12\le m\le68$, $-25\le n\le68$ (2592 harmonics), which show what is left of the
+        dependence on the window;
+  \item the local drive $D$ and the ballooning equation on every interface ($m = 2\dots2048$, four launch
+        angles);
+  \item $d\lambda/d\,\mathrm{pscale}$ of the lowest eigenvalue and of the most unstable ballooning branch
+        along the tangent of the equilibrium, and the difference of the neighbours where runs at pscale
+        $\pm0.1$ exist.
+\end{itemize}
+It writes \code{results.json} and the figure \code{ncsx\_beta.pdf}; \code{--fast} skips the larger
+window. The lowest eigenvalue falls from $-1.68\times10^{-3}$ at zero pressure, where the harmonic $(3,2)$ leads
+the mode, to $-7.72\times10^{-3}$ at pscale 1, where the mode sits on the outermost interface, has positive
+bending and negative curvature parts and is spread over the harmonics around $(31,17)$. The larger window
+changes it by at most $1.3\%$ from pscale 0.7 on, by $3.7\%$ at 0.5 and by $12.6\%$ at 0.3. The number of
+negative eigenvalues is 13 to 23 in the first window and 18 to 25 in the larger one: the lowest eigenvalue
+settles, the count does not. The lowest mode changes its leading harmonics along the scan, so the difference
+of the neighbours follows no single branch and is a rough check of the derivative only ($-1.2\times10^{-3}$
+against $-0.8\times10^{-3}$ at pscale 1). To adapt it to another equilibrium, copy the script and change the family \code{N0} and
+the windows \code{WIDE} and \code{WIDER} at the top (they must contain your field-aligned harmonics,
+Section~\ref{sec:fourier}), and the lists \code{MS}, \code{THETA0} and the spacing \code{STEP}.
+
+\subsection{Running on a cluster}\label{sec:slurm}
+The repository holds no batch scripts, since queues, modules and accounts differ from site to site. SPECTRE has
+no GPU path: compute the equilibria on CPU nodes with one MPI rank per region, and run the stability analysis
+on a GPU node. A large window is shared among MPI ranks, one GPU or a group of cores per rank
+(Section~\ref{sec:blocks}):
+\begin{lstlisting}[style=sh]
+# one equilibrium on 6 ranks
+python examples/ncsx_finite_beta/run_spectre.py 0.50 --init runs/p0.70/ncsx_p0.70_opt.toml --mpi 6
+# stability on one GPU
+python examples/ncsx_finite_beta/analyze.py
+# a large window on 8 GPUs, and on 8 x 16 cores
+mpirun -np 8 examples/distributed/rank_gpu.sh python -m mist.cli spectrum EQ.h5 out.npz --blocks \
+       --m-range -60 60 --j-range -20 20 --grid 244
+mpirun -np 8 --map-by slot:PE=16 --bind-to core python -m mist.cli spectrum EQ.h5 out.npz --blocks \
+       --m-range -30 30 --j-range -8 8 --grid 124
+\end{lstlisting}
+A Slurm script for an analysis on one GPU has this form; partition, modules and limits are those of your site:
+\begin{lstlisting}[style=sh]
+#!/bin/bash
+#SBATCH -J mist
+#SBATCH -p <gpu partition>
+#SBATCH --gres=gpu:1
+#SBATCH -c 16
+#SBATCH --mem=64G
+#SBATCH -t 2:00:00
+#SBATCH -o logs/%x-%j.out
+set -euo pipefail
+source .venv/bin/activate
+export XLA_PYTHON_CLIENT_PREALLOCATE=false
+python my_analysis.py
+\end{lstlisting}
+
+\subsection{Derivatives along an equilibrium family}\label{sec:family}
+\code{mist grad} and \code{sensitivity.value\_and\_grad} give \emph{partial} derivatives with respect
+to \code{rz}, \code{bc} and \code{mu}, as if they were independent. A physical change (say of pscale)
+moves all of them together, consistently with the equilibrium. The \emph{total} derivative
+$d\lambda/d\,\mathrm{pscale}$ needs the tangent of the equilibrium family,
+$d(\mathrm{eq})/d(\mathrm{pscale})$.
+
+\subsubsection{From neighbouring equilibria}
+With converged runs at pscale $p\pm h$ (same Fourier resolution and region count):
+\begin{lstlisting}[style=py]
+import mist as mx
+from mist import sensitivity, ballooning
+
+R = "examples/ncsx_finite_beta/runs/"
+eq    = mx.load_equilibrium(R + "p1.00/ncsx_p1.00_opt.h5")
+eq_hi = mx.load_equilibrium(R + "p1.10/ncsx_p1.10_opt.h5")
+eq_lo = mx.load_equilibrium(R + "p0.90/ncsx_p0.90_opt.h5")
+tan = sensitivity.tangent_from_equilibria(eq_hi, eq_lo, 0.10)
+
+res = mx.Resolution(n0=-1, steps=10, grid=48, m_range=(14, 30), j_range=(3, 8))
+lam, dlam = sensitivity.directional_derivative(eq, res, tan)      # global window
+
+f = lambda e: ballooning.solve(e, 2, 256.0, theta0=0.0, periods=20.0,
+                               points_per_period=48).values[0]
+val, dval = sensitivity.total_derivative(f, eq, tan)              # one ballooning branch
+\end{lstlisting}
+This costs one forward-mode pass on top of a single evaluation. The result is only as good as the
+tangent: it is a central difference of two SPECTRE runs, so both must be well converged and $h$ small
+enough for the family to be smooth across it. Comparing with $(\lambda(\mathrm{eq}_+) -
+\lambda(\mathrm{eq}_-))/2h$ checks the chain rule, not the tangent, since both use the same equilibria.
+
+\subsubsection{Exact equilibrium tangents with SPECTRE (experimental)}\label{sec:implicit}
+\code{mist.implicit} drives SPECTRE in-process and differentiates the equilibrium by the implicit
+function theorem. This removes the need for neighbour runs and gives the tangent at the converged point
+itself. \code{equilibrium\_fn} turns the map pscale $\to$ equilibrium into a JAX function:
+\begin{lstlisting}[style=py]
+import jax
+import mist as mx
+from mist import implicit
+
+family = implicit.Family("runs/p1.00/ncsx_p1.00_opt.toml")   # converged SPECTRE input
+eq_of = implicit.equilibrium_fn(family)
+res = mx.Resolution(n0=-1, steps=10, grid=48, m_range=(14, 30), j_range=(3, 8))
+
+def lam_min(p):
+    op = mx.assemble(eq_of(p), res)
+    return mx.generalized_eigh(op.H, op.M)[0][0]
+
+lam, dlam_dp = jax.jvp(lam_min, (1.0,), (1.0,))
+\end{lstlisting}
+Requirements and caveats:
+\begin{itemize}
+  \item SPECTRE must be importable (installed in the same environment) and run on \textbf{one MPI rank}; it runs
+        on the host CPU while the stability operator runs on the accelerator.
+  \item Only \code{inface\_repr = "fourier"}, stellarator-symmetric runs and $\gamma = 0$ are supported.
+  \item Interfaces move along their normals in the tangent and in continuation steps; tangential
+        reparametrization (a gauge freedom of the equilibrium solver) is removed and does not enter
+        stability.
+  \item Evaluating at a pscale that has not been solved runs a predictor--corrector continuation in
+        SPECTRE, which can take minutes.
+  \item \code{family.at(p).tangent} reports \code{linear\_residual} (least-squares consistency of the
+        tangent) and \code{fd\_error} (size of the finite-difference term removed by Richardson
+        extrapolation); both should be small.
+\end{itemize}
+
+\end{document}

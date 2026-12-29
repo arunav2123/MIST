@@ -1,0 +1,3727 @@
+{
+ "settings": {
+  "mist": {
+   "code": "mist",
+   "version": "0.7.0",
+   "steps": 14,
+   "cut": 0.01
+  },
+  "mist_converged": {
+   "code": "mist",
+   "version": "0.7.0",
+   "steps": 112,
+   "cut": 0.0001
+  },
+  "mist2": {
+   "code": "mist2",
+   "version": "2.0.0"
+  },
+  "mist2_disc": {
+   "code": "mist2",
+   "version": "2.0.0",
+   "axis_order": 6,
+   "axis_radius": 0.1,
+   "axis_elements": 3
+  },
+  "mist2_rule": {
+   "code": "mist2",
+   "version": "2.0.0",
+   "rule": true
+  }
+ },
+ "reference": "mist_converged",
+ "device": "cuda:0",
+ "cases": [
+  {
+   "case": "g3v08",
+   "equilibrium": "tests/data/G3V08L3Fi_compare.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": -1,
+    "m_range": [
+     3,
+     9
+    ],
+    "j_range": [
+     -3,
+     3
+    ],
+    "grid": 48
+   },
+   "harmonics": 49,
+   "unknowns": 343,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     1.0010181940390636e-06,
+     3.0086384621931886e-06,
+     3.748762721121748e-06,
+     4.832554191255823e-06
+    ],
+    "negative": 0,
+    "largest": 0.49128433708496944,
+    "assemble_ms": 7.2517889784649014,
+    "H_difference": 3.839009515778932e-08
+   },
+   "mist_converged": {
+    "lowest": [
+     1.0010181613629953e-06,
+     3.0086383206050856e-06,
+     3.7487628201462333e-06,
+     4.832554059649073e-06
+    ],
+    "negative": 0,
+    "largest": 0.491284336952508,
+    "assemble_ms": 29.021202004514635,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     1.001018161957324e-06,
+     3.0086383205402024e-06,
+     3.748762821026582e-06,
+     4.832554059618071e-06
+    ],
+    "negative": 0,
+    "largest": 0.4912843369524868,
+    "assemble_ms": 5.85872505325824,
+    "H_difference": 3.665867326479712e-11
+   },
+   "mist2_disc": {
+    "lowest": [
+     1.0010181619630332e-06,
+     3.0086383205252498e-06,
+     3.7487628211179346e-06,
+     4.83255405961896e-06
+    ],
+    "negative": 0,
+    "largest": 0.4912843369524868,
+    "assemble_ms": 8.733390015549958,
+    "H_difference": 3.666206969114927e-11
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "tokamak n0=1 wall 1.00",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "boundary": "free",
+   "wall": 1.0,
+   "window": {
+    "n0": 1,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "harmonics": 21,
+   "unknowns": 168,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -2.145936206412053e-06,
+     -8.910560896783311e-07,
+     6.699672111273898e-07,
+     3.6145723260481715e-06
+    ],
+    "negative": 2,
+    "largest": 0.9255208776646383,
+    "assemble_ms": 2.767772995866835,
+    "H_difference": 5.679000818138018e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -2.145935987517384e-06,
+     -8.910637833630986e-07,
+     6.699658633722953e-07,
+     3.6145723006561096e-06
+    ],
+    "negative": 2,
+    "largest": 0.9255207112118201,
+    "assemble_ms": 5.736384075134993,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -2.1459359873996156e-06,
+     -8.9106378375879e-07,
+     6.699658634400841e-07,
+     3.6145723006924553e-06
+    ],
+    "negative": 2,
+    "largest": 0.9255207111955772,
+    "assemble_ms": 2.6855379110202193,
+    "H_difference": 5.600978561913368e-10
+   },
+   "mist2_disc": {
+    "lowest": [
+     -2.1459359873995106e-06,
+     -8.910637837336401e-07,
+     6.699658634380548e-07,
+     3.6145723006929297e-06
+    ],
+    "negative": 2,
+    "largest": 0.925520711195577,
+    "assemble_ms": 3.5937599604949355,
+    "H_difference": 5.599214755909229e-10
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "tokamak n0=1 wall 0.75",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "boundary": "free",
+   "wall": 0.75,
+   "window": {
+    "n0": 1,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "harmonics": 21,
+   "unknowns": 168,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -1.8448637126908492e-06,
+     -8.910406783173675e-07,
+     6.7017220808561e-07,
+     3.765849086127927e-06
+    ],
+    "negative": 2,
+    "largest": 0.927237601799684,
+    "assemble_ms": 2.748396946117282,
+    "H_difference": 5.629155277847611e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -1.8448637241459116e-06,
+     -8.910483726945786e-07,
+     6.701708641103972e-07,
+     3.7658490250653163e-06
+    ],
+    "negative": 2,
+    "largest": 0.9272374480662285,
+    "assemble_ms": 5.737776984460652,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -1.8448637241339202e-06,
+     -8.910483730779036e-07,
+     6.701708641764773e-07,
+     3.7658490250560836e-06
+    ],
+    "negative": 2,
+    "largest": 0.9272374480512295,
+    "assemble_ms": 2.6682959869503975,
+    "H_difference": 5.550993326061256e-10
+   },
+   "mist2_disc": {
+    "lowest": [
+     -1.8448637241340972e-06,
+     -8.910483730773912e-07,
+     6.701708641751394e-07,
+     3.765849025056143e-06
+    ],
+    "negative": 2,
+    "largest": 0.9272374480512293,
+    "assemble_ms": 3.614427987486124,
+    "H_difference": 5.549244733006718e-10
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "tokamak n0=1 wall 0.50",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "boundary": "free",
+   "wall": 0.5,
+   "window": {
+    "n0": 1,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "harmonics": 21,
+   "unknowns": 168,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -1.2544271721011466e-06,
+     -8.909806266419567e-07,
+     6.705027292770317e-07,
+     4.119580851371003e-06
+    ],
+    "negative": 2,
+    "largest": 0.9313608595224557,
+    "assemble_ms": 2.50449706800282,
+    "H_difference": 5.5229422080906705e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -1.25442722605945e-06,
+     -8.909883305390961e-07,
+     6.705013898376128e-07,
+     4.119580792072041e-06
+    ],
+    "negative": 2,
+    "largest": 0.9313607324748231,
+    "assemble_ms": 5.232976982370019,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -1.254427226063992e-06,
+     -8.909883309355852e-07,
+     6.70501389904007e-07,
+     4.1195807920621435e-06
+    ],
+    "negative": 2,
+    "largest": 0.9313607324624245,
+    "assemble_ms": 2.4707838892936707,
+    "H_difference": 5.446243208566216e-10
+   },
+   "mist2_disc": {
+    "lowest": [
+     -1.254427226065577e-06,
+     -8.909883309098534e-07,
+     6.705013899043774e-07,
+     4.119580792061725e-06
+    ],
+    "negative": 2,
+    "largest": 0.9313607324624245,
+    "assemble_ms": 3.2917200587689877,
+    "H_difference": 5.444527603801831e-10
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "tokamak n0=1 wall 0.25",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "boundary": "free",
+   "wall": 0.25,
+   "window": {
+    "n0": 1,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "harmonics": 21,
+   "unknowns": 168,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -8.910742627947114e-07,
+     -4.21810324678602e-08,
+     6.714154514883052e-07,
+     5.280041234971401e-06
+    ],
+    "negative": 2,
+    "largest": 0.9524771153257844,
+    "assemble_ms": 2.5091659044846892,
+    "H_difference": 5.171225732709981e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -8.91081937328058e-07,
+     -4.218107235399828e-08,
+     6.714141143820886e-07,
+     5.2800412274044515e-06
+    ],
+    "negative": 2,
+    "largest": 0.9524770666586273,
+    "assemble_ms": 5.272080074064434,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -8.910819377367216e-07,
+     -4.218107235920623e-08,
+     6.714141144493973e-07,
+     5.280041227406695e-06
+    ],
+    "negative": 2,
+    "largest": 0.95247706665388,
+    "assemble_ms": 2.479991060681641,
+    "H_difference": 5.09941098757997e-10
+   },
+   "mist2_disc": {
+    "lowest": [
+     -8.910819377360881e-07,
+     -4.218107235980371e-08,
+     6.714141144479482e-07,
+     5.2800412274065165e-06
+    ],
+    "negative": 2,
+    "largest": 0.9524770666538802,
+    "assemble_ms": 3.3020400442183018,
+    "H_difference": 5.097804637308702e-10
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "tokamak n0=1 wall 0.10",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "boundary": "free",
+   "wall": 0.1,
+   "window": {
+    "n0": 1,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "harmonics": 21,
+   "unknowns": 168,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -8.910393790999302e-07,
+     6.697325827787554e-07,
+     1.1379392676017536e-06,
+     7.063830330552616e-06
+    ],
+    "negative": 1,
+    "largest": 1.1912238777347157,
+    "assemble_ms": 2.516719978302717,
+    "H_difference": 4.099214105693064e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -8.910470570872525e-07,
+     6.69731276889721e-07,
+     1.1379392377941614e-06,
+     7.063830106015927e-06
+    ],
+    "negative": 1,
+    "largest": 1.1912238777103337,
+    "assemble_ms": 5.294351954944432,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -8.910470574640566e-07,
+     6.697312769617129e-07,
+     1.1379392377891483e-06,
+     7.063830105987158e-06
+    ],
+    "negative": 1,
+    "largest": 1.1912238777104502,
+    "assemble_ms": 2.4728470016270876,
+    "H_difference": 4.0422869388922236e-10
+   },
+   "mist2_disc": {
+    "lowest": [
+     -8.910470574060515e-07,
+     6.697312769580516e-07,
+     1.1379392377883743e-06,
+     7.063830105986647e-06
+    ],
+    "negative": 1,
+    "largest": 1.19122387771045,
+    "assemble_ms": 3.304834943264723,
+    "H_difference": 4.041013590859896e-10
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "tokamak n0=1 fixed",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": 1,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "harmonics": 21,
+   "unknowns": 147,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -8.91021470171051e-07,
+     6.709063941758667e-07,
+     2.6096101515947713e-06,
+     7.4560334293711956e-06
+    ],
+    "negative": 1,
+    "largest": 0.8991971524543465,
+    "assemble_ms": 2.340748906135559,
+    "H_difference": 6.546277232600674e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -8.910291477629177e-07,
+     6.70905079480853e-07,
+     2.6096102064017947e-06,
+     7.456033240568733e-06
+    ],
+    "negative": 1,
+    "largest": 0.8991965996539244,
+    "assemble_ms": 5.1669919630512595,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -8.910291481542156e-07,
+     6.709050795530203e-07,
+     2.6096102064146852e-06,
+     7.45603324054409e-06
+    ],
+    "negative": 1,
+    "largest": 0.8991965995999797,
+    "assemble_ms": 2.517201006412506,
+    "H_difference": 6.455366399867617e-10
+   },
+   "mist2_disc": {
+    "lowest": [
+     -8.910291481592335e-07,
+     6.709050795513249e-07,
+     2.609610206414712e-06,
+     7.456033240544195e-06
+    ],
+    "negative": 1,
+    "largest": 0.8991965995999798,
+    "assemble_ms": 3.439659019932151,
+    "H_difference": 6.453332899456988e-10
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "tokamak n0=2 wall 1.00",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "boundary": "free",
+   "wall": 1.0,
+   "window": {
+    "n0": 2,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "harmonics": 21,
+   "unknowns": 168,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -9.111945654857174e-07,
+     2.535736821083756e-07,
+     4.996778307940523e-07,
+     3.905950953395008e-06
+    ],
+    "negative": 1,
+    "largest": 0.9360370288562303,
+    "assemble_ms": 2.752594999037683,
+    "H_difference": 5.312915550172817e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -9.11193802779879e-07,
+     2.5357408230349884e-07,
+     4.996772473808009e-07,
+     3.905950765900364e-06
+    ],
+    "negative": 1,
+    "largest": 0.9360369112300015,
+    "assemble_ms": 5.686280084773898,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -9.111938045369115e-07,
+     2.535740826261106e-07,
+     4.996772497799195e-07,
+     3.905950765857393e-06
+    ],
+    "negative": 1,
+    "largest": 0.9360369112185665,
+    "assemble_ms": 2.7236100286245346,
+    "H_difference": 5.244847684642773e-10
+   },
+   "mist2_disc": {
+    "lowest": [
+     -9.111938045169905e-07,
+     2.5357408262569847e-07,
+     4.996772497741869e-07,
+     3.90595076585755e-06
+    ],
+    "negative": 1,
+    "largest": 0.9360369112185664,
+    "assemble_ms": 3.5876870388165116,
+    "H_difference": 5.242668812436804e-10
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "tokamak n0=2 wall 0.75",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "boundary": "free",
+   "wall": 0.75,
+   "window": {
+    "n0": 2,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "harmonics": 21,
+   "unknowns": 168,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -9.111910330255354e-07,
+     2.585849961236447e-07,
+     4.996899169600934e-07,
+     3.907307130705678e-06
+    ],
+    "negative": 1,
+    "largest": 0.9379157377417537,
+    "assemble_ms": 2.5073830038309097,
+    "H_difference": 5.263636713044712e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -9.111902697902992e-07,
+     2.5858518882128474e-07,
+     4.996893341165021e-07,
+     3.907306944987103e-06
+    ],
+    "negative": 1,
+    "largest": 0.9379156295751994,
+    "assemble_ms": 5.216675926931202,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -9.111902715231378e-07,
+     2.585851888804477e-07,
+     4.996893365121834e-07,
+     3.9073069449429175e-06
+    ],
+    "negative": 1,
+    "largest": 0.9379156295646872,
+    "assemble_ms": 2.4709439603611827,
+    "H_difference": 5.193128994219317e-10
+   },
+   "mist2_disc": {
+    "lowest": [
+     -9.111902715498057e-07,
+     2.5858518888016623e-07,
+     4.996893365132613e-07,
+     3.90730694494246e-06
+    ],
+    "negative": 1,
+    "largest": 0.9379156295646871,
+    "assemble_ms": 3.2876819605007768,
+    "H_difference": 5.190969012286556e-10
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "tokamak n0=2 wall 0.50",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "boundary": "free",
+   "wall": 0.5,
+   "window": {
+    "n0": 2,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "harmonics": 21,
+   "unknowns": 168,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -9.111860081220209e-07,
+     2.769873059381298e-07,
+     4.997106733755407e-07,
+     3.911271984193519e-06
+    ],
+    "negative": 1,
+    "largest": 0.9424868893524242,
+    "assemble_ms": 2.5060800835490227,
+    "H_difference": 5.157200199124117e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -9.111852441869905e-07,
+     2.769874275943743e-07,
+     4.997100915036464e-07,
+     3.911271801382666e-06
+    ],
+    "negative": 1,
+    "largest": 0.9424868010727481,
+    "assemble_ms": 5.343404016457498,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -9.111852459669993e-07,
+     2.7698742762541057e-07,
+     4.997100938994091e-07,
+     3.911271801339153e-06
+    ],
+    "negative": 1,
+    "largest": 0.9424868010641602,
+    "assemble_ms": 2.4631089763715863,
+    "H_difference": 5.088074254938301e-10
+   },
+   "mist2_disc": {
+    "lowest": [
+     -9.11185245966554e-07,
+     2.7698742762547176e-07,
+     4.997100939017702e-07,
+     3.911271801338718e-06
+    ],
+    "negative": 1,
+    "largest": 0.9424868010641602,
+    "assemble_ms": 3.2970099709928036,
+    "H_difference": 5.085957927334263e-10
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "tokamak n0=2 wall 0.25",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "boundary": "free",
+   "wall": 0.25,
+   "window": {
+    "n0": 2,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "harmonics": 21,
+   "unknowns": 168,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -9.111784407393112e-07,
+     3.656977954363068e-07,
+     4.997659711749439e-07,
+     3.925397409714849e-06
+    ],
+    "negative": 1,
+    "largest": 0.9656920050165232,
+    "assemble_ms": 2.5042870547622442,
+    "H_difference": 4.803739910688151e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -9.111776757745122e-07,
+     3.656979051113965e-07,
+     4.997653918096243e-07,
+     3.925397233929328e-06
+    ],
+    "negative": 1,
+    "largest": 0.965691972799014,
+    "assemble_ms": 5.302898003719747,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -9.111776775599605e-07,
+     3.656979051412513e-07,
+     4.997653942080748e-07,
+     3.925397233886266e-06
+    ],
+    "negative": 1,
+    "largest": 0.9656919727958859,
+    "assemble_ms": 2.462196978740394,
+    "H_difference": 4.739350982288881e-10
+   },
+   "mist2_disc": {
+    "lowest": [
+     -9.111776775603891e-07,
+     3.656979051410925e-07,
+     4.997653942142557e-07,
+     3.92539723388606e-06
+    ],
+    "negative": 1,
+    "largest": 0.9656919727958861,
+    "assemble_ms": 3.289205953478813,
+    "H_difference": 4.737379702013636e-10
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "tokamak n0=2 wall 0.10",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "boundary": "free",
+   "wall": 0.1,
+   "window": {
+    "n0": 2,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "harmonics": 21,
+   "unknowns": 168,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -9.111718397154091e-07,
+     4.996343021938946e-07,
+     5.844088162021585e-07,
+     3.951383696929036e-06
+    ],
+    "negative": 1,
+    "largest": 1.2112393135607666,
+    "assemble_ms": 2.5091959396377206,
+    "H_difference": 3.7517702348085506e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -9.111710738458641e-07,
+     4.99633718389793e-07,
+     5.84408892024638e-07,
+     3.951383532165109e-06
+    ],
+    "negative": 1,
+    "largest": 1.2112393135305926,
+    "assemble_ms": 5.2089310484007,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -9.111710756285934e-07,
+     4.996337207839646e-07,
+     5.844088920461579e-07,
+     3.951383532123801e-06
+    ],
+    "negative": 1,
+    "largest": 1.2112393135304684,
+    "assemble_ms": 2.468448947183788,
+    "H_difference": 3.70148193001273e-10
+   },
+   "mist2_disc": {
+    "lowest": [
+     -9.111710756140196e-07,
+     4.996337207881375e-07,
+     5.844088920455234e-07,
+     3.95138353212403e-06
+    ],
+    "negative": 1,
+    "largest": 1.211239313530468,
+    "assemble_ms": 3.310664906166494,
+    "H_difference": 3.6999423398675387e-10
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "tokamak n0=2 fixed",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": 2,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "harmonics": 21,
+   "unknowns": 147,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -9.111660835386407e-07,
+     4.997514915980159e-07,
+     1.930718965478928e-06,
+     4.042334796111418e-06
+    ],
+    "negative": 1,
+    "largest": 0.9058331987590298,
+    "assemble_ms": 2.338654943741858,
+    "H_difference": 6.222490115909559e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -9.111653169207546e-07,
+     4.997509115364529e-07,
+     1.9307186872163874e-06,
+     4.042334774931388e-06
+    ],
+    "negative": 1,
+    "largest": 0.9058327512189963,
+    "assemble_ms": 4.745787940919399,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -9.111653186587097e-07,
+     4.997509139359366e-07,
+     1.9307186871493837e-06,
+     4.042334774926793e-06
+    ],
+    "negative": 1,
+    "largest": 0.9058327511754776,
+    "assemble_ms": 2.3220540024340153,
+    "H_difference": 6.139083105810098e-10
+   },
+   "mist2_disc": {
+    "lowest": [
+     -9.111653186685826e-07,
+     4.997509139374209e-07,
+     1.930718687150343e-06,
+     4.042334774926593e-06
+    ],
+    "negative": 1,
+    "largest": 0.905832751175477,
+    "assemble_ms": 3.142448957078159,
+    "H_difference": 6.136529732559109e-10
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "tokamak n0=3 wall 1.00",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "boundary": "free",
+   "wall": 1.0,
+   "window": {
+    "n0": 3,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "harmonics": 21,
+   "unknowns": 168,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -4.031020888014368e-06,
+     -9.573378894976071e-07,
+     2.014218472438663e-07,
+     6.8628772700962e-07
+    ],
+    "negative": 2,
+    "largest": 0.9552553216696299,
+    "assemble_ms": 2.50649091321975,
+    "H_difference": 4.732688325195213e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -4.03102095918877e-06,
+     -9.573330923499524e-07,
+     2.0142118040680333e-07,
+     6.86287920218727e-07
+    ],
+    "negative": 2,
+    "largest": 0.9552552573871853,
+    "assemble_ms": 5.302345962263644,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -4.031020959206145e-06,
+     -9.573331283801963e-07,
+     2.014211962588387e-07,
+     6.862879202725231e-07
+    ],
+    "negative": 2,
+    "largest": 0.9552552573809068,
+    "assemble_ms": 2.4845890002325177,
+    "H_difference": 4.682536172691773e-10
+   },
+   "mist2_disc": {
+    "lowest": [
+     -4.031020959207221e-06,
+     -9.573331282898928e-07,
+     2.0142119626340515e-07,
+     6.862879202728051e-07
+    ],
+    "negative": 2,
+    "largest": 0.9552552573809068,
+    "assemble_ms": 3.286018967628479,
+    "H_difference": 4.679788156205158e-10
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "tokamak n0=3 wall 0.75",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "boundary": "free",
+   "wall": 0.75,
+   "window": {
+    "n0": 3,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "harmonics": 21,
+   "unknowns": 168,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -4.030753002683082e-06,
+     -9.573377325388828e-07,
+     2.014220549129645e-07,
+     6.86374342895418e-07
+    ],
+    "negative": 2,
+    "largest": 0.957354116015426,
+    "assemble_ms": 2.5061399210244417,
+    "H_difference": 4.687240811495198e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -4.030753072214604e-06,
+     -9.57332935402614e-07,
+     2.0142138807138997e-07,
+     6.863745364081002e-07
+    ],
+    "negative": 2,
+    "largest": 0.9573540571713374,
+    "assemble_ms": 5.283823003992438,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -4.030753072230268e-06,
+     -9.57332971417513e-07,
+     2.0142140393644847e-07,
+     6.863745364645626e-07
+    ],
+    "negative": 2,
+    "largest": 0.9573540571655986,
+    "assemble_ms": 2.465252997353673,
+    "H_difference": 4.6296915894153657e-10
+   },
+   "mist2_disc": {
+    "lowest": [
+     -4.0307530722308745e-06,
+     -9.573329713990292e-07,
+     2.014214039376364e-07,
+     6.863745364646938e-07
+    ],
+    "negative": 2,
+    "largest": 0.9573540571655986,
+    "assemble_ms": 3.308953018859029,
+    "H_difference": 4.6269651817208157e-10
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "tokamak n0=3 wall 0.50",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "boundary": "free",
+   "wall": 0.5,
+   "window": {
+    "n0": 3,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "harmonics": 21,
+   "unknowns": 168,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -4.029809352995128e-06,
+     -9.573375040632785e-07,
+     2.0142246790337892e-07,
+     6.866944912164605e-07
+    ],
+    "negative": 2,
+    "largest": 0.9625671094975798,
+    "assemble_ms": 2.510989084839821,
+    "H_difference": 4.587300518495613e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -4.029809421838774e-06,
+     -9.573327070054431e-07,
+     2.0142180106462394e-07,
+     6.866946852580663e-07
+    ],
+    "negative": 2,
+    "largest": 0.9625670621143345,
+    "assemble_ms": 5.301606026478112,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -4.029809421856477e-06,
+     -9.573327429842437e-07,
+     2.0142181693028653e-07,
+     6.866946853123274e-07
+    ],
+    "negative": 2,
+    "largest": 0.9625670621097064,
+    "assemble_ms": 2.4702729424461722,
+    "H_difference": 4.530867302373792e-10
+   },
+   "mist2_disc": {
+    "lowest": [
+     -4.029809421857604e-06,
+     -9.573327429676683e-07,
+     2.014218169308068e-07,
+     6.866946853129209e-07
+    ],
+    "negative": 2,
+    "largest": 0.9625670621097062,
+    "assemble_ms": 3.304904908873141,
+    "H_difference": 4.5281989465761794e-10
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "tokamak n0=3 wall 0.25",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "boundary": "free",
+   "wall": 0.25,
+   "window": {
+    "n0": 3,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "harmonics": 21,
+   "unknowns": 168,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -4.025988633793068e-06,
+     -9.573371501368623e-07,
+     2.0142338962343748e-07,
+     6.88019447242483e-07
+    ],
+    "negative": 2,
+    "largest": 0.988608457185429,
+    "assemble_ms": 2.513985033147037,
+    "H_difference": 4.253071317307865e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -4.025988702421558e-06,
+     -9.57332353068041e-07,
+     2.0142272281652058e-07,
+     6.880196430280445e-07
+    ],
+    "negative": 2,
+    "largest": 0.988608440581699,
+    "assemble_ms": 5.3127569844946265,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -4.025988702437724e-06,
+     -9.573323890501657e-07,
+     2.0142273867463482e-07,
+     6.8801964308257e-07
+    ],
+    "negative": 2,
+    "largest": 0.988608440580047,
+    "assemble_ms": 2.467207028530538,
+    "H_difference": 4.2007484136816173e-10
+   },
+   "mist2_disc": {
+    "lowest": [
+     -4.025988702437931e-06,
+     -9.573323890584228e-07,
+     2.0142273869516176e-07,
+     6.880196430835558e-07
+    ],
+    "negative": 2,
+    "largest": 0.9886084405800468,
+    "assemble_ms": 3.3196519361808896,
+    "H_difference": 4.198274472163508e-10
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "tokamak n0=3 wall 0.10",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "boundary": "free",
+   "wall": 0.1,
+   "window": {
+    "n0": 3,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "harmonics": 21,
+   "unknowns": 168,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -4.018371557686405e-06,
+     -9.573368332158613e-07,
+     2.0142451681697806e-07,
+     6.905365401039882e-07
+    ],
+    "negative": 2,
+    "largest": 1.2409128278418258,
+    "assemble_ms": 2.5086449459195137,
+    "H_difference": 3.278926146314217e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -4.018371626316722e-06,
+     -9.57332036200564e-07,
+     2.0142385005265382e-07,
+     6.905367389101496e-07
+    ],
+    "negative": 2,
+    "largest": 1.240912827789034,
+    "assemble_ms": 5.321193020790815,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -4.018371626335606e-06,
+     -9.573320721975188e-07,
+     2.0142386591462597e-07,
+     6.905367389673912e-07
+    ],
+    "negative": 2,
+    "largest": 1.2409128277888495,
+    "assemble_ms": 2.4687900440767407,
+    "H_difference": 3.238587695615885e-10
+   },
+   "mist2_disc": {
+    "lowest": [
+     -4.018371626335005e-06,
+     -9.573320721440903e-07,
+     2.0142386591233308e-07,
+     6.905367389669224e-07
+    ],
+    "negative": 2,
+    "largest": 1.2409128277888495,
+    "assemble_ms": 3.2987729646265507,
+    "H_difference": 3.2366803978704296e-10
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "tokamak n0=3 fixed",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": 3,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "harmonics": 21,
+   "unknowns": 147,
+   "zernike_order": 9,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -4.005860416380252e-06,
+     -9.573365516224054e-07,
+     2.0142575876626276e-07,
+     6.941658176020786e-07
+    ],
+    "negative": 2,
+    "largest": 0.9178951240991574,
+    "assemble_ms": 2.3321829503402114,
+    "H_difference": 5.654025010646549e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -4.005860484698979e-06,
+     -9.573317545424392e-07,
+     2.0142509205896502e-07,
+     6.941660206060317e-07
+    ],
+    "negative": 2,
+    "largest": 0.9178948170203677,
+    "assemble_ms": 4.758272087201476,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -4.0058604847159345e-06,
+     -9.5733179056446e-07,
+     2.014251079213409e-07,
+     6.941660206629665e-07
+    ],
+    "negative": 2,
+    "largest": 0.9178948169906183,
+    "assemble_ms": 2.319038030691445,
+    "H_difference": 5.584462550159257e-10
+   },
+   "mist2_disc": {
+    "lowest": [
+     -4.005860484715947e-06,
+     -9.573317905209816e-07,
+     2.0142510791969147e-07,
+     6.941660206619665e-07
+    ],
+    "negative": 2,
+    "largest": 0.9178948169906186,
+    "assemble_ms": 3.1477089505642653,
+    "H_difference": 5.581173574725934e-10
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "w7x_vacuum n0=1 wall 1.00",
+   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "boundary": "free",
+   "wall": 1.0,
+   "window": {
+    "n0": 1,
+    "m_range": [
+     -6,
+     6
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 64
+   },
+   "harmonics": 65,
+   "unknowns": 130,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -2.150216834329054e-05,
+     0.0009318143028781195,
+     0.0018412704664640023,
+     0.008350359073108809
+    ],
+    "negative": 1,
+    "largest": 194.18901617095023,
+    "assemble_ms": 8.866049000062048,
+    "H_difference": 4.418943153686891e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     -2.150230157049878e-05,
+     0.0009317959602960197,
+     0.0018411179338811358,
+     0.008350329789782578
+    ],
+    "negative": 1,
+    "largest": 194.17764726524263,
+    "assemble_ms": 28.573518036864698,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -2.1502301566916714e-05,
+     0.0009317960458182604,
+     0.0018411179642560498,
+     0.008350330957762848
+    ],
+    "negative": 1,
+    "largest": 194.1776520579861,
+    "assemble_ms": 8.190296008251607,
+    "H_difference": 2.0472058141595296e-07
+   },
+   "mist2_disc": {
+    "lowest": [
+     -2.1502301582983177e-05,
+     0.0009317960380582221,
+     0.0018411179632604304,
+     0.008350330949896694
+    ],
+    "negative": 1,
+    "largest": 194.17764637717997,
+    "assemble_ms": 13.291534036397934,
+    "H_difference": 1.3599184578953743e-08
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "w7x_vacuum n0=1 wall 0.75",
+   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "boundary": "free",
+   "wall": 0.75,
+   "window": {
+    "n0": 1,
+    "m_range": [
+     -6,
+     6
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 64
+   },
+   "harmonics": 65,
+   "unknowns": 130,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -2.078381267911921e-05,
+     0.0009321380925729407,
+     0.0018951492928301436,
+     0.008353526489535515
+    ],
+    "negative": 1,
+    "largest": 196.37889897702794,
+    "assemble_ms": 8.852142957039177,
+    "H_difference": 4.122191414531575e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     -2.0783937121784287e-05,
+     0.0009321199933587191,
+     0.0018949960242582642,
+     0.008353496423031284
+    ],
+    "negative": 1,
+    "largest": 196.36796781956303,
+    "assemble_ms": 28.179316082969308,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -2.0783937117430273e-05,
+     0.0009321200791014779,
+     0.0018949960570812628,
+     0.008353497593510359
+    ],
+    "negative": 1,
+    "largest": 196.36797240405673,
+    "assemble_ms": 8.167252992279828,
+    "H_difference": 1.909726793557817e-07
+   },
+   "mist2_disc": {
+    "lowest": [
+     -2.0783937133708834e-05,
+     0.0009321200713375203,
+     0.0018949960559622885,
+     0.008353497585600405
+    ],
+    "negative": 1,
+    "largest": 196.36796696550346,
+    "assemble_ms": 12.031501973979175,
+    "H_difference": 1.2685918206172823e-08
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "w7x_vacuum n0=1 wall 0.50",
+   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "boundary": "free",
+   "wall": 0.5,
+   "window": {
+    "n0": 1,
+    "m_range": [
+     -6,
+     6
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 64
+   },
+   "harmonics": 65,
+   "unknowns": 130,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -1.883803642948665e-05,
+     0.0009325562047293819,
+     0.0019720458339450254,
+     0.00835920654208676
+    ],
+    "negative": 1,
+    "largest": 202.2445701951885,
+    "assemble_ms": 8.048919960856438,
+    "H_difference": 3.592653848054831e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     -1.883814665257524e-05,
+     0.0009325384129718052,
+     0.001971892316543246,
+     0.008359175752818254
+    ],
+    "negative": 1,
+    "largest": 202.2348318979729,
+    "assemble_ms": 28.15941791050136,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -1.8838146646063384e-05,
+     0.0009325384990523617,
+     0.0019718923531031694,
+     0.00835917692567752
+    ],
+    "negative": 1,
+    "largest": 202.23483593550733,
+    "assemble_ms": 8.295304025523365,
+    "H_difference": 1.6644028799158588e-07
+   },
+   "mist2_disc": {
+    "lowest": [
+     -1.8838146663626974e-05,
+     0.0009325384912380028,
+     0.001971892351747475,
+     0.008359176917842437
+    ],
+    "negative": 1,
+    "largest": 202.2348311368383,
+    "assemble_ms": 12.091194046661258,
+    "H_difference": 1.1056280684560939e-08
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "w7x_vacuum n0=1 wall 0.25",
+   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "boundary": "free",
+   "wall": 0.25,
+   "window": {
+    "n0": 1,
+    "m_range": [
+     -6,
+     6
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 64
+   },
+   "harmonics": 65,
+   "unknowns": 130,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -1.103292408437213e-05,
+     0.0009331099154644695,
+     0.002088362168460715,
+     0.008371756969911395
+    ],
+    "negative": 1,
+    "largest": 237.1515810527358,
+    "assemble_ms": 8.053548983298242,
+    "H_difference": 2.513111620128044e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     -1.1033012226673637e-05,
+     0.0009330925155405572,
+     0.0020882098001539875,
+     0.008371725164370347
+    ],
+    "negative": 1,
+    "largest": 237.14708961901096,
+    "assemble_ms": 28.22397998534143,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -1.1033012218862369e-05,
+     0.0009330926019494376,
+     0.002088209842895096,
+     0.008371726341068671
+    ],
+    "negative": 1,
+    "largest": 237.1470914027433,
+    "assemble_ms": 8.153707021847367,
+    "H_difference": 1.1642730889737879e-07
+   },
+   "mist2_disc": {
+    "lowest": [
+     -1.1033012234883306e-05,
+     0.000933092594165304,
+     0.0020882098410215447,
+     0.008371726333320204
+    ],
+    "negative": 1,
+    "largest": 237.14708926817374,
+    "assemble_ms": 12.192995985969901,
+    "H_difference": 7.734019890002498e-09
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "w7x_vacuum n0=1 wall 0.10",
+   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "boundary": "free",
+   "wall": 0.1,
+   "window": {
+    "n0": 1,
+    "m_range": [
+     -6,
+     6
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 64
+   },
+   "harmonics": 65,
+   "unknowns": 130,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     1.5835702718528817e-05,
+     0.000933539804992753,
+     0.0021906765152123757,
+     0.008386515786403275
+    ],
+    "negative": 0,
+    "largest": 433.6585579054003,
+    "assemble_ms": 8.121997932903469,
+    "H_difference": 1.2700147132569473e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     1.58356323296325e-05,
+     0.0009335226924029167,
+     0.0021905263632196184,
+     0.00838648310751097
+    ],
+    "negative": 0,
+    "largest": 433.65817295395476,
+    "assemble_ms": 28.145793010480702,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     1.5835632338320157e-05,
+     0.0009335227791613479,
+     0.0021905264119156157,
+     0.008386484287716052
+    ],
+    "negative": 0,
+    "largest": 433.65817309934005,
+    "assemble_ms": 8.226074045524001,
+    "H_difference": 5.883717764646025e-08
+   },
+   "mist2_disc": {
+    "lowest": [
+     1.583563232247321e-05,
+     0.0009335227713633061,
+     0.0021905264093985697,
+     0.008386484280023858
+    ],
+    "negative": 0,
+    "largest": 433.6581729249078,
+    "assemble_ms": 12.096964055672288,
+    "H_difference": 3.9084271845404376e-09
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "w7x_vacuum n0=1 fixed",
+   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": 1,
+    "m_range": [
+     -6,
+     6
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 64
+   },
+   "harmonics": 65,
+   "unknowns": 65,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     0.0009338891247459547,
+     0.002280819589779018,
+     0.00840220357245406,
+     0.010172217265214717
+    ],
+    "negative": 0,
+    "largest": 173.78279700570155,
+    "assemble_ms": 7.176016108132899,
+    "H_difference": 8.020002487111778e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     0.0009338722307301627,
+     0.0022806720835627887,
+     0.008402170215712438,
+     0.010172229280024552
+    ],
+    "negative": 0,
+    "largest": 173.76898420285593,
+    "assemble_ms": 24.031453067436814,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     0.0009338723176639506,
+     0.0022806721378890353,
+     0.008402171398909261,
+     0.010172231553283626
+    ],
+    "negative": 0,
+    "largest": 173.76899025816638,
+    "assemble_ms": 6.359979044646025,
+    "H_difference": 3.712313413418078e-07
+   },
+   "mist2_disc": {
+    "lowest": [
+     0.0009338723097997017,
+     0.002280672134650546,
+     0.008402171391296872,
+     0.010172231460651578
+    ],
+    "negative": 0,
+    "largest": 173.76898312548127,
+    "assemble_ms": 10.267599020153284,
+    "H_difference": 1.9224211175882274e-08
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "w7x_vacuum n0=2 wall 1.00",
+   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "boundary": "free",
+   "wall": 1.0,
+   "window": {
+    "n0": 2,
+    "m_range": [
+     -6,
+     6
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 64
+   },
+   "harmonics": 65,
+   "unknowns": 130,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     0.002206062018594315,
+     0.0034606185574348365,
+     0.004540038791744746,
+     0.006012876182665387
+    ],
+    "negative": 0,
+    "largest": 194.3217323397869,
+    "assemble_ms": 8.029574062675238,
+    "H_difference": 4.396144524536467e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     0.002206060805991461,
+     0.003460618025330202,
+     0.004540037012972667,
+     0.006012545114349844
+    ],
+    "negative": 0,
+    "largest": 194.3103718378725,
+    "assemble_ms": 28.140633017756045,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     0.0022060612324399484,
+     0.003460618323567953,
+     0.004540037017497804,
+     0.00601254552740643
+    ],
+    "negative": 0,
+    "largest": 194.31037663779955,
+    "assemble_ms": 8.26530798804015,
+    "H_difference": 2.0817633258848782e-07
+   },
+   "mist2_disc": {
+    "lowest": [
+     0.0022060612303953994,
+     0.003460618320528115,
+     0.004540037016659803,
+     0.006012545484669765
+    ],
+    "negative": 0,
+    "largest": 194.31037095196825,
+    "assemble_ms": 11.94682193454355,
+    "H_difference": 1.355911903557167e-08
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "w7x_vacuum n0=2 wall 0.75",
+   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "boundary": "free",
+   "wall": 0.75,
+   "window": {
+    "n0": 2,
+    "m_range": [
+     -6,
+     6
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 64
+   },
+   "harmonics": 65,
+   "unknowns": 130,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     0.0022064326503558967,
+     0.0034819374349801184,
+     0.0046974511074460564,
+     0.006019573327348508
+    ],
+    "negative": 0,
+    "largest": 196.50810443292576,
+    "assemble_ms": 8.10652889776975,
+    "H_difference": 4.1011058006093375e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     0.0022064314325124876,
+     0.003481936995197558,
+     0.004697449172199535,
+     0.006019245607040741
+    ],
+    "negative": 0,
+    "largest": 196.49718077829135,
+    "assemble_ms": 28.197859995998442,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     0.0022064318592421297,
+     0.003481937297986481,
+     0.004697449176018545,
+     0.006019246021307932
+    ],
+    "negative": 0,
+    "largest": 196.49718536899877,
+    "assemble_ms": 8.139650919474661,
+    "H_difference": 1.9420497923719793e-07
+   },
+   "mist2_disc": {
+    "lowest": [
+     0.00220643185717628,
+     0.0034819372950236943,
+     0.0046974491752235364,
+     0.006019245979115447
+    ],
+    "negative": 0,
+    "largest": 196.49717992629633,
+    "assemble_ms": 11.985574965365231,
+    "H_difference": 1.2649103690666236e-08
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "w7x_vacuum n0=2 wall 0.50",
+   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "boundary": "free",
+   "wall": 0.5,
+   "window": {
+    "n0": 2,
+    "m_range": [
+     -6,
+     6
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 64
+   },
+   "harmonics": 65,
+   "unknowns": 130,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     0.0022072589449015525,
+     0.0035174498451396685,
+     0.005097561757871393,
+     0.0060330964592344655
+    ],
+    "negative": 0,
+    "largest": 202.36949657329706,
+    "assemble_ms": 8.064339053817093,
+    "H_difference": 3.5741123833564946e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     0.00220725770493226,
+     0.003517449596504029,
+     0.005097559064014964,
+     0.006032774768087935
+    ],
+    "negative": 0,
+    "largest": 202.3597646139842,
+    "assemble_ms": 28.08409696444869,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     0.0022072581320782825,
+     0.003517449906643234,
+     0.005097559067319293,
+     0.006032775184093447
+    ],
+    "negative": 0,
+    "largest": 202.35976865569754,
+    "assemble_ms": 8.125623920932412,
+    "H_difference": 1.6924957545180425e-07
+   },
+   "mist2_disc": {
+    "lowest": [
+     0.0022072581300383995,
+     0.003517449903755919,
+     0.005097559066569416,
+     0.006032775142930072
+    ],
+    "negative": 0,
+    "largest": 202.35976385477815,
+    "assemble_ms": 11.940710013732314,
+    "H_difference": 1.102369063156871e-08
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "w7x_vacuum n0=2 wall 0.25",
+   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "boundary": "free",
+   "wall": 0.25,
+   "window": {
+    "n0": 2,
+    "m_range": [
+     -6,
+     6
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 64
+   },
+   "harmonics": 65,
+   "unknowns": 130,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     0.002209252391493583,
+     0.003580514652740662,
+     0.006050535302678359,
+     0.006554854692851974
+    ],
+    "negative": 0,
+    "largest": 237.28701635435885,
+    "assemble_ms": 8.2142319297418,
+    "H_difference": 2.499614960735832e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     0.0022092510955698994,
+     0.0035805148523295506,
+     0.006050222641851098,
+     0.006554852037360376
+    ],
+    "negative": 0,
+    "largest": 237.28253087649028,
+    "assemble_ms": 28.19081791676581,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     0.0022092515236695914,
+     0.00358051517501127,
+     0.00605022305601082,
+     0.006554852045398051
+    ],
+    "negative": 0,
+    "largest": 237.28253265998393,
+    "assemble_ms": 8.095948956906796,
+    "H_difference": 1.183675057140097e-07
+   },
+   "mist2_disc": {
+    "lowest": [
+     0.0022092515215983953,
+     0.0035805151721749976,
+     0.0060502230174133385,
+     0.006554852044057037
+    ],
+    "negative": 0,
+    "largest": 237.28253052738637,
+    "assemble_ms": 12.093839002773166,
+    "H_difference": 7.709597965881796e-09
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "w7x_vacuum n0=2 wall 0.10",
+   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "boundary": "free",
+   "wall": 0.1,
+   "window": {
+    "n0": 2,
+    "m_range": [
+     -6,
+     6
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 64
+   },
+   "harmonics": 65,
+   "unknowns": 130,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     0.00221187631079526,
+     0.0036440602518376447,
+     0.0060853454026066215,
+     0.007686059977034017
+    ],
+    "negative": 0,
+    "largest": 433.8968238416428,
+    "assemble_ms": 8.024594048038125,
+    "H_difference": 1.2629802365983832e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     0.002211874966811598,
+     0.0036440610291886516,
+     0.0060850390917017135,
+     0.007685665080899575
+    ],
+    "negative": 0,
+    "largest": 433.89643989403936,
+    "assemble_ms": 28.134041000157595,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     0.002211875395941059,
+     0.0036440613643240537,
+     0.006085039516133603,
+     0.007685665465687574
+    ],
+    "negative": 0,
+    "largest": 433.8964400399719,
+    "assemble_ms": 8.167324005626142,
+    "H_difference": 5.980753942460221e-08
+   },
+   "mist2_disc": {
+    "lowest": [
+     0.0022118753938774557,
+     0.0036440613614599614,
+     0.006085039478722463,
+     0.007685665423928024
+    ],
+    "negative": 0,
+    "largest": 433.8964398658963,
+    "assemble_ms": 11.944637983106077,
+    "H_difference": 3.895428531721811e-09
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "w7x_vacuum n0=2 fixed",
+   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": 2,
+    "m_range": [
+     -6,
+     6
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 64
+   },
+   "harmonics": 65,
+   "unknowns": 65,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     0.0022150871690594333,
+     0.0037058531592333403,
+     0.006117227365237387,
+     0.00772513144460924
+    ],
+    "negative": 0,
+    "largest": 173.9309107381546,
+    "assemble_ms": 7.1903730276972055,
+    "H_difference": 8.013123486353878e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     0.0022150858033036383,
+     0.003705854597327996,
+     0.006116928917866244,
+     0.00772474567565886
+    ],
+    "negative": 0,
+    "largest": 173.91711031321827,
+    "assemble_ms": 22.262882092036307,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     0.0022150862336091526,
+     0.003705854944700233,
+     0.006116929346684289,
+     0.007724746067749907
+    ],
+    "negative": 0,
+    "largest": 173.91711638925975,
+    "assemble_ms": 6.3648889772593975,
+    "H_difference": 3.7914700752073484e-07
+   },
+   "mist2_disc": {
+    "lowest": [
+     0.00221508623158494,
+     0.0037058549417537806,
+     0.006116929311142678,
+     0.007724746025338231
+    ],
+    "negative": 0,
+    "largest": 173.9171092384228,
+    "assemble_ms": 10.190523928031325,
+    "H_difference": 1.9321280885293797e-08
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "ncsx p=0.00 centred",
+   "equilibrium": "examples/ncsx_finite_beta/runs/p0.00/ncsx_p0.00_refined.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": -1,
+    "m_range": [
+     -8,
+     8
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 48
+   },
+   "harmonics": 85,
+   "unknowns": 425,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -0.0018656102404429123,
+     -0.0003797248161358637,
+     -0.0003476512793686412,
+     -0.00023486535698595646
+    ],
+    "negative": 5,
+    "largest": 482.4617953998281,
+    "assemble_ms": 12.158059980720282,
+    "H_difference": 4.293979177948182e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -0.0018656105734009168,
+     -0.0003797251269337263,
+     -0.00034765119498515696,
+     -0.00023486547476774786
+    ],
+    "negative": 5,
+    "largest": 482.46179156798786,
+    "assemble_ms": 55.77400105539709,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -0.001865610573291172,
+     -0.0003797251274990257,
+     -0.0003476511942579791,
+     -0.00023486547468963098
+    ],
+    "negative": 5,
+    "largest": 482.4617915698476,
+    "assemble_ms": 11.2492679618299,
+    "H_difference": 2.0623163822625588e-08
+   },
+   "mist2_disc": {
+    "lowest": [
+     -0.0018656105733962254,
+     -0.000379725127686314,
+     -0.00034765119438447654,
+     -0.00023486547475133463
+    ],
+    "negative": 5,
+    "largest": 482.461791567746,
+    "assemble_ms": 15.758822089992464,
+    "H_difference": 2.758798388530032e-09
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "ncsx p=0.00 aligned",
+   "equilibrium": "examples/ncsx_finite_beta/runs/p0.00/ncsx_p0.00_refined.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": -1,
+    "m_range": [
+     14,
+     30
+    ],
+    "j_range": [
+     3,
+     8
+    ],
+    "grid": 48
+   },
+   "harmonics": 102,
+   "unknowns": 510,
+   "zernike_order": 16,
+   "rule_elements": 3,
+   "mist": {
+    "lowest": [
+     -0.00025207768240600385,
+     -9.405272322759351e-06,
+     3.9332691127552365e-06,
+     2.1031806088360584e-05
+    ],
+    "negative": 2,
+    "largest": 47.30826292855626,
+    "assemble_ms": 16.25360397156328,
+    "H_difference": 3.110457387708935e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     -0.0002520776671096228,
+     -9.405243461311213e-06,
+     3.933366707857505e-06,
+     2.1031878568313873e-05
+    ],
+    "negative": 2,
+    "largest": 47.308261487059916,
+    "assemble_ms": 78.43157602474093,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -0.0002520776565418905,
+     -9.4052321823945e-06,
+     3.93336771254459e-06,
+     2.1031880669023444e-05
+    ],
+    "negative": 2,
+    "largest": 47.30826152914603,
+    "assemble_ms": 19.424745929427445,
+    "H_difference": 1.8266518169938762e-06
+   },
+   "mist2_disc": {
+    "lowest": [
+     -0.0002520776565593811,
+     -9.405232205714542e-06,
+     3.933367711803166e-06,
+     2.1031880669094994e-05
+    ],
+    "negative": 2,
+    "largest": 47.308261529146094,
+    "assemble_ms": 19.791857921518385,
+    "H_difference": 8.513546938602543e-06
+   },
+   "mist2_rule": {
+    "lowest": [
+     -0.0002520776668732208,
+     -9.405243153235177e-06,
+     3.933366759496944e-06,
+     2.1031878624339133e-05
+    ],
+    "negative": 2,
+    "largest": 47.308261487766586,
+    "assemble_ms": 22.520728991366923,
+    "H_difference": 7.656688796783313e-07
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "ncsx p=0.30 centred",
+   "equilibrium": "examples/ncsx_finite_beta/runs/p0.30/ncsx_p0.30_refined.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": -1,
+    "m_range": [
+     -8,
+     8
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 48
+   },
+   "harmonics": 85,
+   "unknowns": 425,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -0.002064194445342111,
+     2.9385988202876717e-05,
+     3.609703783397708e-05,
+     0.0004232980155323457
+    ],
+    "negative": 1,
+    "largest": 471.9343557729959,
+    "assemble_ms": 12.22880301065743,
+    "H_difference": 4.402490365223019e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -0.0020641947442346293,
+     2.9382596801370253e-05,
+     3.609087960379139e-05,
+     0.00042329485645094505
+    ],
+    "negative": 1,
+    "largest": 471.93435186932595,
+    "assemble_ms": 55.71862601209432,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -0.0020641947437787275,
+     2.9382605104130916e-05,
+     3.609087958762356e-05,
+     0.0004232948694954544
+    ],
+    "negative": 1,
+    "largest": 471.93435187526535,
+    "assemble_ms": 11.262291925959289,
+    "H_difference": 5.882416504915473e-08
+   },
+   "mist2_disc": {
+    "lowest": [
+     -0.0020641947442768278,
+     2.9382596417098455e-05,
+     3.609087911595143e-05,
+     0.000423294865877166
+    ],
+    "negative": 1,
+    "largest": 471.9343518690909,
+    "assemble_ms": 15.76491305604577,
+    "H_difference": 2.121103712577897e-09
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "ncsx p=0.30 aligned",
+   "equilibrium": "examples/ncsx_finite_beta/runs/p0.30/ncsx_p0.30_refined.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": -1,
+    "m_range": [
+     14,
+     30
+    ],
+    "j_range": [
+     3,
+     8
+    ],
+    "grid": 48
+   },
+   "harmonics": 102,
+   "unknowns": 510,
+   "zernike_order": 16,
+   "rule_elements": 3,
+   "mist": {
+    "lowest": [
+     -0.0031488931285144025,
+     -0.0029254732022611567,
+     -0.0023803480441469474,
+     -0.002295177732920448
+    ],
+    "negative": 10,
+    "largest": 39.334658623929045,
+    "assemble_ms": 16.27208897843957,
+    "H_difference": 3.0511677017001464e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     -0.003148892180178562,
+     -0.002925472026206031,
+     -0.0023803492423554095,
+     -0.002295177881901816
+    ],
+    "negative": 10,
+    "largest": 39.3346610808226,
+    "assemble_ms": 78.49954394623637,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -0.0031488921062583614,
+     -0.0029254715670472362,
+     -0.002380347527815587,
+     -0.0022951778742851432
+    ],
+    "negative": 10,
+    "largest": 39.334661093949975,
+    "assemble_ms": 19.478828995488584,
+    "H_difference": 1.035587620763135e-06
+   },
+   "mist2_disc": {
+    "lowest": [
+     -0.0031488921062643536,
+     -0.0029254715672698676,
+     -0.002380347545222987,
+     -0.0022951778742895056
+    ],
+    "negative": 10,
+    "largest": 39.33466109394998,
+    "assemble_ms": 19.852161989547312,
+    "H_difference": 6.581732175439042e-06
+   },
+   "mist2_rule": {
+    "lowest": [
+     -0.0031488921782562673,
+     -0.0029254720138755285,
+     -0.002380349176432308,
+     -0.002295177881683695
+    ],
+    "negative": 10,
+    "largest": 39.33466108174832,
+    "assemble_ms": 20.478301914408803,
+    "H_difference": 5.418109945681312e-07
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "ncsx p=0.50 centred",
+   "equilibrium": "examples/ncsx_finite_beta/runs/p0.50/ncsx_p0.50_refined.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": -1,
+    "m_range": [
+     -8,
+     8
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 48
+   },
+   "harmonics": 85,
+   "unknowns": 425,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -0.002299737121159814,
+     0.00017478463239391034,
+     0.00040363570158644455,
+     0.00047083071231145005
+    ],
+    "negative": 1,
+    "largest": 469.18266335658217,
+    "assemble_ms": 12.218002928420901,
+    "H_difference": 4.4488033656951175e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -0.002299737600557445,
+     0.00017477768330186245,
+     0.0004036258708697648,
+     0.00047080723464288624
+    ],
+    "negative": 1,
+    "largest": 469.1826597052182,
+    "assemble_ms": 55.700552999041975,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -0.0022997375998148077,
+     0.00017477768567023485,
+     0.00040362588666272844,
+     0.0004708072383567182
+    ],
+    "negative": 1,
+    "largest": 469.1826597110524,
+    "assemble_ms": 11.295884964056313,
+    "H_difference": 7.560257378724184e-08
+   },
+   "mist2_disc": {
+    "lowest": [
+     -0.002299737600621539,
+     0.00017477768230706,
+     0.00040362586979114857,
+     0.00047080723176946626
+    ],
+    "negative": 1,
+    "largest": 469.18265970500113,
+    "assemble_ms": 15.908383997157216,
+    "H_difference": 1.894796638835563e-09
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "ncsx p=0.50 aligned",
+   "equilibrium": "examples/ncsx_finite_beta/runs/p0.50/ncsx_p0.50_refined.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": -1,
+    "m_range": [
+     14,
+     30
+    ],
+    "j_range": [
+     3,
+     8
+    ],
+    "grid": 48
+   },
+   "harmonics": 102,
+   "unknowns": 510,
+   "zernike_order": 16,
+   "rule_elements": 3,
+   "mist": {
+    "lowest": [
+     -0.0042451543154070175,
+     -0.003403853290415087,
+     -0.00321127828236694,
+     -0.0028354979434105296
+    ],
+    "negative": 10,
+    "largest": 40.661487314174636,
+    "assemble_ms": 16.2959840381518,
+    "H_difference": 2.692505998267254e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     -0.004245154480389029,
+     -0.003403853353295866,
+     -0.0032112781817955406,
+     -0.0028354953336105705
+    ],
+    "negative": 10,
+    "largest": 40.66148968199123,
+    "assemble_ms": 78.41875206213444,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -0.0042451544912287045,
+     -0.0034038532643363454,
+     -0.003211270663678445,
+     -0.002835493000520881
+    ],
+    "negative": 10,
+    "largest": 40.661489706539996,
+    "assemble_ms": 19.422673038206995,
+    "H_difference": 1.0112130737041205e-06
+   },
+   "mist2_disc": {
+    "lowest": [
+     -0.0042451544914945535,
+     -0.003403853264383903,
+     -0.0032112707008348047,
+     -0.0028354930008655573
+    ],
+    "negative": 10,
+    "largest": 40.66148970654,
+    "assemble_ms": 19.815422012470663,
+    "H_difference": 5.31113191054498e-06
+   },
+   "mist2_rule": {
+    "lowest": [
+     -0.004245154472607197,
+     -0.0034038533508228335,
+     -0.003211277766339438,
+     -0.0028354952188637734
+    ],
+    "negative": 10,
+    "largest": 40.66148968321836,
+    "assemble_ms": 20.557530922815204,
+    "H_difference": 4.704448033002702e-07
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "ncsx p=0.70 centred",
+   "equilibrium": "examples/ncsx_finite_beta/runs/p0.70/ncsx_p0.70_refined.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": -1,
+    "m_range": [
+     -8,
+     8
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 48
+   },
+   "harmonics": 85,
+   "unknowns": 425,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -0.002301756608635884,
+     0.00020979218066278333,
+     0.0004678220573770224,
+     0.0006400033010947616
+    ],
+    "negative": 1,
+    "largest": 466.46971402329297,
+    "assemble_ms": 12.199768098071218,
+    "H_difference": 4.3471995250452675e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -0.002301757076140431,
+     0.00020978366836346297,
+     0.00046780393266147115,
+     0.0006399502633978255
+    ],
+    "negative": 1,
+    "largest": 466.46971074674997,
+    "assemble_ms": 55.70012202952057,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -0.0023017570737390632,
+     0.00020978366952895274,
+     0.00046780396942751226,
+     0.0006399502756550373
+    ],
+    "negative": 1,
+    "largest": 466.469710755607,
+    "assemble_ms": 11.349136009812355,
+    "H_difference": 2.0460108331185676e-07
+   },
+   "mist2_disc": {
+    "lowest": [
+     -0.002301757076220452,
+     0.0002097836660546751,
+     0.000467803932066313,
+     0.0006399502498969845
+    ],
+    "negative": 1,
+    "largest": 466.46971074661667,
+    "assemble_ms": 15.86527202744037,
+    "H_difference": 3.617065581241496e-09
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "ncsx p=0.70 aligned",
+   "equilibrium": "examples/ncsx_finite_beta/runs/p0.70/ncsx_p0.70_refined.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": -1,
+    "m_range": [
+     14,
+     30
+    ],
+    "j_range": [
+     3,
+     8
+    ],
+    "grid": 48
+   },
+   "harmonics": 102,
+   "unknowns": 510,
+   "zernike_order": 16,
+   "rule_elements": 3,
+   "mist": {
+    "lowest": [
+     -0.007080824985323577,
+     -0.006490822027814451,
+     -0.0056564609550152035,
+     -0.00553226874790975
+    ],
+    "negative": 11,
+    "largest": 40.524353832654946,
+    "assemble_ms": 16.269417013972998,
+    "H_difference": 3.95573015284958e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     -0.007080826585595246,
+     -0.006490851900413316,
+     -0.005656752852040091,
+     -0.005532334941757707
+    ],
+    "negative": 11,
+    "largest": 40.524356213949375,
+    "assemble_ms": 78.40818492695689,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -0.007080823667858506,
+     -0.006490846234603921,
+     -0.005656739875686078,
+     -0.005532331961315073
+    ],
+    "negative": 11,
+    "largest": 40.524356234378004,
+    "assemble_ms": 19.44110100157559,
+    "H_difference": 1.7242727279884064e-06
+   },
+   "mist2_disc": {
+    "lowest": [
+     -0.007080823766405579,
+     -0.0064908471081681525,
+     -0.005656747085569712,
+     -0.005532333600697643
+    ],
+    "negative": 11,
+    "largest": 40.52435623437799,
+    "assemble_ms": 19.824813934974372,
+    "H_difference": 8.51613542823843e-06
+   },
+   "mist2_rule": {
+    "lowest": [
+     -0.007080826450457764,
+     -0.006490851968240502,
+     -0.005656755213703453,
+     -0.0055323354517971225
+    ],
+    "negative": 11,
+    "largest": 40.52435621501281,
+    "assemble_ms": 20.634918939322233,
+    "H_difference": 6.822825328082061e-07
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "ncsx p=0.90 centred",
+   "equilibrium": "examples/ncsx_finite_beta/runs/p0.90/ncsx_p0.90_refined.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": -1,
+    "m_range": [
+     -8,
+     8
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 48
+   },
+   "harmonics": 85,
+   "unknowns": 425,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     2.276488898011116e-05,
+     0.00017265820582965992,
+     0.0005877257875204741,
+     0.0006303467341216262
+    ],
+    "negative": 0,
+    "largest": 464.36696810831523,
+    "assemble_ms": 12.359020067378879,
+    "H_difference": 4.256431501149218e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     2.2761114408300956e-05,
+     0.00017262117194261287,
+     0.0005876506489363048,
+     0.0006303268002887315
+    ],
+    "negative": 0,
+    "largest": 464.3669650697112,
+    "assemble_ms": 55.65285205375403,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     2.2761110557665315e-05,
+     0.00017262119450284504,
+     0.0005876506629444805,
+     0.0006303268208501932
+    ],
+    "negative": 0,
+    "largest": 464.366965074069,
+    "assemble_ms": 11.44521008245647,
+    "H_difference": 1.2286607614442287e-07
+   },
+   "mist2_disc": {
+    "lowest": [
+     2.276110798046237e-05,
+     0.00017262118042085003,
+     0.0005876506383869252,
+     0.0006303267977326694
+    ],
+    "negative": 0,
+    "largest": 464.3669650694944,
+    "assemble_ms": 15.900811995379627,
+    "H_difference": 2.343173038785858e-09
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "ncsx p=0.90 aligned",
+   "equilibrium": "examples/ncsx_finite_beta/runs/p0.90/ncsx_p0.90_refined.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": -1,
+    "m_range": [
+     14,
+     30
+    ],
+    "j_range": [
+     3,
+     8
+    ],
+    "grid": 48
+   },
+   "harmonics": 102,
+   "unknowns": 510,
+   "zernike_order": 16,
+   "rule_elements": 3,
+   "mist": {
+    "lowest": [
+     -0.010191514041744398,
+     -0.009356057926929636,
+     -0.008253883172129236,
+     -0.00744427402670688
+    ],
+    "negative": 11,
+    "largest": 39.30739269166955,
+    "assemble_ms": 16.41795609612018,
+    "H_difference": 3.1921971368238423e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     -0.01019151585037107,
+     -0.00935608062192084,
+     -0.008253879736331014,
+     -0.00744432344832361
+    ],
+    "negative": 11,
+    "largest": 39.3073948730177,
+    "assemble_ms": 78.37562402710319,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -0.010191495788258344,
+     -0.009355888138153147,
+     -0.008253877852241262,
+     -0.007444120833184465
+    ],
+    "negative": 11,
+    "largest": 39.307394891000264,
+    "assemble_ms": 19.441321026533842,
+    "H_difference": 8.063079354196354e-07
+   },
+   "mist2_disc": {
+    "lowest": [
+     -0.010191495885593007,
+     -0.00935589092638419,
+     -0.008253877855435222,
+     -0.007444256837443512
+    ],
+    "negative": 11,
+    "largest": 39.30739489100027,
+    "assemble_ms": 19.78640106972307,
+    "H_difference": 5.028939834345607e-06
+   },
+   "mist2_rule": {
+    "lowest": [
+     -0.010191513414253645,
+     -0.009356056145087199,
+     -0.008253879679753945,
+     -0.0074443181200466325
+    ],
+    "negative": 11,
+    "largest": 39.3073948739602,
+    "assemble_ms": 20.514733041636646,
+    "H_difference": 4.819522173508487e-07
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "ncsx p=1.00 centred",
+   "equilibrium": "examples/ncsx_finite_beta/runs/p1.00/ncsx_p1.00_refined.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": -1,
+    "m_range": [
+     -8,
+     8
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 48
+   },
+   "harmonics": 85,
+   "unknowns": 425,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -0.00010811917211930989,
+     -7.123594819331911e-05,
+     0.0004035174571588907,
+     0.000507439312047262
+    ],
+    "negative": 2,
+    "largest": 463.1271315268658,
+    "assemble_ms": 12.374288984574378,
+    "H_difference": 4.2277734566021945e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -0.00010812203797660329,
+     -7.127309436184812e-05,
+     0.00040349498945976007,
+     0.0005073386919079784
+    ],
+    "negative": 2,
+    "largest": 463.1271286331252,
+    "assemble_ms": 55.82558806054294,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -0.0001081220228669778,
+     -7.127309181403011e-05,
+     0.0004034949974292543,
+     0.0005073386957331789
+    ],
+    "negative": 2,
+    "largest": 463.1271286354477,
+    "assemble_ms": 11.481347028166056,
+    "H_difference": 5.317142233723888e-08
+   },
+   "mist2_disc": {
+    "lowest": [
+     -0.00010812202658785722,
+     -7.1273097237498e-05,
+     0.00040349498428912515,
+     0.0005073386706697218
+    ],
+    "negative": 2,
+    "largest": 463.12712863290875,
+    "assemble_ms": 15.892475959844887,
+    "H_difference": 2.0521752530016312e-09
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "ncsx p=1.00 aligned",
+   "equilibrium": "examples/ncsx_finite_beta/runs/p1.00/ncsx_p1.00_refined.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": -1,
+    "m_range": [
+     14,
+     30
+    ],
+    "j_range": [
+     3,
+     8
+    ],
+    "grid": 48
+   },
+   "harmonics": 102,
+   "unknowns": 510,
+   "zernike_order": 16,
+   "rule_elements": 3,
+   "mist": {
+    "lowest": [
+     -0.010158253891259213,
+     -0.007032670230359712,
+     -0.006121162653012574,
+     -0.005976601658038864
+    ],
+    "negative": 10,
+    "largest": 37.96117412219505,
+    "assemble_ms": 16.380966058932245,
+    "H_difference": 2.6819540887009852e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     -0.010158252442372366,
+     -0.007032670261965289,
+     -0.006121166470196677,
+     -0.005976614520915378
+    ],
+    "negative": 10,
+    "largest": 37.96117571447703,
+    "assemble_ms": 78.4159799804911,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -0.010158237044526435,
+     -0.007032666386396947,
+     -0.006121166677838491,
+     -0.0059766853820326805
+    ],
+    "negative": 10,
+    "largest": 37.96117572624512,
+    "assemble_ms": 19.353476003743708,
+    "H_difference": 7.970105085807896e-07
+   },
+   "mist2_disc": {
+    "lowest": [
+     -0.010158237121970521,
+     -0.007032666387746925,
+     -0.006121166677859366,
+     -0.0059766858212252135
+    ],
+    "negative": 10,
+    "largest": 37.961175726245116,
+    "assemble_ms": 19.92311899084598,
+    "H_difference": 4.9893521186923395e-06
+   },
+   "mist2_rule": {
+    "lowest": [
+     -0.010158251409747087,
+     -0.007032670112515876,
+     -0.0061211664758342105,
+     -0.005976617512139587
+    ],
+    "negative": 10,
+    "largest": 37.96117571513269,
+    "assemble_ms": 20.56578896008432,
+    "H_difference": 4.299681625558781e-07
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "ncsx p=1.10 centred",
+   "equilibrium": "examples/ncsx_finite_beta/runs/p1.10/ncsx_p1.10_refined.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": -1,
+    "m_range": [
+     -8,
+     8
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 48
+   },
+   "harmonics": 85,
+   "unknowns": 425,
+   "zernike_order": 8,
+   "rule_elements": 2,
+   "mist": {
+    "lowest": [
+     -0.0004043761582468353,
+     -0.0001937887754344614,
+     0.0004298682561885962,
+     0.0007095359434818439
+    ],
+    "negative": 2,
+    "largest": 463.37969049746494,
+    "assemble_ms": 12.284339987672865,
+    "H_difference": 4.1165793341080495e-06
+   },
+   "mist_converged": {
+    "lowest": [
+     -0.00040440327575326523,
+     -0.00019381622943905172,
+     0.0004297504178850245,
+     0.0007095318233269985
+    ],
+    "negative": 2,
+    "largest": 463.37968777364955,
+    "assemble_ms": 55.73891394305974,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -0.00040440328371750116,
+     -0.00019381620863437033,
+     0.0004297504395394431,
+     0.0007095318494101056
+    ],
+    "negative": 2,
+    "largest": 463.3796877764683,
+    "assemble_ms": 11.483762064017355,
+    "H_difference": 9.019145847266484e-08
+   },
+   "mist2_disc": {
+    "lowest": [
+     -0.0004044032873926437,
+     -0.00019381621832890135,
+     0.00042975040414228107,
+     0.0007095318229780582
+    ],
+    "negative": 2,
+    "largest": 463.379687773446,
+    "assemble_ms": 16.014275955967605,
+    "H_difference": 1.8129205736643864e-09
+   },
+   "negative_agree": true
+  },
+  {
+   "case": "ncsx p=1.10 aligned",
+   "equilibrium": "examples/ncsx_finite_beta/runs/p1.10/ncsx_p1.10_refined.h5",
+   "boundary": "fixed",
+   "wall": null,
+   "window": {
+    "n0": -1,
+    "m_range": [
+     14,
+     30
+    ],
+    "j_range": [
+     3,
+     8
+    ],
+    "grid": 48
+   },
+   "harmonics": 102,
+   "unknowns": 510,
+   "zernike_order": 16,
+   "rule_elements": 3,
+   "mist": {
+    "lowest": [
+     -0.012392244764416355,
+     -0.00980078262002456,
+     -0.009571506676692508,
+     -0.007667898864756301
+    ],
+    "negative": 10,
+    "largest": 39.240188335616004,
+    "assemble_ms": 16.45224099047482,
+    "H_difference": 3.2463822702973533e-05
+   },
+   "mist_converged": {
+    "lowest": [
+     -0.012392255030856818,
+     -0.009800781615824903,
+     -0.009571465721413673,
+     -0.007667204559846378
+    ],
+    "negative": 10,
+    "largest": 39.24019015217382,
+    "assemble_ms": 78.42305395752192,
+    "H_difference": 0.0
+   },
+   "mist2": {
+    "lowest": [
+     -0.012392259274277477,
+     -0.009800777754519215,
+     -0.009571148508127332,
+     -0.00766716977020922
+    ],
+    "negative": 10,
+    "largest": 39.240190165185915,
+    "assemble_ms": 19.435078953392804,
+    "H_difference": 7.813552658794456e-07
+   },
+   "mist2_disc": {
+    "lowest": [
+     -0.012392259475987396,
+     -0.00980077776141501,
+     -0.00957134737697215,
+     -0.007667575386803594
+    ],
+    "negative": 10,
+    "largest": 39.24019016518592,
+    "assemble_ms": 19.994613016024232,
+    "H_difference": 4.109971528593142e-06
+   },
+   "mist2_rule": {
+    "lowest": [
+     -0.012392255065248147,
+     -0.009800781484644626,
+     -0.0095714416971251,
+     -0.007667214375980917
+    ],
+    "negative": 10,
+    "largest": 39.24019015290288,
+    "assemble_ms": 20.639819093048573,
+    "H_difference": 4.63882190950009e-07
+   },
+   "negative_agree": true
+  }
+ ],
+ "resistive_wall": [
+  {
+   "case": "tokamak n0=1",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "window": {
+    "n0": 1,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "wall": 0.5,
+   "outer": 1.0,
+   "mist": {
+    "rates": [
+     -4.344904742979968,
+     -4.5250758406875145,
+     -5.44504962743431,
+     -5.689086371796444,
+     -6.551276458391808,
+     -7.346980223288469
+    ],
+    "slowest": -16.785760938469764,
+    "growing": 0,
+    "valid": false,
+    "ideal_wall": -1.2544271721016811e-06,
+    "no_wall": -2.145935905473186e-06,
+    "difference": 3.324424384665292e-07
+   },
+   "mist_converged": {
+    "rates": [
+     -4.3449032985497205,
+     -4.525075001378486,
+     -5.445049029338147,
+     -5.689085667864214,
+     -6.5512763041473026,
+     -7.34698007330094
+    ],
+    "slowest": -16.785760378729965,
+    "growing": 0,
+    "valid": false,
+    "ideal_wall": -1.2544272260590713e-06,
+    "no_wall": -2.1459359874423145e-06,
+    "difference": 0.0
+   },
+   "mist2": {
+    "rates": [
+     -4.344903298407697,
+     -4.525075001295291,
+     -5.445049029281492,
+     -5.689085667796077,
+     -6.551276304130352,
+     -7.3469800732896235
+    ],
+    "slowest": -16.78576037862161,
+    "growing": 0,
+    "valid": false,
+    "ideal_wall": -1.2544272260654323e-06,
+    "no_wall": -2.145935987449493e-06,
+    "difference": 3.268729731331632e-11
+   },
+   "mist2_disc": {
+    "rates": [
+     -4.344903298407704,
+     -4.525075001295297,
+     -5.445049029281494,
+     -5.689085667796072,
+     -6.551276304130336,
+     -7.3469800732896
+    ],
+    "slowest": -16.785760378620793,
+    "growing": 0,
+    "valid": false,
+    "ideal_wall": -1.2544272260657017e-06,
+    "no_wall": -2.145935987450156e-06,
+    "difference": 3.2685743001081846e-11
+   }
+  },
+  {
+   "case": "tokamak n0=2",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "window": {
+    "n0": 2,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "wall": 0.5,
+   "outer": 1.0,
+   "mist": {
+    "rates": [
+     -4.20905357907309,
+     -4.838053701313014,
+     -5.558779561472645,
+     -5.827848098693791,
+     -6.111403981102634,
+     -7.085493713940281
+    ],
+    "slowest": -15.284979259548294,
+    "growing": 0,
+    "valid": false,
+    "ideal_wall": -9.111860080980825e-07,
+    "no_wall": -9.11194565500165e-07,
+    "difference": 2.450454650304579e-07
+   },
+   "mist_converged": {
+    "rates": [
+     -4.2090527635491135,
+     -4.838052672400488,
+     -5.558778199319256,
+     -5.8278476883447405,
+     -6.111403748327321,
+     -7.0854936730139935
+    ],
+    "slowest": -15.284978894325155,
+    "growing": 0,
+    "valid": false,
+    "ideal_wall": -9.111852441912961e-07,
+    "no_wall": -9.111938027944483e-07,
+    "difference": 0.0
+   },
+   "mist2": {
+    "rates": [
+     -4.209052763465997,
+     -4.838052672298041,
+     -5.558778199182117,
+     -5.827847688306284,
+     -6.11140374830448,
+     -7.0854936730114995
+    ],
+    "slowest": -15.284978894236058,
+    "growing": 0,
+    "valid": false,
+    "ideal_wall": -9.111852459318502e-07,
+    "no_wall": -9.111938045319108e-07,
+    "difference": 2.4670709919405454e-11
+   },
+   "mist2_disc": {
+    "rates": [
+     -4.2090527634659995,
+     -4.838052672298037,
+     -5.558778199182114,
+     -5.827847688306277,
+     -6.111403748304484,
+     -7.085493673011493
+    ],
+    "slowest": -15.284978894236062,
+    "growing": 0,
+    "valid": false,
+    "ideal_wall": -9.111852459332753e-07,
+    "no_wall": -9.111938045468457e-07,
+    "difference": 2.467137605322023e-11
+   }
+  },
+  {
+   "case": "tokamak n0=3",
+   "equilibrium": "examples/free_boundary/tokamak/tokamak_opt.h5",
+   "window": {
+    "n0": 3,
+    "m_range": [
+     -10,
+     10
+    ],
+    "j_range": [
+     0,
+     0
+    ],
+    "grid": 64
+   },
+   "wall": 0.5,
+   "outer": 1.0,
+   "mist": {
+    "rates": [
+     -4.315690207543495,
+     -5.231387113845858,
+     -5.485960939127159,
+     -5.991037857576228,
+     -6.364173543172869,
+     -7.217861904905552
+    ],
+    "slowest": -15.41548737142964,
+    "growing": 0,
+    "valid": false,
+    "ideal_wall": -4.029809352996011e-06,
+    "no_wall": -4.031020890684361e-06,
+    "difference": 2.6054171087253053e-07
+   },
+   "mist_converged": {
+    "rates": [
+     -4.315689522216495,
+     -5.2313863730428904,
+     -5.485959509805882,
+     -5.991037356000467,
+     -6.3641733759984875,
+     -7.217861794071635
+    ],
+    "slowest": -15.415486993564299,
+    "growing": 0,
+    "valid": false,
+    "ideal_wall": -4.029809421838391e-06,
+    "no_wall": -4.031020959189248e-06,
+    "difference": 0.0
+   },
+   "mist2": {
+    "rates": [
+     -4.315689522146425,
+     -5.231386372969721,
+     -5.48595950966332,
+     -5.991037355952976,
+     -6.364173375984224,
+     -7.2178617940633885
+    ],
+    "slowest": -15.415486993472019,
+    "growing": 0,
+    "valid": false,
+    "ideal_wall": -4.029809421857327e-06,
+    "no_wall": -4.031020959206307e-06,
+    "difference": 2.5986768292796114e-11
+   },
+   "mist2_disc": {
+    "rates": [
+     -4.315689522146428,
+     -5.231386372969726,
+     -5.485959509663321,
+     -5.991037355952974,
+     -6.364173375984217,
+     -7.217861794063386
+    ],
+    "slowest": -15.415486993472019,
+    "growing": 0,
+    "valid": false,
+    "ideal_wall": -4.0298094218560565e-06,
+    "no_wall": -4.031020959207759e-06,
+    "difference": 2.598665727049365e-11
+   }
+  },
+  {
+   "case": "w7x_vacuum n0=1",
+   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "window": {
+    "n0": 1,
+    "m_range": [
+     -6,
+     6
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 64
+   },
+   "wall": 0.5,
+   "outer": 1.0,
+   "mist": {
+    "rates": [
+     -9.648465789934631,
+     -9.69954209230204,
+     -9.856470879945856,
+     -10.068770394728968,
+     -10.708725155537289,
+     -10.760324328387528
+    ],
+    "slowest": -24.813178769326157,
+    "growing": 0,
+    "valid": false,
+    "ideal_wall": -1.883803642972107e-05,
+    "no_wall": -2.150216878984656e-05,
+    "difference": 3.990108901508194e-06
+   },
+   "mist_converged": {
+    "rates": [
+     -9.64843471588823,
+     -9.699511184413572,
+     -9.85643566820527,
+     -10.068730219398894,
+     -10.70868966451484,
+     -10.76029187779324
+    ],
+    "slowest": -24.81317149856573,
+    "growing": 0,
+    "valid": false,
+    "ideal_wall": -1.8838146651516755e-05,
+    "no_wall": -2.1502301570606725e-05,
+    "difference": 0.0
+   },
+   "mist2": {
+    "rates": [
+     -9.648434727045519,
+     -9.699511238142659,
+     -9.85643589612127,
+     -10.068730434272984,
+     -10.708690648447202,
+     -10.760291910371341
+    ],
+    "slowest": -24.81317149908086,
+    "growing": 0,
+    "valid": false,
+    "ideal_wall": -1.883814664549133e-05,
+    "no_wall": -2.150230156670668e-05,
+    "difference": 9.188167693352511e-08
+   },
+   "mist2_disc": {
+    "rates": [
+     -9.648434712813126,
+     -9.699511182191369,
+     -9.856435668326071,
+     -10.068730218847882,
+     -10.708689676260155,
+     -10.76029187527985
+    ],
+    "slowest": -24.813171497751778,
+    "growing": 0,
+    "valid": false,
+    "ideal_wall": -1.8838146662102495e-05,
+    "no_wall": -2.1502301582093634e-05,
+    "difference": 1.0968024266588827e-09
+   }
+  },
+  {
+   "case": "w7x_vacuum n0=2",
+   "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+   "window": {
+    "n0": 2,
+    "m_range": [
+     -6,
+     6
+    ],
+    "j_range": [
+     -2,
+     2
+    ],
+    "grid": 64
+   },
+   "wall": 0.5,
+   "outer": 1.0,
+   "mist": {
+    "rates": [
+     -9.537423231696312,
+     -9.71540288662947,
+     -9.793940708726424,
+     -10.191101333405939,
+     -10.610124664668946,
+     -10.75966201110031
+    ],
+    "slowest": -24.079042317647886,
+    "growing": 0,
+    "valid": true,
+    "ideal_wall": 0.0022072589448850063,
+    "no_wall": 0.0022060620181548886,
+    "difference": 4.074360723693715e-06
+   },
+   "mist_converged": {
+    "rates": [
+     -9.537394818378655,
+     -9.715368717586477,
+     -9.793907134568204,
+     -10.19105981135211,
+     -10.610088891470257,
+     -10.759629693813958
+    ],
+    "slowest": -24.079041672462814,
+    "growing": 0,
+    "valid": true,
+    "ideal_wall": 0.0022072577049352224,
+    "no_wall": 0.002206060805979426,
+    "difference": 0.0
+   },
+   "mist2": {
+    "rates": [
+     -9.53739484292152,
+     -9.715368913279317,
+     -9.793907225395017,
+     -10.19106000628391,
+     -10.61008987995597,
+     -10.759629704235033
+    ],
+    "slowest": -24.07904167252233,
+    "growing": 0,
+    "valid": true,
+    "ideal_wall": 0.002207258132084099,
+    "no_wall": 0.002206061232423905,
+    "difference": 9.316469662401516e-08
+   },
+   "mist2_disc": {
+    "rates": [
+     -9.537394815966868,
+     -9.715368717299746,
+     -9.793907132677644,
+     -10.191059810350575,
+     -10.610088903246705,
+     -10.759629690976153
+    ],
+    "slowest": -24.079041672310233,
+    "growing": 0,
+    "valid": true,
+    "ideal_wall": 0.0022072581300489153,
+    "no_wall": 0.0022060612303888643,
+    "difference": 1.1099292596128407e-09
+   }
+  }
+ ]
+}

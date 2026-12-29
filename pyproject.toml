@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mist"
+version = "0.7.0"
+description = "MIST (MRxMHD Interface STability): linear MHD stability (ideal and tearing modes) of stepped-pressure MRxMHD equilibria, differentiable in JAX"
+readme = "README.md"
+authors = [{name = "Arunav Kumar", email = "arunavk@mit.edu"}]
+license = {text = "MIT"}
+requires-python = ">=3.10"
+keywords = ["plasma physics", "magnetohydrodynamics", "MRxMHD", "stellarator", "tokamak", "stability", "JAX"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = ["jax>=0.4.30", "numpy", "scipy", "h5py", "matplotlib", "tomli; python_version < '3.11'"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+gpu = ["jax[cuda12]"]  # CUDA 12 build of JAX for NVIDIA GPUs
+mpi = ["mpi4py"]  # mist.blocks: assembly of large problems shared among MPI ranks
+# SPECTRE (https://gitlab.com/spectre-eq/spectre) is installed from source; see README.
+
+[project.urls]
+Repository = "https://github.com/arunav2123/MIST"
+Documentation = "https://github.com/arunav2123/MIST/blob/main/docs/mist_user_guide.pdf"
+
+[project.scripts]
+mist = "mist.cli:main"
+mist2 = "mist2.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: assembles full operators (tens of seconds)", "mpi: starts mpirun with three ranks", "spectre: needs SPECTRE and the NCSX runs (examples/ncsx_finite_beta)"]

@@ -1,0 +1,9 @@
+'../ncsx_finite_beta/runs/p1.00/ncsx_p1.00_refined.h5'   ! equilibrium file
+10 1 32                    ! k_w (helical wells), kth (1: most unstable), then m
+T F                        ! l_geom_input, l_tokamak_input
+2                          ! number of starting toroidal angles
+0.0 60.0                   ! zeta_0 (degrees)
+3                          ! number of starting poloidal angles
+0.0 90.0 180.0             ! theta_0 (degrees)
+5                          ! number of surfaces
+1 2 3 4 5                  ! interfaces

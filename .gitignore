@@ -1,0 +1,34 @@
+# environments and third-party sources
+.venv/
+external/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# LaTeX build files
+docs/*.aux
+docs/*.log
+docs/*.out
+docs/*.toc
+
+# batch scripts and environment files of a particular cluster, and run output
+*.sbatch
+slurm/
+examples/env.sh
+*.out
+run*.log
+xs_fixb/
+hessian.npz
+
+# local working files
+docs/technical_notes.md
+examples/*/README.md
+audit/
+*.jsonl
+
+# figures are kept as PDF only
+examples/**/*.png

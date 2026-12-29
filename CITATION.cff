@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use MIST, please cite it with the data below."
+title: "MIST: MRxMHD Interface STability"
+abstract: "Linear MHD stability of stepped-pressure, multi-region relaxed MHD (MRxMHD) equilibria, differentiable in JAX."
+type: software
+authors:
+  - family-names: Kumar
+    given-names: Arunav
+    affiliation: "MIT Plasma Science and Fusion Center"
+    email: arunavk@mit.edu
+version: "mist 0.7.0, mist2 2.5.0"
+date-released: "2026-12-28"
+license: MIT
+repository-code: "https://github.com/arunav2123/MIST"
+keywords:
+  - plasma physics
+  - magnetohydrodynamics
+  - MRxMHD
+  - stellarator
+  - stability
+  - JAX

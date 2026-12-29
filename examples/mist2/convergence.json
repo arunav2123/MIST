@@ -1,0 +1,1658 @@
+{
+ "w7x_fixed": {
+  "equilibrium": "examples/free_boundary/w7x_vacuum/w7x_vacuum_opt.h5",
+  "boundary": "fixed",
+  "window": {
+   "n0": 2,
+   "m_range": [
+    -6,
+    6
+   ],
+   "j_range": [
+    -2,
+    2
+   ],
+   "grid": 64
+  },
+  "harmonics": 65,
+  "unknowns": 65,
+  "device": "cuda:0",
+  "reference": {
+   "order": 12,
+   "elements": 4,
+   "axis_radius": 0.01,
+   "axis_elements": 8,
+   "zernike_order": 8,
+   "lambda_min": 0.002215085799053793,
+   "assemble_ms": 36.45486896857619
+  },
+  "floor": 1.4590328945018882e-11,
+  "axis": {
+   "Zernike, default order": {
+    "zernike_order": 8
+   },
+   "Zernike, order 12": {
+    "axis_order": 12,
+    "zernike_order": 12
+   },
+   "disc 0.1 + 3 elements": {
+    "axis_order": 6,
+    "axis_radius": 0.1,
+    "axis_elements": 3,
+    "zernike_order": 6
+   },
+   "disc 0.03 + 4 elements": {
+    "axis_order": 6,
+    "axis_radius": 0.03,
+    "axis_elements": 4,
+    "zernike_order": 6
+   },
+   "disc 0.03 + 6 elements": {
+    "axis_order": 6,
+    "axis_radius": 0.03,
+    "axis_elements": 6,
+    "zernike_order": 6
+   }
+  },
+  "mist": [
+   {
+    "steps": 14,
+    "cut": 0.01,
+    "lambda_min": 0.0022150871690594333,
+    "error": 6.184887468840827e-07,
+    "assemble_ms": 7.227482041344047
+   },
+   {
+    "steps": 28,
+    "cut": 0.01,
+    "lambda_min": 0.0022150872426415914,
+    "error": 6.517073960488062e-07,
+    "assemble_ms": 9.441041038371623
+   },
+   {
+    "steps": 56,
+    "cut": 0.01,
+    "lambda_min": 0.002215087257577711,
+    "error": 6.584503040585332e-07,
+    "assemble_ms": 13.996830093674362
+   },
+   {
+    "steps": 112,
+    "cut": 0.01,
+    "lambda_min": 0.00221508725870173,
+    "error": 6.589577421500792e-07,
+    "assemble_ms": 22.444874979555607
+   },
+   {
+    "steps": 224,
+    "cut": 0.01,
+    "lambda_min": 0.0022150872587806906,
+    "error": 6.589933889689092e-07,
+    "assemble_ms": 38.87809405568987
+   },
+   {
+    "steps": 448,
+    "cut": 0.01,
+    "lambda_min": 0.002215087258790921,
+    "error": 6.589980074966917e-07,
+    "assemble_ms": 70.33020991366357
+   },
+   {
+    "steps": 14,
+    "cut": 0.001,
+    "lambda_min": 0.0022150901541974966,
+    "error": 1.9661286734251604e-06,
+    "assemble_ms": 8.143050014041364
+   },
+   {
+    "steps": 28,
+    "cut": 0.001,
+    "lambda_min": 0.002215086086932248,
+    "error": 1.299626655182351e-07,
+    "assemble_ms": 10.338783962652087
+   },
+   {
+    "steps": 56,
+    "cut": 0.001,
+    "lambda_min": 0.002215085830269929,
+    "error": 1.4092517819364048e-08,
+    "assemble_ms": 15.058203018270433
+   },
+   {
+    "steps": 112,
+    "cut": 0.001,
+    "lambda_min": 0.002215085814385809,
+    "error": 6.921635264944825e-09,
+    "assemble_ms": 24.367685080505908
+   },
+   {
+    "steps": 224,
+    "cut": 0.001,
+    "lambda_min": 0.002215085813397748,
+    "error": 6.475575187181448e-09,
+    "assemble_ms": 41.682376991957426
+   },
+   {
+    "steps": 448,
+    "cut": 0.001,
+    "lambda_min": 0.0022150858133438583,
+    "error": 6.451246870042837e-09,
+    "assemble_ms": 70.13455196283758
+   },
+   {
+    "steps": 14,
+    "cut": 0.0001,
+    "lambda_min": 0.0022151010303220566,
+    "error": 6.8761527296512526e-06,
+    "assemble_ms": 7.9739909851923585
+   },
+   {
+    "steps": 28,
+    "cut": 0.0001,
+    "lambda_min": 0.0022150868468346083,
+    "error": 4.7302042016639234e-07,
+    "assemble_ms": 10.405821027234197
+   },
+   {
+    "steps": 56,
+    "cut": 0.0001,
+    "lambda_min": 0.0022150858649638778,
+    "error": 2.9755093278183153e-08,
+    "assemble_ms": 15.210981015115976
+   },
+   {
+    "steps": 112,
+    "cut": 0.0001,
+    "lambda_min": 0.0022150858033036383,
+    "error": 1.918591729932473e-09,
+    "assemble_ms": 22.548370994627476
+   },
+   {
+    "steps": 224,
+    "cut": 0.0001,
+    "lambda_min": 0.0022150857994524416,
+    "error": 1.7996981682699698e-10,
+    "assemble_ms": 38.87898498214781
+   },
+   {
+    "steps": 448,
+    "cut": 0.0001,
+    "lambda_min": 0.002215085799210764,
+    "error": 7.086442543879912e-11,
+    "assemble_ms": 70.36285300273448
+   },
+   {
+    "steps": 14,
+    "cut": 1e-05,
+    "lambda_min": 0.002215120940420591,
+    "error": 1.5864562362688517e-05,
+    "assemble_ms": 7.968059973791242
+   },
+   {
+    "steps": 28,
+    "cut": 1e-05,
+    "lambda_min": 0.0022150884499288633,
+    "error": 1.1967369712984066e-06,
+    "assemble_ms": 10.52573707420379
+   },
+   {
+    "steps": 56,
+    "cut": 1e-05,
+    "lambda_min": 0.002215085967739152,
+    "error": 7.615296859775356e-08,
+    "assemble_ms": 15.13617008458823
+   },
+   {
+    "steps": 112,
+    "cut": 1e-05,
+    "lambda_min": 0.0022150858095996728,
+    "error": 4.760934979586295e-09,
+    "assemble_ms": 22.61162002105266
+   },
+   {
+    "steps": 224,
+    "cut": 1e-05,
+    "lambda_min": 0.0022150857997056505,
+    "error": 2.9428082193305727e-10,
+    "assemble_ms": 39.71603501122445
+   },
+   {
+    "steps": 448,
+    "cut": 1e-05,
+    "lambda_min": 0.002215085799086112,
+    "error": 1.4590328945018882e-11,
+    "assemble_ms": 70.15224499627948
+   }
+  ],
+  "mist2": [
+   {
+    "axis": "Zernike, default order",
+    "elements": 1,
+    "order": 4,
+    "lambda_min": 0.002215312077216655,
+    "error": 0.0001021532271836545,
+    "assemble_ms": 4.984157043509185
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 1,
+    "order": 6,
+    "lambda_min": 0.002215108872106142,
+    "error": 1.0416324441653302e-05,
+    "assemble_ms": 5.6315300753340125
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 1,
+    "order": 8,
+    "lambda_min": 0.0022150868697606314,
+    "error": 4.833703681761392e-07,
+    "assemble_ms": 6.17297098506242
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 1,
+    "order": 10,
+    "lambda_min": 0.002215085830292721,
+    "error": 1.4102807366356274e-08,
+    "assemble_ms": 7.092577056027949
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 1,
+    "order": 12,
+    "lambda_min": 0.0022150858016288183,
+    "error": 1.1624945450705582e-09,
+    "assemble_ms": 7.615104084834456
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 2,
+    "order": 4,
+    "lambda_min": 0.002215112568240042,
+    "error": 1.2084943283197092e-05,
+    "assemble_ms": 6.137765012681484
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 2,
+    "order": 6,
+    "lambda_min": 0.0022150862336091526,
+    "error": 1.961799220850935e-07,
+    "assemble_ms": 7.060206029564142
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 2,
+    "order": 8,
+    "lambda_min": 0.0022150858040387174,
+    "error": 2.2504429431080553e-09,
+    "assemble_ms": 8.294505998492241
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 2,
+    "order": 10,
+    "lambda_min": 0.0022150858011078427,
+    "error": 9.273002365972616e-10,
+    "assemble_ms": 9.946624981239438
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 2,
+    "order": 12,
+    "lambda_min": 0.0022150858010977796,
+    "error": 9.227572039804954e-10,
+    "assemble_ms": 11.040598968975246
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 4,
+    "order": 4,
+    "lambda_min": 0.0022150866777597145,
+    "error": 3.9669159623834105e-07,
+    "assemble_ms": 6.8308430491015315
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 4,
+    "order": 6,
+    "lambda_min": 0.0022150858026134088,
+    "error": 1.6069876540569794e-09,
+    "assemble_ms": 9.294714080169797
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 4,
+    "order": 8,
+    "lambda_min": 0.00221508580109619,
+    "error": 9.220397778619827e-10,
+    "assemble_ms": 12.679954059422016
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 4,
+    "order": 10,
+    "lambda_min": 0.0022150858010967452,
+    "error": 9.222902441763381e-10,
+    "assemble_ms": 14.903331059031188
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 4,
+    "order": 12,
+    "lambda_min": 0.0022150858010958558,
+    "error": 9.218887875306336e-10,
+    "assemble_ms": 16.700592008419335
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 1,
+    "order": 4,
+    "lambda_min": 0.00221531207602589,
+    "error": 0.00010215268961299984,
+    "assemble_ms": 6.2264419393613935
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 1,
+    "order": 6,
+    "lambda_min": 0.0022151088709133184,
+    "error": 1.0415785941741973e-05,
+    "assemble_ms": 6.84941909275949
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 1,
+    "order": 8,
+    "lambda_min": 0.002215086868565292,
+    "error": 4.828307325066561e-07,
+    "assemble_ms": 7.4431090615689754
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 1,
+    "order": 10,
+    "lambda_min": 0.0022150858290990645,
+    "error": 1.3563931311466604e-08,
+    "assemble_ms": 8.369027054868639
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 1,
+    "order": 12,
+    "lambda_min": 0.002215085800438008,
+    "error": 6.249034623095895e-10,
+    "assemble_ms": 9.069719002582133
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 2,
+    "order": 4,
+    "lambda_min": 0.002215112567050494,
+    "error": 1.2084406261880787e-05,
+    "assemble_ms": 7.572754053398967
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 2,
+    "order": 6,
+    "lambda_min": 0.0022150862324196077,
+    "error": 1.95642902323101e-07,
+    "assemble_ms": 8.499522926285863
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 2,
+    "order": 8,
+    "lambda_min": 0.0022150858028475665,
+    "error": 1.7126982054804785e-09,
+    "assemble_ms": 9.362973039969802
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 2,
+    "order": 10,
+    "lambda_min": 0.0022150857999130888,
+    "error": 3.87928800194004e-10,
+    "assemble_ms": 11.29813608713448
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 2,
+    "order": 12,
+    "lambda_min": 0.002215085799902716,
+    "error": 3.8324610152074e-10,
+    "assemble_ms": 12.180901016108692
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 4,
+    "order": 4,
+    "lambda_min": 0.002215086676570095,
+    "error": 3.961545427255686e-07,
+    "assemble_ms": 8.302089991047978
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 4,
+    "order": 6,
+    "lambda_min": 0.002215085801424404,
+    "error": 1.0702119190852954e-09,
+    "assemble_ms": 10.418605990707874
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 4,
+    "order": 8,
+    "lambda_min": 0.0022150857999062405,
+    "error": 3.848372731596328e-10,
+    "assemble_ms": 14.101907960139215
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 4,
+    "order": 10,
+    "lambda_min": 0.002215085799903801,
+    "error": 3.8373593191920463e-10,
+    "assemble_ms": 16.150736017152667
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 4,
+    "order": 12,
+    "lambda_min": 0.0022150857999031267,
+    "error": 3.834315087658524e-10,
+    "assemble_ms": 17.88685191422701
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 1,
+    "order": 4,
+    "lambda_min": 0.002215312074059362,
+    "error": 0.00010215180182449046,
+    "assemble_ms": 7.017955998890102
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 1,
+    "order": 6,
+    "lambda_min": 0.002215108870083948,
+    "error": 1.0415411522579632e-05,
+    "assemble_ms": 9.87672305200249
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 1,
+    "order": 8,
+    "lambda_min": 0.0022150868677361067,
+    "error": 4.82456397055131e-07,
+    "assemble_ms": 11.563125997781754
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 1,
+    "order": 10,
+    "lambda_min": 0.0022150858282680035,
+    "error": 1.3188748981818321e-08,
+    "assemble_ms": 14.986186986789107
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 1,
+    "order": 12,
+    "lambda_min": 0.002215085799603774,
+    "error": 2.4828872291493553e-10,
+    "assemble_ms": 16.912913997657597
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 2,
+    "order": 4,
+    "lambda_min": 0.0022151125650891816,
+    "error": 1.2083520827932404e-05,
+    "assemble_ms": 8.15234798938036
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 2,
+    "order": 6,
+    "lambda_min": 0.00221508623158494,
+    "error": 1.952660917403648e-07,
+    "assemble_ms": 11.333863018080592
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 2,
+    "order": 8,
+    "lambda_min": 0.002215085802015171,
+    "error": 1.3369134688190343e-09,
+    "assemble_ms": 13.652099063619971
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 2,
+    "order": 10,
+    "lambda_min": 0.002215085799081621,
+    "error": 1.2562839657448421e-11,
+    "assemble_ms": 17.93645601719618
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 2,
+    "order": 12,
+    "lambda_min": 0.0022150857990717123,
+    "error": 8.089751091233666e-12,
+    "assemble_ms": 20.2497320715338
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 4,
+    "order": 4,
+    "lambda_min": 0.002215086674606158,
+    "error": 3.9526792394717347e-07,
+    "assemble_ms": 8.844834985211492
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 4,
+    "order": 6,
+    "lambda_min": 0.0022150858005915977,
+    "error": 6.942415531341339e-10,
+    "assemble_ms": 13.536811107769608
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 4,
+    "order": 8,
+    "lambda_min": 0.0022150857990735967,
+    "error": 8.94040397270146e-12,
+    "assemble_ms": 18.082862021401525
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 4,
+    "order": 10,
+    "lambda_min": 0.0022150857990728932,
+    "error": 8.62265814305374e-12,
+    "assemble_ms": 22.58524007629603
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 4,
+    "order": 12,
+    "lambda_min": 0.0022150857990772678,
+    "error": 1.0597744903861894e-11,
+    "assemble_ms": 23.430485976859927
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 1,
+    "order": 4,
+    "lambda_min": 0.0022153120749156714,
+    "error": 0.00010215218840503582,
+    "assemble_ms": 7.326908991672099
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 1,
+    "order": 6,
+    "lambda_min": 0.0022151088700628637,
+    "error": 1.0415402003971508e-05,
+    "assemble_ms": 10.325821000151336
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 1,
+    "order": 8,
+    "lambda_min": 0.002215086867717319,
+    "error": 4.824479151732675e-07,
+    "assemble_ms": 14.616969972848892
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 1,
+    "order": 10,
+    "lambda_min": 0.002215085828254126,
+    "error": 1.3182483993290361e-08,
+    "assemble_ms": 17.50169589649886
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 1,
+    "order": 12,
+    "lambda_min": 0.0022150857995870085,
+    "error": 2.40719888466856e-10,
+    "assemble_ms": 18.73550401069224
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 2,
+    "order": 4,
+    "lambda_min": 0.0022151125659415393,
+    "error": 1.20839056245714e-05,
+    "assemble_ms": 8.498511044308543
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 2,
+    "order": 6,
+    "lambda_min": 0.002215086231566963,
+    "error": 1.952579760100548e-07,
+    "assemble_ms": 11.737685068510473
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 2,
+    "order": 8,
+    "lambda_min": 0.0022150858019971517,
+    "error": 1.3287786426730008e-09,
+    "assemble_ms": 16.364167910069227
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 2,
+    "order": 10,
+    "lambda_min": 0.0022150857990636823,
+    "error": 4.4644288266226795e-12,
+    "assemble_ms": 20.265701925382018
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 2,
+    "order": 12,
+    "lambda_min": 0.002215085799055954,
+    "error": 9.756639940405876e-13,
+    "assemble_ms": 22.984924027696252
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 4,
+    "order": 4,
+    "lambda_min": 0.00221508667545709,
+    "error": 3.956520768788607e-07,
+    "assemble_ms": 9.175589075312018
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 4,
+    "order": 6,
+    "lambda_min": 0.0022150858005745453,
+    "error": 6.865432666813831e-10,
+    "assemble_ms": 14.028680045157671
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 4,
+    "order": 8,
+    "lambda_min": 0.0022150857990536495,
+    "error": 6.483702463810914e-14,
+    "assemble_ms": 21.043770015239716
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 4,
+    "order": 10,
+    "lambda_min": 0.0022150857990545915,
+    "error": 3.603783937933258e-13,
+    "assemble_ms": 22.840864025056362
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 4,
+    "order": 12,
+    "lambda_min": 0.002215085799055406,
+    "error": 7.280842595491777e-13,
+    "assemble_ms": 28.697418048977852
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 1,
+    "order": 4,
+    "lambda_min": 0.002215312075164745,
+    "error": 0.00010215230084931193,
+    "assemble_ms": 8.003466064110398
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 1,
+    "order": 6,
+    "lambda_min": 0.0022151088700652906,
+    "error": 1.0415403099761633e-05,
+    "assemble_ms": 11.192415957339108
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 1,
+    "order": 8,
+    "lambda_min": 0.002215086867719214,
+    "error": 4.824487707111302e-07,
+    "assemble_ms": 15.261626918800175
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 1,
+    "order": 10,
+    "lambda_min": 0.0022150858282491263,
+    "error": 1.3180226909881299e-08,
+    "assemble_ms": 21.622603060677648
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 1,
+    "order": 12,
+    "lambda_min": 0.002215085799587414,
+    "error": 2.4090307526591914e-10,
+    "assemble_ms": 29.26392701920122
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 2,
+    "order": 4,
+    "lambda_min": 0.002215112566189,
+    "error": 1.2084017340763253e-05,
+    "assemble_ms": 9.152656071819365
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 2,
+    "order": 6,
+    "lambda_min": 0.002215086231567047,
+    "error": 1.9525801397968223e-07,
+    "assemble_ms": 12.49655697029084
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 2,
+    "order": 8,
+    "lambda_min": 0.0022150858019993145,
+    "error": 1.3297549728008562e-09,
+    "assemble_ms": 17.073566908948123
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 2,
+    "order": 10,
+    "lambda_min": 0.002215085799064563,
+    "error": 4.8621107140434106e-12,
+    "assemble_ms": 24.501107051037252
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 2,
+    "order": 12,
+    "lambda_min": 0.002215085799054871,
+    "error": 4.867217739956686e-13,
+    "assemble_ms": 32.539619016461074
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 4,
+    "order": 4,
+    "lambda_min": 0.002215086675704061,
+    "error": 3.9576357191428713e-07,
+    "assemble_ms": 9.82868205755949
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 4,
+    "order": 6,
+    "lambda_min": 0.0022150858005750003,
+    "error": 6.867486579409388e-10,
+    "assemble_ms": 14.779937919229269
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 4,
+    "order": 8,
+    "lambda_min": 0.002215085799056995,
+    "error": 1.4455103780619538e-12,
+    "assemble_ms": 21.672938019037247
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 4,
+    "order": 10,
+    "lambda_min": 0.002215085799053491,
+    "error": 1.3644640972643174e-13,
+    "assemble_ms": 26.624955935403705
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 4,
+    "order": 12,
+    "lambda_min": 0.002215085799053108,
+    "error": 3.093081346605686e-13,
+    "assemble_ms": 38.05033094249666
+   }
+  ]
+ },
+ "ncsx": {
+  "equilibrium": "examples/ncsx_finite_beta/runs/p1.00/ncsx_p1.00_refined.h5",
+  "boundary": "fixed",
+  "window": {
+   "n0": -1,
+   "m_range": [
+    -8,
+    8
+   ],
+   "j_range": [
+    -2,
+    2
+   ],
+   "grid": 48
+  },
+  "harmonics": 85,
+  "unknowns": 425,
+  "device": "cuda:0",
+  "reference": {
+   "order": 12,
+   "elements": 4,
+   "axis_radius": 0.01,
+   "axis_elements": 8,
+   "zernike_order": 8,
+   "lambda_min": -0.00010812203575157913,
+   "assemble_ms": 79.97807103674859
+  },
+  "floor": 2.73483680146569e-10,
+  "axis": {
+   "Zernike, default order": {
+    "zernike_order": 8
+   },
+   "Zernike, order 12": {
+    "axis_order": 12,
+    "zernike_order": 12
+   },
+   "disc 0.1 + 3 elements": {
+    "axis_order": 6,
+    "axis_radius": 0.1,
+    "axis_elements": 3,
+    "zernike_order": 6
+   },
+   "disc 0.03 + 4 elements": {
+    "axis_order": 6,
+    "axis_radius": 0.03,
+    "axis_elements": 4,
+    "zernike_order": 6
+   },
+   "disc 0.03 + 6 elements": {
+    "axis_order": 6,
+    "axis_radius": 0.03,
+    "axis_elements": 6,
+    "zernike_order": 6
+   }
+  },
+  "mist": [
+   {
+    "steps": 14,
+    "cut": 0.01,
+    "lambda_min": -0.00010811917211930989,
+    "error": 2.6485186385261095e-05,
+    "assemble_ms": 12.195579009130597
+   },
+   {
+    "steps": 28,
+    "cut": 0.01,
+    "lambda_min": -0.00010811857744123572,
+    "error": 3.198524999425967e-05,
+    "assemble_ms": 18.539874930866063
+   },
+   {
+    "steps": 56,
+    "cut": 0.01,
+    "lambda_min": -0.00010811851886105942,
+    "error": 3.2527046824992745e-05,
+    "assemble_ms": 31.539171002805233
+   },
+   {
+    "steps": 112,
+    "cut": 0.01,
+    "lambda_min": -0.00010811851482180214,
+    "error": 3.2564405141877195e-05,
+    "assemble_ms": 55.94724207185209
+   },
+   {
+    "steps": 224,
+    "cut": 0.01,
+    "lambda_min": -0.000108118514542432,
+    "error": 3.25669889827962e-05,
+    "assemble_ms": 103.89474499970675
+   },
+   {
+    "steps": 448,
+    "cut": 0.01,
+    "lambda_min": -0.00010811851453055446,
+    "error": 3.256709883592279e-05,
+    "assemble_ms": 196.0040139965713
+   },
+   {
+    "steps": 14,
+    "cut": 0.001,
+    "lambda_min": -0.00010812208844372777,
+    "error": 4.873395906823674e-07,
+    "assemble_ms": 13.5367710608989
+   },
+   {
+    "steps": 28,
+    "cut": 0.001,
+    "lambda_min": -0.00010812214735207244,
+    "error": 1.0321715877559257e-06,
+    "assemble_ms": 20.23782895412296
+   },
+   {
+    "steps": 56,
+    "cut": 0.001,
+    "lambda_min": -0.00010812201410784631,
+    "error": 2.0017873936239994e-07,
+    "assemble_ms": 33.84439193177968
+   },
+   {
+    "steps": 112,
+    "cut": 0.001,
+    "lambda_min": -0.00010812200144962435,
+    "error": 3.1725220983602753e-07,
+    "assemble_ms": 55.92533096205443
+   },
+   {
+    "steps": 224,
+    "cut": 0.001,
+    "lambda_min": -0.00010812200062230034,
+    "error": 3.249039711716861e-07,
+    "assemble_ms": 103.78916596528143
+   },
+   {
+    "steps": 448,
+    "cut": 0.001,
+    "lambda_min": -0.0001081220005543885,
+    "error": 3.255320747408419e-07,
+    "assemble_ms": 195.98824402783066
+   },
+   {
+    "steps": 14,
+    "cut": 0.0001,
+    "lambda_min": -0.00010811952481917931,
+    "error": 2.322313284575106e-05,
+    "assemble_ms": 13.379313983023167
+   },
+   {
+    "steps": 28,
+    "cut": 0.0001,
+    "lambda_min": -0.00010812225652952326,
+    "error": 2.0419329196386116e-06,
+    "assemble_ms": 19.126701983623207
+   },
+   {
+    "steps": 56,
+    "cut": 0.0001,
+    "lambda_min": -0.0001081220705282275,
+    "error": 3.216425599195105e-07,
+    "assemble_ms": 31.49275400210172
+   },
+   {
+    "steps": 112,
+    "cut": 0.0001,
+    "lambda_min": -0.00010812203797660329,
+    "error": 2.0578822201855473e-08,
+    "assemble_ms": 56.01887800730765
+   },
+   {
+    "steps": 224,
+    "cut": 0.0001,
+    "lambda_min": -0.00010812203556099884,
+    "error": 1.762640589042519e-09,
+    "assemble_ms": 103.84163504932076
+   },
+   {
+    "steps": 448,
+    "cut": 0.0001,
+    "lambda_min": -0.0001081220354179184,
+    "error": 3.085964150884024e-09,
+    "assemble_ms": 196.35607907548547
+   },
+   {
+    "steps": 14,
+    "cut": 1e-05,
+    "lambda_min": -0.00010811448912256483,
+    "error": 6.979732634371238e-05,
+    "assemble_ms": 13.38241994380951
+   },
+   {
+    "steps": 28,
+    "cut": 1e-05,
+    "lambda_min": -0.00010812215699149736,
+    "error": 1.1213247825825334e-06,
+    "assemble_ms": 20.253069000318646
+   },
+   {
+    "steps": 56,
+    "cut": 1e-05,
+    "lambda_min": -0.00010812210728845718,
+    "error": 6.616308836360218e-07,
+    "assemble_ms": 33.81763200741261
+   },
+   {
+    "steps": 112,
+    "cut": 1e-05,
+    "lambda_min": -0.00010812204172570116,
+    "error": 5.525351043367266e-08,
+    "assemble_ms": 56.02868599817157
+   },
+   {
+    "steps": 224,
+    "cut": 1e-05,
+    "lambda_min": -0.00010812203615402023,
+    "error": 3.722100627712166e-09,
+    "assemble_ms": 103.80222008097917
+   },
+   {
+    "steps": 448,
+    "cut": 1e-05,
+    "lambda_min": -0.00010812203578114875,
+    "error": 2.73483680146569e-10,
+    "assemble_ms": 196.265788981691
+   }
+  ],
+  "mist2": [
+   {
+    "axis": "Zernike, default order",
+    "elements": 1,
+    "order": 4,
+    "lambda_min": -0.00010806973189942123,
+    "error": 0.00048374831082598213,
+    "assemble_ms": 7.472986006177962
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 1,
+    "order": 6,
+    "lambda_min": -0.00010812029631459533,
+    "error": 1.608771950789567e-05,
+    "assemble_ms": 11.441897018812597
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 1,
+    "order": 8,
+    "lambda_min": -0.00010812200994439422,
+    "error": 2.3868571030760677e-07,
+    "assemble_ms": 18.507063039578497
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 1,
+    "order": 10,
+    "lambda_min": -0.00010812203221747177,
+    "error": 3.2686282125382604e-08,
+    "assemble_ms": 19.88783897832036
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 1,
+    "order": 12,
+    "lambda_min": -0.00010812203241706023,
+    "error": 3.084032662581393e-08,
+    "assemble_ms": 23.938614991493523
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 2,
+    "order": 4,
+    "lambda_min": -0.00010811923093651157,
+    "error": 2.5941197352219447e-05,
+    "assemble_ms": 8.351573953405023
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 2,
+    "order": 6,
+    "lambda_min": -0.0001081220228669778,
+    "error": 1.1916720987770191e-07,
+    "assemble_ms": 12.641040026210248
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 2,
+    "order": 8,
+    "lambda_min": -0.0001081220323994035,
+    "error": 3.1003630218684464e-08,
+    "assemble_ms": 19.99916892964393
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 2,
+    "order": 10,
+    "lambda_min": -0.00010812203241668307,
+    "error": 3.0843814835535e-08,
+    "assemble_ms": 26.028690044768155
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 2,
+    "order": 12,
+    "lambda_min": -0.00010812203240800047,
+    "error": 3.0924118599173767e-08,
+    "assemble_ms": 43.630523956380785
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 4,
+    "order": 4,
+    "lambda_min": -0.00010812199286222058,
+    "error": 3.966754624773472e-07,
+    "assemble_ms": 10.111646028235555
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 4,
+    "order": 6,
+    "lambda_min": -0.00010812203241207512,
+    "error": 3.0886432966781285e-08,
+    "assemble_ms": 14.956510975025594
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 4,
+    "order": 8,
+    "lambda_min": -0.00010812203239874773,
+    "error": 3.1009695478090293e-08,
+    "assemble_ms": 22.92422007303685
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 4,
+    "order": 10,
+    "lambda_min": -0.00010812203239854838,
+    "error": 3.1011539114444986e-08,
+    "assemble_ms": 31.996264006011188
+   },
+   {
+    "axis": "Zernike, default order",
+    "elements": 4,
+    "order": 12,
+    "lambda_min": -0.00010812203240371376,
+    "error": 3.096376555156155e-08,
+    "assemble_ms": 43.517419951967895
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 1,
+    "order": 4,
+    "lambda_min": -0.00010806973372756307,
+    "error": 0.0004837314026923112,
+    "assemble_ms": 9.304112056270242
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 1,
+    "order": 6,
+    "lambda_min": -0.00010812029812429373,
+    "error": 1.6070981953997254e-05,
+    "assemble_ms": 13.236333965323865
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 1,
+    "order": 8,
+    "lambda_min": -0.00010812201176011562,
+    "error": 2.2189245085790787e-07,
+    "assemble_ms": 20.149393007159233
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 1,
+    "order": 10,
+    "lambda_min": -0.0001081220340472777,
+    "error": 1.576275743264688e-08,
+    "assemble_ms": 19.65376699808985
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 1,
+    "order": 12,
+    "lambda_min": -0.00010812203423705309,
+    "error": 1.4007561222051379e-08,
+    "assemble_ms": 25.622001965530217
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 2,
+    "order": 4,
+    "lambda_min": -0.00010811923275054835,
+    "error": 2.592441967341763e-05,
+    "assemble_ms": 10.152303031645715
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 2,
+    "order": 6,
+    "lambda_min": -0.00010812202469256268,
+    "error": 1.022827249563818e-07,
+    "assemble_ms": 14.4016039557755
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 2,
+    "order": 8,
+    "lambda_min": -0.00010812203422183455,
+    "error": 1.4148314630979542e-08,
+    "assemble_ms": 21.722401957958937
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 2,
+    "order": 10,
+    "lambda_min": -0.00010812203423251006,
+    "error": 1.4049578833663645e-08,
+    "assemble_ms": 30.36759898532182
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 2,
+    "order": 12,
+    "lambda_min": -0.00010812203423344688,
+    "error": 1.4040914320112563e-08,
+    "assemble_ms": 42.894253972917795
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 4,
+    "order": 4,
+    "lambda_min": -0.00010812199470330081,
+    "error": 3.7964766419484874e-07,
+    "assemble_ms": 11.8924769340083
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 4,
+    "order": 6,
+    "lambda_min": -0.00010812203421173192,
+    "error": 1.4241751888910414e-08,
+    "assemble_ms": 16.612856998108327
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 4,
+    "order": 8,
+    "lambda_min": -0.0001081220342279666,
+    "error": 1.40916004420788e-08,
+    "assemble_ms": 24.56827403511852
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 4,
+    "order": 10,
+    "lambda_min": -0.00010812203423161382,
+    "error": 1.4057867980810101e-08,
+    "assemble_ms": 33.92599697690457
+   },
+   {
+    "axis": "Zernike, order 12",
+    "elements": 4,
+    "order": 12,
+    "lambda_min": -0.00010812203423613276,
+    "error": 1.4016073190958878e-08,
+    "assemble_ms": 45.014858013018966
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 1,
+    "order": 4,
+    "lambda_min": -0.00010806971809082794,
+    "error": 0.0004838760238605744,
+    "assemble_ms": 10.23218606133014
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 1,
+    "order": 6,
+    "lambda_min": -0.00010812030003281135,
+    "error": 1.605333044008006e-05,
+    "assemble_ms": 16.382355941459537
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 1,
+    "order": 8,
+    "lambda_min": -0.00010812201325905024,
+    "error": 2.0802909173056605e-07,
+    "assemble_ms": 26.258799014613032
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 1,
+    "order": 10,
+    "lambda_min": -0.00010812203553195793,
+    "error": 2.031234402899429e-09,
+    "assemble_ms": 29.507852043025196
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 1,
+    "order": 12,
+    "lambda_min": -0.00010812203572183592,
+    "error": 2.750891736624794e-10,
+    "assemble_ms": 34.51001492794603
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 2,
+    "order": 4,
+    "lambda_min": -0.00010811921752475086,
+    "error": 2.6065240158357206e-05,
+    "assemble_ms": 11.161589995026588
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 2,
+    "order": 6,
+    "lambda_min": -0.00010812202658785722,
+    "error": 8.475350876668841e-08,
+    "assemble_ms": 17.66139001119882
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 2,
+    "order": 8,
+    "lambda_min": -0.0001081220356965533,
+    "error": 5.089232368860053e-10,
+    "assemble_ms": 27.814276050776243
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 2,
+    "order": 10,
+    "lambda_min": -0.00010812203570748629,
+    "error": 4.078062332268928e-10,
+    "assemble_ms": 34.88819894846529
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 2,
+    "order": 12,
+    "lambda_min": -0.00010812203572919553,
+    "error": 2.07021622067316e-10,
+    "assemble_ms": 50.96401600167155
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 4,
+    "order": 4,
+    "lambda_min": -0.00010812197948802513,
+    "error": 5.203708347556457e-07,
+    "assemble_ms": 12.98642496112734
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 4,
+    "order": 6,
+    "lambda_min": -0.00010812203611059865,
+    "error": 3.320502761638977e-09,
+    "assemble_ms": 19.992299959994853
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 4,
+    "order": 8,
+    "lambda_min": -0.00010812203571221057,
+    "error": 3.6411229586974514e-10,
+    "assemble_ms": 28.395242989063263
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 4,
+    "order": 10,
+    "lambda_min": -0.0001081220357094045,
+    "error": 3.9006498031568526e-10,
+    "assemble_ms": 38.05806289892644
+   },
+   {
+    "axis": "disc 0.1 + 3 elements",
+    "elements": 4,
+    "order": 12,
+    "lambda_min": -0.00010812203572086511,
+    "error": 2.840679913518329e-10,
+    "assemble_ms": 54.68057200778276
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 1,
+    "order": 4,
+    "lambda_min": -0.00010806973670819477,
+    "error": 0.0004837038354005285,
+    "assemble_ms": 10.691793053410947
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 1,
+    "order": 6,
+    "lambda_min": -0.00010812029971118065,
+    "error": 1.605630514078804e-05,
+    "assemble_ms": 18.402980058453977
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 1,
+    "order": 8,
+    "lambda_min": -0.00010812201328680584,
+    "error": 2.077723854077007e-07,
+    "assemble_ms": 27.950151939876378
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 1,
+    "order": 10,
+    "lambda_min": -0.00010812203555263917,
+    "error": 1.839957519678137e-09,
+    "assemble_ms": 32.45588799472898
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 1,
+    "order": 12,
+    "lambda_min": -0.0001081220357648013,
+    "error": 1.222892898056216e-10,
+    "assemble_ms": 36.14103398285806
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 2,
+    "order": 4,
+    "lambda_min": -0.00010811923585582257,
+    "error": 2.5895699586997445e-05,
+    "assemble_ms": 11.478047003038228
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 2,
+    "order": 6,
+    "lambda_min": -0.00010812202626026141,
+    "error": 8.778337967640937e-08,
+    "assemble_ms": 19.577446044422686
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 2,
+    "order": 8,
+    "lambda_min": -0.00010812203572201773,
+    "error": 2.734077408916846e-10,
+    "assemble_ms": 29.943924979306757
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 2,
+    "order": 10,
+    "lambda_min": -0.00010812203575688895,
+    "error": 4.9109605271269174e-11,
+    "assemble_ms": 37.52585907932371
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 2,
+    "order": 12,
+    "lambda_min": -0.00010812203574252078,
+    "error": 8.377887272814633e-11,
+    "assemble_ms": 53.88265592046082
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 4,
+    "order": 4,
+    "lambda_min": -0.00010812199778865464,
+    "error": 3.5111181750924203e-07,
+    "assemble_ms": 13.446414028294384
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 4,
+    "order": 6,
+    "lambda_min": -0.00010812203580647122,
+    "error": 5.076865594588753e-10,
+    "assemble_ms": 21.731171989813447
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 4,
+    "order": 8,
+    "lambda_min": -0.00010812203574459997,
+    "error": 6.454892176321891e-11,
+    "assemble_ms": 32.0696389535442
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 4,
+    "order": 10,
+    "lambda_min": -0.00010812203575292116,
+    "error": 1.241229341530925e-11,
+    "assemble_ms": 40.504271048121154
+   },
+   {
+    "axis": "disc 0.03 + 4 elements",
+    "elements": 4,
+    "order": 12,
+    "lambda_min": -0.00010812203575882389,
+    "error": 6.7005512249807e-11,
+    "assemble_ms": 58.297920040786266
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 1,
+    "order": 4,
+    "lambda_min": -0.00010806973615122023,
+    "error": 0.0004837089867513189,
+    "assemble_ms": 11.597293079830706
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 1,
+    "order": 6,
+    "lambda_min": -0.00010812029963893141,
+    "error": 1.6056973360156768e-05,
+    "assemble_ms": 17.71871803794056
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 1,
+    "order": 8,
+    "lambda_min": -0.00010812201326903541,
+    "error": 2.0793674071484247e-07,
+    "assemble_ms": 30.39459604769945
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 1,
+    "order": 10,
+    "lambda_min": -0.00010812203557233484,
+    "error": 1.65779612260053e-09,
+    "assemble_ms": 42.6028718939051
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 1,
+    "order": 12,
+    "lambda_min": -0.00010812203575949035,
+    "error": 7.316924843792094e-11,
+    "assemble_ms": 42.89354104548693
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 2,
+    "order": 4,
+    "lambda_min": -0.00010811923517425987,
+    "error": 2.5902003229827386e-05,
+    "assemble_ms": 12.473056092858315
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 2,
+    "order": 6,
+    "lambda_min": -0.00010812202620161787,
+    "error": 8.832576259276692e-08,
+    "assemble_ms": 20.543660037219524
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 2,
+    "order": 8,
+    "lambda_min": -0.00010812203572241593,
+    "error": 2.697247980520956e-10,
+    "assemble_ms": 34.82573095243424
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 2,
+    "order": 10,
+    "lambda_min": -0.0001081220357497039,
+    "error": 1.7343571023786808e-11,
+    "assemble_ms": 46.91401100717485
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 2,
+    "order": 12,
+    "lambda_min": -0.00010812203574488999,
+    "error": 6.186651191342207e-11,
+    "assemble_ms": 60.78330206219107
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 4,
+    "order": 4,
+    "lambda_min": -0.00010812199709595463,
+    "error": 3.575184671644749e-07,
+    "assemble_ms": 14.122429070994258
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 4,
+    "order": 6,
+    "lambda_min": -0.00010812203572616406,
+    "error": 2.3505908330889724e-10,
+    "assemble_ms": 22.772437892854214
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 4,
+    "order": 8,
+    "lambda_min": -0.00010812203576047767,
+    "error": 8.230105486006778e-11,
+    "assemble_ms": 36.440710071474314
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 4,
+    "order": 10,
+    "lambda_min": -0.00010812203573988788,
+    "error": 1.0813017148336712e-10,
+    "assemble_ms": 50.11234793346375
+   },
+   {
+    "axis": "disc 0.03 + 6 elements",
+    "elements": 4,
+    "order": 12,
+    "lambda_min": -0.00010812203574449651,
+    "error": 6.550582298814334e-11,
+    "assemble_ms": 64.4598719663918
+   }
+  ]
+ }
+}
