@@ -1,0 +1,185 @@
+{
+ "equilibrium": "examples/ncsx_finite_beta/runs/p1.00/ncsx_p1.00_refined.h5",
+ "boundary": "fixed",
+ "window": {
+  "n0": -1,
+  "m_range": [
+   12,
+   44
+  ],
+  "j_range": [
+   2,
+   11
+  ],
+  "grid": 96
+ },
+ "harmonics": 330,
+ "unknowns": 1650,
+ "n_range": [
+  5,
+  32
+ ],
+ "border": 0.39001418647955166,
+ "device": "cuda:0",
+ "reference": {
+  "order": 12,
+  "elements": 8,
+  "axis_radius": 0.01,
+  "axis_elements": 8,
+  "lambda_min": -0.008969209800341101,
+  "assemble_ms": 1122.1855119802058
+ },
+ "mist": [
+  {
+   "steps": 14,
+   "cut": 1e-05,
+   "lambda_min": -0.008969228091756739,
+   "error": 2.039356425509453e-06,
+   "assemble_ms": 271.09326294157654
+  },
+  {
+   "steps": 28,
+   "cut": 1e-05,
+   "lambda_min": -0.00896921163271679,
+   "error": 2.0429622327178265e-07,
+   "assemble_ms": 417.9616969777271
+  },
+  {
+   "steps": 56,
+   "cut": 1e-05,
+   "lambda_min": -0.008969209893024134,
+   "error": 1.0333466970990912e-08,
+   "assemble_ms": 696.6921270359308
+  },
+  {
+   "steps": 112,
+   "cut": 1e-05,
+   "lambda_min": -0.008969209803010494,
+   "error": 2.976172641666608e-10,
+   "assemble_ms": 1276.083761942573
+  }
+ ],
+ "mist2": [
+  {
+   "axis": "disc 0.1 + 3 elements",
+   "elements": 2,
+   "order": 4,
+   "lambda_min": -0.00896888833727819,
+   "error": 3.584073402984611e-05,
+   "assemble_ms": 82.66524795908481
+  },
+  {
+   "axis": "disc 0.1 + 3 elements",
+   "elements": 2,
+   "order": 6,
+   "lambda_min": -0.008969189809608577,
+   "error": 2.2288175847151592e-06,
+   "assemble_ms": 128.80435097031295
+  },
+  {
+   "axis": "disc 0.1 + 3 elements",
+   "elements": 2,
+   "order": 8,
+   "lambda_min": -0.008969208884592975,
+   "error": 1.0209908640756993e-07,
+   "assemble_ms": 181.81377998553216
+  },
+  {
+   "axis": "disc 0.1 + 3 elements",
+   "elements": 2,
+   "order": 10,
+   "lambda_min": -0.00896920977117586,
+   "error": 3.2517069037396595e-09,
+   "assemble_ms": 240.56511500384659
+  },
+  {
+   "axis": "disc 0.1 + 3 elements",
+   "elements": 2,
+   "order": 12,
+   "lambda_min": -0.008969209799554442,
+   "error": 8.77066197446652e-11,
+   "assemble_ms": 312.46453896164894
+  },
+  {
+   "axis": "disc 0.1 + 3 elements",
+   "elements": 4,
+   "order": 4,
+   "lambda_min": -0.008969193489035233,
+   "error": 1.8185889539834577e-06,
+   "assemble_ms": 98.90555497258902
+  },
+  {
+   "axis": "disc 0.1 + 3 elements",
+   "elements": 4,
+   "order": 6,
+   "lambda_min": -0.008969209545930496,
+   "error": 2.8364885107379223e-08,
+   "assemble_ms": 220.2461960259825
+  },
+  {
+   "axis": "disc 0.1 + 3 elements",
+   "elements": 4,
+   "order": 8,
+   "lambda_min": -0.00896920979858699,
+   "error": 1.9557022667981983e-10,
+   "assemble_ms": 464.82595207635313
+  },
+  {
+   "axis": "disc 0.1 + 3 elements",
+   "elements": 4,
+   "order": 10,
+   "lambda_min": -0.008969209800345164,
+   "error": 4.5297099404706387e-13,
+   "assemble_ms": 404.2532560415566
+  },
+  {
+   "axis": "disc 0.1 + 3 elements",
+   "elements": 4,
+   "order": 12,
+   "lambda_min": -0.00896920980034208,
+   "error": 1.0902390101819037e-13,
+   "assemble_ms": 528.9782229810953
+  },
+  {
+   "axis": "disc 0.1 + 3 elements",
+   "elements": 8,
+   "order": 4,
+   "lambda_min": -0.008969209422999148,
+   "error": 4.2070813499606174e-08,
+   "assemble_ms": 131.11935008782893
+  },
+  {
+   "axis": "disc 0.1 + 3 elements",
+   "elements": 8,
+   "order": 6,
+   "lambda_min": -0.008969209809912514,
+   "error": 1.0671412642437872e-09,
+   "assemble_ms": 272.50625693704933
+  },
+  {
+   "axis": "disc 0.1 + 3 elements",
+   "elements": 8,
+   "order": 8,
+   "lambda_min": -0.008969209800891187,
+   "error": 6.133049623713305e-11,
+   "assemble_ms": 545.9065829636529
+  },
+  {
+   "axis": "disc 0.1 + 3 elements",
+   "elements": 8,
+   "order": 10,
+   "lambda_min": -0.008969209800365464,
+   "error": 2.716271652047908e-12,
+   "assemble_ms": 1069.6362470043823
+  },
+  {
+   "axis": "disc 0.1 + 3 elements",
+   "elements": 8,
+   "order": 12,
+   "lambda_min": -0.008969209800342416,
+   "error": 1.4654943925052066e-13,
+   "assemble_ms": 967.3993439646438
+  }
+ ],
+ "floor": 2.976172641666608e-10
+}
