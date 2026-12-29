@@ -232,7 +232,7 @@ Arunav Kumar, MIT Plasma Science and Fusion Center (arunavk@mit.edu)
 
 ## License
 
-MIT; see [LICENSE](LICENSE).
+Apache License 2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 [spec]: https://github.com/PrincetonUniversity/SPEC
 [spectre]: https://gitlab.com/spectre-eq/spectre
