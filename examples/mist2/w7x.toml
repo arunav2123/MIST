@@ -1,0 +1,21 @@
+# W7-X-like vacuum field with a free boundary of examples/free_boundary: the family n = 1 (mod 5) with the wall at 0.5
+# of the vacuum region, and the rates with a resistive wall there and the conducting wall on the computational boundary.
+#
+#     mist2 run examples/mist2/w7x.toml
+#
+# writes w7x_spectrum.npz and w7x_rwm.npz beside this file.
+
+[equilibrium]
+file = "../free_boundary/w7x_vacuum/w7x_vacuum_opt.h5"
+
+[run]
+tasks = ["spectrum", "rwm"]
+
+[window]
+n0 = 1
+m_range = [-6, 6]
+j_range = [-2, 2]
+grid = 64
+
+[wall]
+wall = 0.5

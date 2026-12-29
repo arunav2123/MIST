@@ -259,3 +259,15 @@ def test_the_commands_run_and_template(tmp_path, capsys):
     path = write(tmp_path, equilibrium(TOKAMAK) + WINDOW)
     cli.main(["run", str(path)])
     assert "minimum_Ritz=" in capsys.readouterr().out and (tmp_path / "mist2_spectrum.npz").exists()
+
+
+EXAMPLES = sorted(p.name for p in (ref.ROOT / "examples" / "mist2").glob("*.toml"))
+
+
+@pytest.mark.parametrize("name", EXAMPLES)
+def test_the_input_files_of_the_examples_are_valid_and_their_windows_pass_the_checks(name):
+    run = inputfile.read(ref.ROOT / "examples" / "mist2" / name)
+    assert run.equilibrium.exists() and set(run.tasks) <= set(inputfile.TASKS)
+    eq = mist2.load_equilibrium(str(run.equilibrium))
+    res = inputfile.resolution(run, eq)
+    assert len(res.labels(eq.nfp)) == {"ncsx.toml": 1794, "tokamak.toml": 21, "w7x.toml": 65}[name]

@@ -139,7 +139,8 @@ lam = mist2.spectrum(op.H, op.M).values                  # omega^2 mu0 rho_0
 
 A run can also be kept in one input file, as with SPECTRE. `mist2 template` writes a commented `mist2.toml` with
 every key at its default, and `mist2 run mist2.toml` carries out its tasks (`spectrum`, `rwm`, `grad`, and the
-interface ballooning equation as `ballooning` and `mrxbalo`):
+interface ballooning equation as `ballooning` and `mrxbalo`). [examples/mist2](examples/mist2) has input files for the
+tokamak, the W7-X-like field and NCSX; a short one:
 
 ```toml
 [equilibrium]
@@ -208,7 +209,7 @@ pytest -q tests -m "not slow and not spectre"
 | [examples/free_boundary](examples/free_boundary) | free-boundary SPECTRE equilibria with the vacuum region and a conducting wall |
 | [examples/batched_scan](examples/batched_scan) | a scan over mode number and wall position as one batched GPU call |
 | [examples/distributed](examples/distributed) | block assembly of a large window over MPI ranks (GPUs or CPU cores), with timings |
-| [examples/mist2](examples/mist2) | MIST 2.0 against MIST: eigenvalues, `H` and time in the windows of the other examples, convergence against time, mode fields, a large window over MPI ranks |
+| [examples/mist2](examples/mist2) | MIST 2.0 against MIST: eigenvalues, `H` and time in the windows of the other examples, convergence against time, mode fields, a large window over MPI ranks; input files for `mist2 run` (tokamak, W7-X, NCSX) |
 | [examples/mrxbalo](examples/mrxbalo) | MRxBalo input and growth-rate files |
 | [examples/notebook](examples/notebook) | stability notebook and reports for four equilibria |
 
