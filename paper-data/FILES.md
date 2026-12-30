@@ -38,6 +38,7 @@ manuscript of 2026-12-28.
 - `<name>.toml`: input of the SPECTRE run; `<name>_opt.toml`: the same with the final interfaces. Every `.h5` file of
   SPECTRE also holds its input parameters in the group `input`.
 - NCSX: `p0.00`, `p0.30`, `p0.50`, `p0.70`, `p0.90`, `p1.00`, `p1.10` are beta = 0, 1.3, 2.1, 3.0, 3.8, 4.3, 4.7 %.
+  At beta = 0 the pressure is zero and the toroidal current is the full one (177 kA): not a vacuum field.
 - QAS3: `n12c` (section 4.4) `p1`, `p1.5`, `p2`, `p3` are beta = 2.6, 4.0, 5.4, 8.2 %; `n12v` and `n24v` (section 6, 12 and
   24 regions) `p0`, `p0.25`, `p0.5`, `p0.75`, `p1` are beta = 0, 0.66, 1.33, 2.01, 2.70 %.
 - Input files of `mist2 run`: `paper-data/inputs/*.toml` (the settings of the paper) and `examples/mist2/*.toml` (the examples

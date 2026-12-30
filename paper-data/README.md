@@ -26,6 +26,7 @@ cd mist-paper-data                                     # all commands below run 
 | `python examples/vmec_desc_equilibria/mist_modes.py p0.5_n12v_L2` | `modes.npz` | figures 10, 11 | not rerun |
 
 - NCSX: one input file per pressure, `ncsx_p0.00.toml` to `ncsx_p1.10.toml` (beta = 0, 1.3, 2.1, 3.0, 3.8, 4.3, 4.7 %).
+  At beta = 0 the pressure is zero and the toroidal current is the full one (177 kA): not a vacuum field.
 - QAS3: one folder of `examples/vmec_desc_equilibria/spectre_runs` per equilibrium; several names can follow a command.
   Section 4.4: `p1`, `p1.5`, `p2`, `p3` `_n12c_L2` (beta = 2.6, 4.0, 5.4, 8.2 %). Section 6: `p0`, `p0.25`, `p0.5`, `p0.75`,
   `p1` `_n12v_L2` (beta = 0, 0.66, 1.33, 2.01, 2.70 %) and `p0_n24v_L2`, `p1_n24v_L2` (24 regions).
