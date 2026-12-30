@@ -5,11 +5,13 @@ equilibria with ideal and resistive walls*.
 
 ## 1. Install
 
+Download the four archives of this record into one empty folder. The code is MIST 2.5.0 (mist 0.7, mist2 2.5),
+https://github.com/arunav2123/MIST, archived on Zenodo under "Related works" of this record.
+
 ```
-git clone -b paper-data https://github.com/arunav2123/MIST.git
-pip install -e "./MIST[gpu]" matplotlib                # mist 0.7 and mist2 2.5
-cd MIST/paper-data
-for f in *.zip; do unzip -o "$f"; done                 # four archives, one folder
+git clone https://github.com/arunav2123/MIST.git
+pip install -e "./MIST[gpu]" matplotlib
+for f in paper-data*.zip; do unzip -o "$f"; done       # four archives, one folder
 cd mist-paper-data                                     # all commands below run from here
 ```
 
