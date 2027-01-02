@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use MIST, please cite it with the data below."
+message: "If you use MIST, please cite the paper (preferred-citation) and the archived code."
 title: "MIST: MRxMHD Interface STability"
 abstract: "Linear MHD stability of stepped-pressure, multi-region relaxed MHD (MRxMHD) equilibria, differentiable in JAX."
 type: software
@@ -11,6 +11,13 @@ authors:
 version: "mist 0.7.0, mist2 2.5.0"
 date-released: "2026-12-28"
 license: Apache-2.0
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25784182
+    description: "All versions of the code"
+  - type: doi
+    value: 10.5281/zenodo.25784478
+    description: "Data of the paper"
 repository-code: "https://github.com/arunav2123/MIST"
 keywords:
   - plasma physics
@@ -19,3 +26,14 @@ keywords:
   - stellarator
   - stability
   - JAX
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Kumar
+      given-names: Arunav
+      affiliation: "MIT Plasma Science and Fusion Center"
+  title: "MIST: a unified 3D variational formulation for ideal and tearing modes with perfectly conducting and resistive walls"
+  year: 2026
+  journal: "arXiv preprint"
+  doi: 10.48550/arXiv.2612.48090
+  url: "https://arxiv.org/abs/2612.48090"
