@@ -129,8 +129,28 @@ repository.
 
 ## Citing
 
-Cite the repository with the data of [CITATION.cff](CITATION.cff), and the codes above where their equilibria
-or results are used.
+The code is archived on Zenodo. Cite all versions as [doi:10.5281/zenodo.25784182][zenodo-all]; version 2.5.0 is
+[doi:10.5281/zenodo.25784183][zenodo-250]. Please also cite the paper:
+
+```bibtex
+@misc{kumar2026mist,
+  author        = {Kumar, Arunav},
+  title         = {{MIST}: a unified {3D} variational formulation for ideal and tearing modes
+                   with perfectly conducting and resistive walls},
+  year          = {2026},
+  eprint        = {2612.48090},
+  archivePrefix = {arXiv},
+  primaryClass  = {physics.plasm-ph},
+  doi           = {10.48550/arXiv.2612.48090}
+}
+```
+
+The equilibria, input files, results and plotting scripts of the paper are at
+[doi:10.5281/zenodo.25784478][zenodo-data]. Cite the codes above where their equilibria or results are used.
+
+[zenodo-all]: https://doi.org/10.5281/zenodo.25784182
+[zenodo-250]: https://doi.org/10.5281/zenodo.25784183
+[zenodo-data]: https://doi.org/10.5281/zenodo.25784478
 
 ## Author
 
