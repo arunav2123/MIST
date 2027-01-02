@@ -1,0 +1,41 @@
+{
+  "title": "MIST: MRxMHD Interface STability",
+  "upload_type": "software",
+  "description": "Linear MHD stability of stepped-pressure, multi-region relaxed MHD (MRxMHD) equilibria, differentiable in JAX.",
+  "creators": [
+    {
+      "name": "Kumar, Arunav",
+      "affiliation": "MIT Plasma Science and Fusion Center",
+      "orcid": "0000-0001-8678-4552"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "plasma physics",
+    "magnetohydrodynamics",
+    "MRxMHD",
+    "stellarator",
+    "stability",
+    "JAX"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "arXiv:2612.48090",
+      "relation": "isDescribedBy",
+      "scheme": "arxiv",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.5281/zenodo.25784478",
+      "relation": "isSupplementedBy",
+      "scheme": "doi",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://arunav2123.github.io/MIST/",
+      "relation": "isDocumentedBy",
+      "scheme": "url",
+      "resource_type": "publication-softwaredocumentation"
+    }
+  ]
+}
