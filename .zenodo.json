@@ -32,7 +32,7 @@
       "resource_type": "dataset"
     },
     {
-      "identifier": "https://arunav2123.github.io/MIST/",
+      "identifier": "https://mist-mrxmhd.readthedocs.io/",
       "relation": "isDocumentedBy",
       "scheme": "url",
       "resource_type": "publication-softwaredocumentation"

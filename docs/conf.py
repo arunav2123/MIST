@@ -1,4 +1,6 @@
 # Configuration of the Sphinx documentation of MIST.
+import os
+
 project = "MIST"
 copyright = "2026, Arunav Kumar"
 author = "Arunav Kumar"
@@ -41,8 +43,8 @@ mathjax3_config = {
 
 html_theme = "sphinx_book_theme"
 html_title = "MIST"
-# The project homepage; also the canonical address of each page on Read the Docs.
-html_baseurl = "https://arunav2123.github.io/MIST/"
+# The canonical address of each page: the one Read the Docs gives to its builds.
+html_baseurl = os.environ.get("READTHEDOCS_CANONICAL_URL", "https://mist-mrxmhd.readthedocs.io/en/latest/")
 html_theme_options = {
     "show_toc_level": 2,
     "repository_url": "https://github.com/arunav2123/MIST",
