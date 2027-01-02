@@ -2,7 +2,7 @@
 project = "MIST"
 copyright = "2026, Arunav Kumar"
 author = "Arunav Kumar"
-version = "2.5.0"
+version = "2.5.1"
 release = version
 
 extensions = [

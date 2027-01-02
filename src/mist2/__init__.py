@@ -42,7 +42,7 @@ from .operator import (  # noqa: E402
 from .periodic import SineOperator, assemble_sine  # noqa: E402
 from .wall import ResistiveWall, resistive_wall, wall_blocks  # noqa: E402
 
-__version__ = "2.5.0"
+__version__ = "2.5.1"
 
 __all__ = [
     "Convergence",
