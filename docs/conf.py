@@ -41,6 +41,8 @@ mathjax3_config = {
 
 html_theme = "sphinx_book_theme"
 html_title = "MIST"
+# The project homepage; also the canonical address of each page on Read the Docs.
+html_baseurl = "https://arunav2123.github.io/MIST/"
 html_theme_options = {
     "show_toc_level": 2,
     "repository_url": "https://github.com/arunav2123/MIST",
