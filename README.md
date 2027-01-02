@@ -38,6 +38,8 @@ modes of the interfaces and the tearing modes that are resonant inside a region.
 
 **Documentation: <https://arunav2123.github.io/MIST/>** (equations, numerical method, every key of the input
 file, outputs and verification). The same content as a PDF: [user guide][guide].
+The site is mirrored on Read the Docs: <https://mist-mrxmhd.readthedocs.io/>
+[![Documentation Status](https://readthedocs.org/projects/mist-mrxmhd/badge/?version=latest)](https://mist-mrxmhd.readthedocs.io/en/latest/)
 
 ## Installation
 
